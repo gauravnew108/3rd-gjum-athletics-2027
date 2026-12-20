@@ -59,7 +59,7 @@
         📝 नया पंजीकरण व शुल्क भुगतान
       </button>
       <button id="tabAdmin" onclick="switchTab('admin')" class="flex-1 py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition">
-        📊 पंजीकृत कॉलेज (Admin डैशबोर्ड)
+        🔒 पंजीकृत कॉलेज (Admin डैशबोर्ड)
       </button>
     </div>
   </div>
@@ -289,16 +289,88 @@
       </div>
     </section>
 
-    <!-- 3. एडमिन डैशबोर्ड सेक्शन -->
+    <!-- 3. एडमिन लॉगिन बॉक्स (पासवर्ड सुरक्षा) -->
+    <section id="sectionAdminLogin" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 mt-4">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center text-2xl mx-auto mb-2">🔐</div>
+        <h2 class="text-xl font-bold text-blue-950">एडमिन लॉगिन</h2>
+        <p class="text-xs text-slate-500 mt-1">पंजीकृत कॉलेजों की सूची देखने के लिए पासवर्ड दर्ज करें।</p>
+      </div>
+
+      <!-- लॉगिन फॉर्म -->
+      <div id="loginBox" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">एडमिन पासवर्ड</label>
+          <input type="password" id="adminPasswordInput" placeholder="पासवर्ड डालें"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <button onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg transition">
+          लॉगिन करें
+        </button>
+        <p id="loginError" class="text-xs text-red-600 text-center hidden"></p>
+        <div class="text-center pt-2 border-t">
+          <button onclick="toggleResetBox(true)" class="text-xs font-semibold text-blue-700 hover:underline">
+            पासवर्ड भूल गए? रिसेट करें (Reset Password)
+          </button>
+        </div>
+      </div>
+
+      <!-- पासवर्ड रिसेट बॉक्स -->
+      <div id="resetBox" class="hidden space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">मास्टर रिकवरी कुंजी (मोबाइल नंबर)</label>
+          <input type="password" id="recoveryKeyInput" placeholder="रजिस्टर्ड मोबाइल नंबर डालें"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">नया पासवर्ड (New Password)</label>
+          <input type="password" id="newResetPassword" placeholder="नया पासवर्ड लिखें (कम से कम 4 अक्षर)"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <button onclick="resetAdminPassword()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg transition">
+          पासवर्ड रिसेट करके सेव करें
+        </button>
+        <p id="resetMsg" class="text-xs text-center hidden"></p>
+        <div class="text-center pt-2 border-t">
+          <button onclick="toggleResetBox(false)" class="text-xs font-semibold text-slate-600 hover:underline">
+            ← वापस लॉगिन पर जाएँ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. एडमिन डैशबोर्ड सेक्शन (लॉगिन के बाद खुलेगा) -->
     <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-6">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
         <div>
           <h2 class="text-xl font-bold text-blue-950">पंजीकृत महाविद्यालयों की सूची (Live Firebase)</h2>
           <p class="text-xs text-slate-500">सभी कॉलेजों का डेटा सीधे Firebase Firestore से लाइव लोड होता है।</p>
         </div>
-        <button onclick="loadRegistrations()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg">
-          🔄 रिफ्रेश करें
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openChangePasswordModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            🔑 पासवर्ड बदलें
+          </button>
+          <button onclick="loadRegistrations()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            🔄 रिफ्रेश करें
+          </button>
+          <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            लॉगआउट
+          </button>
+        </div>
+      </div>
+
+      <!-- पासवर्ड बदलने का इनलाइन बॉक्स -->
+      <div id="changePasswordPanel" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
+        <div class="flex flex-col sm:flex-row gap-3 items-end">
+          <div class="flex-1 w-full">
+            <label class="block text-xs font-bold text-slate-700 mb-1">नया एडमिन पासवर्ड लिखें</label>
+            <input type="password" id="changePwdInput" placeholder="कम से कम 4 अक्षर"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none" />
+          </div>
+          <button onclick="saveChangedPassword()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg">सेव करें</button>
+          <button onclick="document.getElementById('changePasswordPanel').classList.add('hidden')" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-lg">बंद करें</button>
+        </div>
+        <p id="changePwdMsg" class="text-xs mt-2 hidden"></p>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
@@ -347,7 +419,7 @@
   <!-- Firebase SDK और लॉजिक -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
@@ -362,9 +434,112 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const DEFAULT_ADMIN_PWD = "GJU@2027";
+    const MASTER_RECOVERY_KEY = "8765268034"; // आपका मोबाइल नंबर
+
+    let isAdminLoggedIn = false;
     let allRecords = [];
     let currentFee = 5000;
-    let qrInstance = null;
+
+    async function getCurrentAdminPassword() {
+      try {
+        const ref = doc(db, "settings", "adminAuth");
+        const snap = await getDoc(ref);
+        if (snap.exists() && snap.data().password) {
+          return snap.data().password;
+        }
+      } catch (e) {
+        console.warn("Using default password", e);
+      }
+      return DEFAULT_ADMIN_PWD;
+    }
+
+    window.verifyAdminLogin = async function() {
+      const entered = document.getElementById('adminPasswordInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+
+      const realPwd = await getCurrentAdminPassword();
+      if (entered === realPwd) {
+        isAdminLoggedIn = true;
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.remove('hidden');
+        window.loadRegistrations();
+      } else {
+        errEl.innerText = "गलत पासवर्ड! कृपया सही पासवर्ड डालें या रिसेट करें।";
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdminLoggedIn = false;
+      document.getElementById('sectionAdmin').classList.add('hidden');
+      document.getElementById('sectionAdminLogin').classList.remove('hidden');
+      window.toggleResetBox(false);
+    };
+
+    window.toggleResetBox = function(showReset) {
+      document.getElementById('loginBox').classList.toggle('hidden', showReset);
+      document.getElementById('resetBox').classList.toggle('hidden', !showReset);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('resetMsg').classList.add('hidden');
+    };
+
+    window.resetAdminPassword = async function() {
+      const key = document.getElementById('recoveryKeyInput').value.trim();
+      const newPwd = document.getElementById('newResetPassword').value.trim();
+      const msgEl = document.getElementById('resetMsg');
+      msgEl.classList.remove('hidden');
+
+      if (key !== MASTER_RECOVERY_KEY) {
+        msgEl.className = "text-xs text-center text-red-600";
+        msgEl.innerText = "गलत रिकवरी कुंजी (मोबाइल नंबर)!";
+        return;
+      }
+      if (newPwd.length < 4) {
+        msgEl.className = "text-xs text-center text-red-600";
+        msgEl.innerText = "नया पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।";
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "settings", "adminAuth"), { password: newPwd, updatedAt: Date.now() });
+        msgEl.className = "text-xs text-center text-green-700 font-bold";
+        msgEl.innerText = "पासवर्ड सफलतापूर्वक बदल गया है! अब नए पासवर्ड से लॉगिन करें।";
+        document.getElementById('recoveryKeyInput').value = '';
+        document.getElementById('newResetPassword').value = '';
+        setTimeout(() => window.toggleResetBox(false), 1500);
+      } catch (err) {
+        msgEl.className = "text-xs text-center text-red-600";
+        msgEl.innerText = "त्रुटि: " + err.message;
+      }
+    };
+
+    window.openChangePasswordModal = function() {
+      document.getElementById('changePasswordPanel').classList.toggle('hidden');
+      document.getElementById('changePwdMsg').classList.add('hidden');
+    };
+
+    window.saveChangedPassword = async function() {
+      const newPwd = document.getElementById('changePwdInput').value.trim();
+      const msgEl = document.getElementById('changePwdMsg');
+      msgEl.classList.remove('hidden');
+      if (newPwd.length < 4) {
+        msgEl.className = "text-xs mt-2 text-red-600";
+        msgEl.innerText = "पासवर्ड कम से कम 4 अक्षरों का रखें।";
+        return;
+      }
+      try {
+        await setDoc(doc(db, "settings", "adminAuth"), { password: newPwd, updatedAt: Date.now() });
+        msgEl.className = "text-xs mt-2 text-green-700 font-bold";
+        msgEl.innerText = "नया पासवर्ड सुरक्षित रूप से सेव हो गया है!";
+        document.getElementById('changePwdInput').value = '';
+      } catch (err) {
+        msgEl.className = "text-xs mt-2 text-red-600";
+        msgEl.innerText = "त्रुटि: " + err.message;
+      }
+    };
 
     window.updateFee = function() {
       const cat = document.querySelector('input[name="teamCategory"]:checked').value;
@@ -377,20 +552,27 @@
       const upiUrl = `upi://pay?pa=8765268034@upi&pn=Gaurav%20Singh&am=${amount}&cu=INR&tn=3rd%20GJUM%20Athletics%20Meet%202027`;
       const container = document.getElementById('paymentQR');
       container.innerHTML = '';
-      qrInstance = new QRCode(container, { text: upiUrl, width: 140, height: 140 });
+      new QRCode(container, { text: upiUrl, width: 140, height: 140 });
     }
 
     window.switchTab = function(tab) {
       document.getElementById('sectionRegister').classList.toggle('hidden', tab !== 'register');
       document.getElementById('sectionReceipt').classList.add('hidden');
-      document.getElementById('sectionAdmin').classList.toggle('hidden', tab !== 'admin');
+      if (tab === 'admin') {
+        document.getElementById('sectionAdminLogin').classList.toggle('hidden', isAdminLoggedIn);
+        document.getElementById('sectionAdmin').classList.toggle('hidden', !isAdminLoggedIn);
+        if (isAdminLoggedIn) window.loadRegistrations();
+      } else {
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.add('hidden');
+      }
+
       document.getElementById('tabRegister').className = tab === 'register'
         ? "flex-1 py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition"
         : "flex-1 py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition";
       document.getElementById('tabAdmin').className = tab === 'admin'
         ? "flex-1 py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition"
         : "flex-1 py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition";
-      if (tab === 'admin') window.loadRegistrations();
     };
 
     window.resetToNewForm = function() {
