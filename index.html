@@ -130,7 +130,7 @@
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4 mb-4">
             <div>
               <h3 class="font-bold text-slate-800 text-base">लाइव शुल्क भुगतान (UPI / Internet Banking)</h3>
-              <p class="text-xs text-slate-500">QR स्कैन करें या नीचे दिए गए बैंक खाते में शुल्क ट्रांसफर करके UTR नंबर दर्ज करें।</p>
+              <p class="text-xs text-slate-500">QR स्कैन करें या नीचे दिए गए बैंक खाते में शुल्क ट्रांसफर करके UTR नंबर व स्क्रीनशॉट अपलोड करें।</p>
             </div>
             <div class="bg-blue-900 text-white px-4 py-2 rounded-lg text-right">
               <div class="text-xs text-blue-200">कुल देय शुल्क</div>
@@ -167,6 +167,17 @@
               <label class="block text-sm font-bold text-slate-700 mb-1">UTR / ट्रांज़ैक्शन नंबर *</label>
               <input type="text" id="utrNumber" required placeholder="12 अंकों का UTR / Ref No."
                 class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+
+            <!-- पेमेंट स्क्रीनशॉट (JPEG / PDF, Max 1 MB) -->
+            <div class="md:col-span-2">
+              <label class="block text-sm font-bold text-slate-700 mb-1">
+                पेमेंट स्क्रीनशॉट / रसीद अपलोड करें (JPEG या PDF, अधिकतम 1 MB)
+              </label>
+              <input type="file" id="paymentScreenshot" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf"
+                onchange="validateScreenshotFile(this)"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+              <p id="fileValidationMsg" class="text-xs mt-1.5 hidden"></p>
             </div>
           </div>
         </div>
@@ -247,7 +258,6 @@
           </div>
 
           <div class="flex items-end gap-4">
-            <!-- आयोजन सचिव की डिजिटल मोहर (SVG) -->
             <div class="w-28 h-28 flex-shrink-0">
               <svg viewBox="0 0 200 200" class="w-full h-full">
                 <circle cx="100" cy="100" r="92" fill="none" stroke="#1e3a8a" stroke-width="4" />
@@ -266,7 +276,6 @@
               </svg>
             </div>
 
-            <!-- हस्ताक्षर -->
             <div class="text-center">
               <img src="signature.png" alt="Signature" class="h-12 mx-auto object-contain mb-1" onerror="this.style.display='none'" />
               <div class="border-t border-slate-600 pt-1 text-xs font-bold text-blue-950">
@@ -289,7 +298,7 @@
       </div>
     </section>
 
-    <!-- 3. एडमिन लॉगिन बॉक्स (पासवर्ड + Email OTP रिसेट) -->
+    <!-- 3. एडमिन लॉगिन बॉक्स -->
     <section id="sectionAdminLogin" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 mt-4">
       <div class="text-center mb-5">
         <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center text-2xl mx-auto mb-2">🔐</div>
@@ -297,7 +306,6 @@
         <p class="text-xs text-slate-500 mt-1">पंजीकृत कॉलेजों की सूची देखने के लिए पासवर्ड दर्ज करें।</p>
       </div>
 
-      <!-- लॉगिन फॉर्म -->
       <div id="loginBox" class="space-y-4">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">एडमिन पासवर्ड</label>
@@ -315,7 +323,6 @@
         </div>
       </div>
 
-      <!-- पासवर्ड रिसेट बॉक्स (Email OTP के साथ) -->
       <div id="resetBox" class="hidden space-y-4">
         <p class="text-xs text-slate-600 bg-blue-50 p-2.5 rounded-lg border border-blue-100">
           नीचे क्लिक करने पर आपके रजिस्टर्ड ईमेल (<strong>gauravnew108@gmail.com</strong>) पर <strong>6-अंकों का OTP कोड</strong> भेजा जाएगा।
@@ -357,9 +364,15 @@
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
         <div>
           <h2 class="text-xl font-bold text-blue-950">पंजीकृत महाविद्यालयों की सूची (Live Firebase)</h2>
-          <p class="text-xs text-slate-500">सभी कॉलेजों का डेटा सीधे Firebase Firestore से लाइव लोड होता है।</p>
+          <p class="text-xs text-slate-500">यहाँ से आप डेटा डिलीट कर सकते हैं या Google Sheet (CSV) के रूप में डाउनलोड कर सकते हैं।</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            📥 Google Sheet (CSV) डाउनलोड
+          </button>
+          <a href="https://sheets.google.com" target="_blank" class="bg-green-100 hover:bg-green-200 text-green-900 border border-green-300 text-xs font-bold px-3.5 py-2 rounded-lg">
+            📊 Google Sheets खोलें ↗
+          </a>
           <button onclick="openChangePasswordModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
             🔑 पासवर्ड बदलें
           </button>
@@ -418,10 +431,12 @@
               <th class="border p-2.5 text-right">शुल्क</th>
               <th class="border p-2.5 text-left">मैनेजर / मोबाइल</th>
               <th class="border p-2.5 text-left">UTR नंबर</th>
+              <th class="border p-2.5 text-center">स्क्रीनशॉट</th>
+              <th class="border p-2.5 text-center">कार्रवाई</th>
             </tr>
           </thead>
           <tbody id="adminTableBody">
-            <tr><td colspan="6" class="text-center p-4 text-slate-400">डेटा लोड करने के लिए "रिफ्रेश करें" दबाएँ।</td></tr>
+            <tr><td colspan="8" class="text-center p-4 text-slate-400">डेटा लोड करने के लिए "रिफ्रेश करें" दबाएँ।</td></tr>
           </tbody>
         </table>
       </div>
@@ -432,7 +447,7 @@
   <!-- Firebase SDK और लॉजिक -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
@@ -454,6 +469,48 @@
     let generatedOtp = null;
     let allRecords = [];
     let currentFee = 5000;
+    let screenshotBase64 = "";
+    let screenshotName = "";
+
+    // फ़ाइल वैलिडेशन (केवल JPEG / PDF, अधिकतम 1 MB)
+    window.validateScreenshotFile = function(input) {
+      const msgEl = document.getElementById('fileValidationMsg');
+      msgEl.classList.remove('hidden');
+      screenshotBase64 = "";
+      screenshotName = "";
+
+      const file = input.files[0];
+      if (!file) {
+        msgEl.classList.add('hidden');
+        return;
+      }
+
+      const allowedTypes = ['image/jpeg', 'application/pdf'];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!allowedTypes.includes(file.type) && !['jpg', 'jpeg', 'pdf'].includes(ext)) {
+        msgEl.className = "text-xs mt-1.5 text-red-600 font-bold";
+        msgEl.innerText = "❌ केवल JPEG (.jpg/.jpeg) या PDF (.pdf) फ़ाइल ही अपलोड की जा सकती है।";
+        input.value = "";
+        return;
+      }
+
+      const maxSize = 1024 * 1024; // 1 MB
+      if (file.size > maxSize) {
+        msgEl.className = "text-xs mt-1.5 text-red-600 font-bold";
+        msgEl.innerText = "❌ फ़ाइल का साइज़ 1 MB से अधिक है। कृपया 1 MB से छोटी फ़ाइल चुनें।";
+        input.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        screenshotBase64 = e.target.result;
+        screenshotName = file.name;
+        msgEl.className = "text-xs mt-1.5 text-green-700 font-bold";
+        msgEl.innerText = `✅ फ़ाइल तैयार है: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      };
+      reader.readAsDataURL(file);
+    };
 
     async function getCurrentAdminPassword() {
       try {
@@ -621,6 +678,9 @@
 
     window.resetToNewForm = function() {
       document.getElementById('registrationForm').reset();
+      screenshotBase64 = "";
+      screenshotName = "";
+      document.getElementById('fileValidationMsg').classList.add('hidden');
       window.switchTab('register');
       window.updateFee();
     };
@@ -647,7 +707,9 @@
         phone: document.getElementById('phone').value.trim(),
         email: document.getElementById('email').value.trim(),
         paymentMode: document.getElementById('paymentMode').value,
-        utrNumber: document.getElementById('utrNumber').value.trim()
+        utrNumber: document.getElementById('utrNumber').value.trim(),
+        screenshotData: screenshotBase64 || "",
+        screenshotName: screenshotName || ""
       };
 
       try {
@@ -698,29 +760,77 @@
 
     window.loadRegistrations = async function() {
       const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4">डेटा लोड हो रहा है...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4">डेटा लोड हो रहा है...</td></tr>`;
       try {
         const q = query(collection(db, "registrations"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
         allRecords = [];
-        snap.forEach(doc => allRecords.push(doc.data()));
+        snap.forEach(docSnap => {
+          allRecords.push({ id: docSnap.id, ...docSnap.data() });
+        });
         renderAdminTable(allRecords);
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-red-600">त्रुटि: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-red-600">त्रुटि: ${err.message}</td></tr>`;
       }
+    };
+
+    window.deleteRegistration = async function(docId, collegeName) {
+      if (!confirm(`क्या आप वाकई "${collegeName}" का यह पंजीकरण स्थायी रूप से डिलीट करना चाहते हैं?`)) return;
+      try {
+        await deleteDoc(doc(db, "registrations", docId));
+        allRecords = allRecords.filter(r => r.id !== docId);
+        renderAdminTable(allRecords);
+      } catch (err) {
+        alert("डिलीट करने में त्रुटि आई: " + err.message);
+      }
+    };
+
+    window.exportToCSV = function() {
+      if (allRecords.length === 0) {
+        alert("डाउनलोड करने के लिए अभी कोई डेटा नहीं है।");
+        return;
+      }
+      const headers = ["Reg. No.", "Date", "College Name", "Category", "Fee (INR)", "Manager Name", "Mobile", "Email", "Payment Mode", "UTR Number", "Screenshot Uploaded"];
+      const rows = allRecords.map(r => [
+        r.regNo || "",
+        r.date || "",
+        `"${(r.collegeName || "").replace(/"/g, '""')}"`,
+        r.category || "",
+        r.fee || 0,
+        `"${(r.managerName || "").replace(/"/g, '""')}"`,
+        r.phone || "",
+        r.email || "",
+        `"${(r.paymentMode || "").replace(/"/g, '""')}"`,
+        r.utrNumber || "",
+        r.screenshotData ? "Yes" : "No"
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `GJUM_Athletics_Meet_2027_Registrations.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     };
 
     function renderAdminTable(list) {
       let totalFee = 0, menCount = 0, womenCount = 0;
       const tbody = document.getElementById('adminTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-slate-400">अभी कोई पंजीकरण नहीं है।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-slate-400">अभी कोई पंजीकरण नहीं है।</td></tr>`;
       } else {
         tbody.innerHTML = list.map(r => {
           totalFee += Number(r.fee || 0);
           if (r.category === 'men' || r.category === 'both') menCount++;
           if (r.category === 'women' || r.category === 'both') womenCount++;
           const label = r.category === 'both' ? 'दोनों' : (r.category === 'men' ? 'पुरुष' : 'महिला');
+          const fileBtn = r.screenshotData
+            ? `<a href="${r.screenshotData}" download="${r.screenshotName || 'receipt'}" class="text-blue-700 font-bold hover:underline text-xs">👁️ देखें/डाउनलोड</a>`
+            : `<span class="text-slate-400 text-xs">—</span>`;
+          const safeName = (r.collegeName || '').replace(/'/g, "\\'");
           return `<tr class="hover:bg-slate-50">
             <td class="border p-2.5 font-mono text-xs">${r.regNo}</td>
             <td class="border p-2.5 font-semibold">${r.collegeName}</td>
@@ -728,6 +838,12 @@
             <td class="border p-2.5 text-right font-bold">₹${r.fee}</td>
             <td class="border p-2.5 text-xs">${r.managerName}<br/>${r.phone}</td>
             <td class="border p-2.5 font-mono text-xs">${r.utrNumber}</td>
+            <td class="border p-2.5 text-center">${fileBtn}</td>
+            <td class="border p-2.5 text-center">
+              <button onclick="deleteRegistration('${r.id}', '${safeName}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-2.5 py-1 rounded">
+                🗑️ डिलीट
+              </button>
+            </td>
           </tr>`;
         }).join('');
       }
