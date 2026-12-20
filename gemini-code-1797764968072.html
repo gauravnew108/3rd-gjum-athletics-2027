@@ -214,10 +214,11 @@
               <div class="space-y-4">
                 <div class="bg-white p-4 rounded-xl border border-slate-200 text-xs space-y-1.5">
                   <div class="font-bold text-slate-800 text-sm mb-2">इंटरनेट बैंकिंग (NEFT / IMPS) विवरण:</div>
-                  <p><span class="text-slate-500">खाताधारक:</span> <strong>आयोजन सचिव, एथलेटिक्स मीट</strong></p>
-                  <p><span class="text-slate-500">बैंक:</span> <strong>(अपना बैंक नाम यहाँ लिखें)</strong></p>
-                  <p><span class="text-slate-500">खाता संख्या:</span> <strong>(अपना अकाउंट नंबर यहाँ लिखें)</strong></p>
-                  <p><span class="text-slate-500">IFSC कोड:</span> <strong>(अपना IFSC कोड यहाँ लिखें)</strong></p>
+                  <p><span class="text-slate-500">खाताधारक का नाम:</span> <strong>Gaurav Singh</strong></p>
+                  <p><span class="text-slate-500">बैंक:</span> <strong>State Bank of India (SBI)</strong></p>
+                  <p><span class="text-slate-500">ब्रांच:</span> <strong>SBI JSH डिग्री कॉलेज, अमरोहा</strong></p>
+                  <p><span class="text-slate-500">खाता संख्या:</span> <strong class="font-mono select-all">35617820174</strong></p>
+                  <p><span class="text-slate-500">IFSC कोड:</span> <strong class="font-mono select-all">SBIN0018144</strong></p>
                 </div>
 
                 <div>
@@ -417,7 +418,7 @@
       document.getElementById("displayAmount").innerText = "₹" + amount.toLocaleString("en-IN");
 
       const note = encodeURIComponent("3rd Athletics Meet Entry Fee");
-      const name = encodeURIComponent("Organizing Secretary");
+      const name = encodeURIComponent("Gaurav Singh");
       const upiUri = `upi://pay?pa=${window.UPI_ID}&pn=${name}&am=${amount}&cu=INR&tn=${note}`;
 
       document.getElementById("upiPayLink").href = upiUri;
@@ -518,7 +519,6 @@
           confirmWrap.classList.add("hidden");
         }
       } catch (e) {
-        // ऑफ़लाइन होने पर फ़ॉर्मेट मान्य मानकर पुष्टि करने दें
         window.emailVerifyState[gender] = true;
         statusBox.classList.add("bg-green-50", "border-green-300", "text-green-800");
         statusBox.innerHTML = `ℹ️ फ़ॉर्मेट सही है (<strong>${email}</strong>)। कृपया नीचे चेकबॉक्स पर टिक करके पुष्टि करें।`;
