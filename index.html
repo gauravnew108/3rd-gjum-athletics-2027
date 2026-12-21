@@ -16,10 +16,14 @@
       outline: 2px solid #d97706;
       outline-offset: -8px;
     }
+    .slip-border {
+      border: 2px dashed #1e3a8a;
+    }
     @media print {
       body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea {
+      #receiptPrintArea, #receiptPrintArea *,
+      #slipPrintArea, #slipPrintArea * { visibility: visible; }
+      #receiptPrintArea, #slipPrintArea {
         position: absolute;
         left: 0;
         top: 0;
@@ -220,39 +224,76 @@
 
         <button type="submit" id="submitBtn"
           class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition text-base cursor-pointer">
-          आवेदन व भुगतान विवरण सबमिट करें
+          आवेदन सबमिट करें व पंजीकरण स्लिप प्राप्त करें
         </button>
       </form>
     </section>
 
-    <!-- 1B. सबमिशन के बाद 'सत्यापन लंबित' (Pending) संदेश सेक्शन -->
+    <!-- 1B. सबमिशन के तुरंत बाद 'पंजीकरण स्लिप' (Registration Slip - प्रिंट करने योग्य) -->
     <section id="sectionPendingAck" class="hidden mt-6 max-w-2xl mx-auto">
-      <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 p-6 md:p-10 text-center space-y-4">
-        <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-3xl mx-auto">
-          ⏳
+      <div id="slipPrintArea" class="bg-white slip-border rounded-xl shadow-lg p-6 md:p-8 text-slate-900">
+        <div class="text-center border-b border-slate-300 pb-4 mb-4">
+          <div class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">
+            पंजीकरण पावती स्लिप / REGISTRATION SLIP
+          </div>
+          <h2 class="text-lg md:text-xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+          <p class="text-xs md:text-sm font-semibold text-slate-600">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
         </div>
-        <h2 class="text-xl md:text-2xl font-extrabold text-blue-950">आपका आवेदन सफलतापूर्वक प्राप्त हो गया है!</h2>
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-left text-sm space-y-1.5">
-          <p><strong>पंजीकरण संख्या (Reg. No.):</strong> <span id="pRegNo" class="text-blue-900 font-extrabold text-base"></span></p>
-          <p><strong>महाविद्यालय:</strong> <span id="pCollege" class="font-semibold"></span></p>
-          <p><strong>देय शुल्क / UTR:</strong> ₹<span id="pFee"></span> | UTR: <span id="pUTR" class="font-mono font-bold"></span></p>
-          <p><strong>वर्तमान स्थिति:</strong> <span class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold text-xs">एडमिन सत्यापन लंबित (PENDING APPROVAL)</span></p>
+
+        <div class="flex justify-between items-center text-sm font-bold mb-4 bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
+          <div>पंजीकरण संख्या: <span id="pRegNo" class="text-blue-900 font-extrabold text-base"></span></div>
+          <div>दिनांक: <span id="pDate"></span></div>
         </div>
-        <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs md:text-sm text-amber-950 font-semibold leading-relaxed">
-          ⚠️ <strong>महत्वपूर्ण सूचना:</strong> पेमेंट रसीद अपलोड करने के तुरंत बाद आधिकारिक पंजीकरण रसीद जारी नहीं होती है। एडमिन द्वारा आपके भुगतान की जाँच व <strong>Approval</strong> के बाद ही आप <strong>"2. खिलाड़ी पंजीकरण व रसीद"</strong> टैब में अपनी <strong>पंजीकरण संख्या (Reg. No.)</strong> और मोबाइल नंबर से लॉगिन करके आधिकारिक पंजीकरण रसीद डाउनलोड/प्रिंट कर सकेंगे और खिलाड़ियों का पंजीकरण कर सकेंगे।
+
+        <table class="w-full border-collapse border border-slate-300 text-xs md:text-sm mb-4">
+          <tbody>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold w-1/3">महाविद्यालय का नाम</td>
+              <td id="pCollege" class="border border-slate-300 p-2 font-semibold"></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">टीम श्रेणी</td>
+              <td id="pCategory" class="border border-slate-300 p-2 font-semibold"></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">टीम मैनेजर व मोबाइल</td>
+              <td id="pManagers" class="border border-slate-300 p-2"></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">आधिकारिक ईमेल</td>
+              <td id="pEmail" class="border border-slate-300 p-2"></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">देय शुल्क / माध्यम</td>
+              <td class="border border-slate-300 p-2">₹<span id="pFee" class="font-bold"></span> (<span id="pMode"></span>)</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">UTR / ट्रांज़ैक्शन नंबर</td>
+              <td id="pUTR" class="border border-slate-300 p-2 font-mono font-bold"></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 p-2 bg-slate-50 font-bold">भुगतान स्थिति</td>
+              <td class="border border-slate-300 p-2"><span class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold text-xs">⏳ एडमिन सत्यापन लंबित (PENDING APPROVAL)</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-lg p-3.5 text-xs text-amber-950 font-semibold leading-relaxed">
+          ⚠️ <strong>नोट:</strong> यह केवल आपकी <strong>पंजीकरण स्लिप</strong> है। आधिकारिक <strong>पंजीकरण शुल्क रसीद</strong> (मुहर, हस्ताक्षर एवं QR कोड सहित) केवल एडमिन द्वारा पेमेंट <strong>Approve</strong> किए जाने के बाद ही <strong>"2. खिलाड़ी पंजीकरण व रसीद"</strong> टैब में लॉगिन करके प्राप्त की जा सकेगी। कृपया अपनी पंजीकरण संख्या सुरक्षित रखें।
         </div>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button type="button" onclick="resetToNewForm()" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm cursor-pointer">
-            + नया पंजीकरण करें
-          </button>
-          <button type="button" onclick="switchTab('athlete')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-6 rounded-lg text-sm cursor-pointer">
-            लॉगिन स्थिति जाँचें
-          </button>
-        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 mt-5 no-print">
+        <button type="button" onclick="window.print()" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg shadow text-sm cursor-pointer">
+          🖨️ पंजीकरण स्लिप प्रिंट / PDF सेव करें
+        </button>
+        <button type="button" onclick="resetToNewForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-6 rounded-lg text-sm cursor-pointer">
+          + नया पंजीकरण करें
+        </button>
       </div>
     </section>
 
-    <!-- 2. आधिकारिक रसीद सेक्शन (केवल Admin Approval के बाद दिखेगा) -->
+    <!-- 2. आधिकारिक शुल्क रसीद सेक्शन (केवल Admin Approval के बाद) -->
     <section id="sectionReceipt" class="hidden mt-6">
       <div id="receiptPrintArea" class="bg-white receipt-border p-6 md:p-10 rounded-lg shadow-xl max-w-3xl mx-auto text-slate-900">
         <div class="text-center border-b-2 border-blue-900 pb-4">
@@ -260,7 +301,7 @@
           <p class="text-base font-bold text-slate-800 mt-1">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद</p>
           <p class="text-sm font-semibold text-slate-700">आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
           <div class="inline-block bg-blue-950 text-amber-300 font-bold text-sm px-5 py-1.5 rounded-full mt-3 tracking-wide">
-            आधिकारिक पंजीकरण रसीद / OFFICIAL RECEIPT
+            आधिकारिक पंजीकरण शुल्क रसीद / OFFICIAL FEE RECEIPT
           </div>
         </div>
 
@@ -785,7 +826,7 @@
     let screenshotName = "";
     let currentManagerCollege = null;
 
-    // लाइव सार्वजनिक नोटिस लोड, सेव व हटाएँ
+    // लाइव सार्वजनिक नोटिस
     async function loadPublicNotice() {
       try {
         const snap = await getDoc(doc(db, "settings", "publicNotice"));
@@ -893,7 +934,7 @@
       window.updateFee();
     };
 
-    // कॉलेज पंजीकरण सबमिट (तुरंत रसीद नहीं — केवल Pending संदेश दिखेगा)
+    // कॉलेज पंजीकरण सबमिट -> तुरंत केवल 'पंजीकरण स्लिप' दिखेगी (रसीद केवल Approval के बाद)
     document.getElementById('registrationForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!screenshotBase64) {
@@ -935,18 +976,28 @@
 
       try {
         await addDoc(collection(db, "registrations"), record);
-        // तुरंत रसीद न दिखाकर केवल 'Pending Verification' पावती दिखाएँ
         document.getElementById('sectionRegister').classList.add('hidden');
         document.getElementById('sectionPendingAck').classList.remove('hidden');
+
         document.getElementById('pRegNo').innerText = record.regNo;
+        document.getElementById('pDate').innerText = record.date;
         document.getElementById('pCollege').innerText = record.collegeName;
+        document.getElementById('pCategory').innerText = record.category === 'both' ? 'पुरुष एवं महिला दोनों' : (record.category === 'men' ? 'केवल पुरुष टीम' : 'केवल महिला टीम');
+
+        let mgrText = [];
+        if (record.menManagerName) mgrText.push(`पुरुष मैनेजर: ${record.menManagerName} (${record.menManagerPhone})`);
+        if (record.womenManagerName) mgrText.push(`महिला मैनेजर: ${record.womenManagerName} (${record.womenManagerPhone})`);
+        document.getElementById('pManagers').innerText = mgrText.join(" | ");
+
+        document.getElementById('pEmail').innerText = record.email;
         document.getElementById('pFee').innerText = record.fee.toLocaleString('en-IN');
+        document.getElementById('pMode').innerText = record.paymentMode;
         document.getElementById('pUTR').innerText = record.utrNumber;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         alert("डेटाबेस में सेव करते समय त्रुटि आई: " + err.message);
       } finally {
-        btn.disabled = false; btn.innerText = "आवेदन व भुगतान विवरण सबमिट करें";
+        btn.disabled = false; btn.innerText = "आवेदन सबमिट करें व पंजीकरण स्लिप प्राप्त करें";
       }
     });
 
@@ -1039,10 +1090,10 @@
         gSelect.innerHTML = '';
         if (data.category === 'men') {
           gSelect.add(new Option("पुरुष (Men)", "Men"));
-          document.getElementById('mgrCategoryInfo').innerText = `अधिकृत वर्ग: केवल पुरुष टीम (Men - ₹2,500) | Reg: ${data.regNo}`;
+          document.getElementById('mgrCategoryInfo').innerText = `अधिकृत वर्ग: केवल पुरुष खिलाड़ी (Men Only - ₹2,500) | Reg: ${data.regNo}`;
         } else if (data.category === 'women') {
           gSelect.add(new Option("महिला (Women)", "Women"));
-          document.getElementById('mgrCategoryInfo').innerText = `अधिकृत वर्ग: केवल महिला टीम (Women - ₹2,500) | Reg: ${data.regNo}`;
+          document.getElementById('mgrCategoryInfo').innerText = `अधिकृत वर्ग: केवल महिला खिलाड़ी (Women Only - ₹2,500) | Reg: ${data.regNo}`;
         } else {
           gSelect.add(new Option("पुरुष (Men)", "Men"));
           gSelect.add(new Option("महिला (Women)", "Women"));
@@ -1137,13 +1188,22 @@
     document.getElementById('athleteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentManagerCollege || currentManagerCollege.athletesFinalSubmitted) return;
+
+      const selectedGender = document.getElementById('athGender').value;
+      if (currentManagerCollege.category === 'men' && selectedGender !== 'Men') {
+        alert("आप केवल पुरुष (Men) खिलाड़ियों को ही जोड़ सकते हैं।"); return;
+      }
+      if (currentManagerCollege.category === 'women' && selectedGender !== 'Women') {
+        alert("आप केवल महिला (Women) खिलाड़ियों को ही जोड़ सकते हैं।"); return;
+      }
+
       const btn = document.getElementById('addAthBtn');
       btn.disabled = true; btn.innerText = "जोड़ा जा रहा है...";
 
       const athData = {
         regNo: currentManagerCollege.regNo,
         collegeName: currentManagerCollege.collegeName,
-        gender: document.getElementById('athGender').value,
+        gender: selectedGender,
         name: document.getElementById('athName').value.trim(),
         fatherName: document.getElementById('athFather').value.trim(),
         phone: document.getElementById('athPhone').value.trim(),
@@ -1259,18 +1319,29 @@
       document.getElementById('changePwdInput').value = '';
     };
 
-    // एडमिन डेटा लोड, अप्रूवल, एडिट अनुमति व डिलीट
+    // एडमिन डेटा लोड, अप्रूवल, एडिट अनुमति व डिलीट (खिलाड़ियों सहित)
     window.loadRegistrations = async function() {
       const tbody = document.getElementById('adminTableBody');
       tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4">डेटा लोड हो रहा है...</td></tr>`;
       try {
         const snap = await getDocs(query(collection(db, "registrations"), orderBy("createdAt", "desc")));
         allRecords = [];
-        snap.forEach(d => allRecords.push({ id: d.id, ...d.data() }));
+        const activeRegNos = new Set();
+        snap.forEach(d => {
+          const data = { id: d.id, ...d.data() };
+          allRecords.push(data);
+          activeRegNos.add(data.regNo);
+        });
 
         const aSnap = await getDocs(collection(db, "athletes"));
         allAthletes = [];
-        aSnap.forEach(d => allAthletes.push({ id: d.id, ...d.data() }));
+        aSnap.forEach(d => {
+          const ath = { id: d.id, ...d.data() };
+          // केवल उन्हीं खिलाड़ियों को रखें जिनका कॉलेज अभी मौजूद (डिलीट नहीं) है
+          if (activeRegNos.has(ath.regNo)) {
+            allAthletes.push(ath);
+          }
+        });
 
         renderAdminTable(allRecords);
       } catch (err) {
@@ -1279,7 +1350,7 @@
     };
 
     window.approvePayment = async function(docId, collegeName) {
-      if (!confirm(`क्या आप "${collegeName}" के भुगतान को अप्रूव करना चाहते हैं? इसके बाद टीम मैनेजर आधिकारिक रसीद डाउनलोड कर सकेगा।`)) return;
+      if (!confirm(`क्या आप "${collegeName}" के भुगतान को अप्रूव करना चाहते हैं? इसके बाद टीम मैनेजर आधिकारिक शुल्क रसीद डाउनलोड कर सकेगा।`)) return;
       await updateDoc(doc(db, "registrations", docId), { status: "approved", approvedAt: Date.now() });
       await window.loadRegistrations();
     };
@@ -1290,10 +1361,21 @@
       await window.loadRegistrations();
     };
 
-    window.deleteRegistration = async function(docId, collegeName) {
-      if (!confirm(`क्या आप वाकई "${collegeName}" का पंजीकरण डिलीट करना चाहते हैं?`)) return;
-      await deleteDoc(doc(db, "registrations", docId));
-      await window.loadRegistrations();
+    // कॉलेज डिलीट करने पर उसके सभी खिलाड़ी भी स्वतः डिलीट हो जाएँगे (ताकि CSV में भी न आएँ)
+    window.deleteRegistration = async function(docId, collegeName, regNo) {
+      if (!confirm(`क्या आप वाकई "${collegeName}" का पंजीकरण और उसके सभी जुड़े हुए खिलाड़ियों का डेटा डिलीट करना चाहते हैं? यह CSV फाइल से भी हमेशा के लिए हट जाएगा।`)) return;
+      try {
+        await deleteDoc(doc(db, "registrations", docId));
+        if (regNo) {
+          const athSnap = await getDocs(query(collection(db, "athletes"), where("regNo", "==", regNo)));
+          const deletePromises = [];
+          athSnap.forEach(d => deletePromises.push(deleteDoc(doc(db, "athletes", d.id))));
+          await Promise.all(deletePromises);
+        }
+        await window.loadRegistrations();
+      } catch (err) {
+        alert("डिलीट करने में त्रुटि: " + err.message);
+      }
     };
 
     function renderAdminTable(list) {
@@ -1335,7 +1417,7 @@
             <td class="border p-2 text-center">${statusBadge}</td>
             <td class="border p-2 text-center">${athStatus}</td>
             <td class="border p-2 text-center">
-              <button type="button" onclick="deleteRegistration('${r.id}', '${safeName}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-2 py-1 rounded cursor-pointer">🗑️</button>
+              <button type="button" onclick="deleteRegistration('${r.id}', '${safeName}', '${r.regNo}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-2 py-1 rounded cursor-pointer">🗑️</button>
             </td>
           </tr>`;
         }).join('');
