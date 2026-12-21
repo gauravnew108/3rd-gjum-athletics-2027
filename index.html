@@ -1811,4 +1811,1527 @@
     loadAdminSignature();
   </script>
 </body>
+</html><!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027 | पंजीकरण एवं परिणाम पोर्टल</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .receipt-border {
+      border: 4px double #1e3a8a;
+      outline: 2px solid #d97706;
+      outline-offset: -8px;
+    }
+    .slip-border {
+      border: 2px dashed #1e3a8a;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea *,
+      #slipPrintArea, #slipPrintArea *,
+      #scoreSheetPrintArea, #scoreSheetPrintArea *,
+      #resultPrintArea, #resultPrintArea * { visibility: visible; }
+      #receiptPrintArea, #slipPrintArea, #scoreSheetPrintArea, #resultPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        margin: 0 !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+  <style id="dynamicPageStyle"></style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- हेडर -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white shadow-lg border-b-4 border-amber-500 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-center">
+      <div class="inline-block bg-amber-500 text-blue-950 text-xs font-extrabold px-3 py-1 rounded-full mb-2 tracking-wide">
+        कॉलेज टीम रजिस्ट्रेशन
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">
+        तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027
+      </h1>
+      <p class="text-amber-300 font-semibold text-base md:text-lg mt-1">
+        गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद
+      </p>
+      <p class="text-blue-100 text-sm md:text-base mt-0.5">
+        आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा
+      </p>
+    </div>
+  </header>
+
+  <!-- लाइव महत्वपूर्ण नोटिस / चेतावनी बैनर -->
+  <div id="publicNoticeBanner" class="hidden bg-red-600 text-white border-b-4 border-amber-400 shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-start sm:items-center gap-3">
+      <span class="text-xl flex-shrink-0">⚠️</span>
+      <div class="flex-1 text-sm md:text-base font-bold leading-snug">
+        <span class="bg-amber-400 text-red-950 text-xs font-extrabold px-2 py-0.5 rounded mr-2 uppercase">महत्वपूर्ण नोटिस</span>
+        <span id="publicNoticeText"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- नेविगेशन टैब्स -->
+  <div class="max-w-6xl mx-auto w-full px-4 mt-6 no-print">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200">
+      <button type="button" id="tabRegister" onclick="switchTab('register')" class="py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer">
+        📝 1. कॉलेज पंजीकरण व शुल्क
+      </button>
+      <button type="button" id="tabAthlete" onclick="switchTab('athlete')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        🏃 2. खिलाड़ी पंजीकरण व रसीद
+      </button>
+      <button type="button" id="tabAdmin" onclick="switchTab('admin')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        🔒 Admin डैशबोर्ड
+      </button>
+    </div>
+  </div>
+
+  <!-- मुख्य सामग्री -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-grow">
+
+    <!-- 1. कॉलेज पंजीकरण फॉर्म सेक्शन -->
+    <section id="sectionRegister" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8">
+      <h2 class="text-xl font-bold text-blue-950 border-b pb-3 mb-6">महाविद्यालय पंजीकरण प्रपत्र</h2>
+
+      <form id="registrationForm" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-slate-700 mb-1">महाविद्यालय का नाम (College Name) *</label>
+            <input type="text" id="collegeName" required placeholder="जैसे: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा"
+              class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-slate-700 mb-2">प्रतिभागी टीम श्रेणी (Team Category) *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-blue-50 transition">
+                <input type="radio" name="teamCategory" value="men" required class="w-4 h-4 text-blue-900" onchange="updateFee()">
+                <div>
+                  <div class="font-bold text-sm">केवल पुरुष टीम (Men)</div>
+                  <div class="text-xs text-slate-500">शुल्क: ₹2,500</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-blue-50 transition">
+                <input type="radio" name="teamCategory" value="women" class="w-4 h-4 text-blue-900" onchange="updateFee()">
+                <div>
+                  <div class="font-bold text-sm">केवल महिला टीम (Women)</div>
+                  <div class="text-xs text-slate-500">शुल्क: ₹2,500</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-blue-50 transition">
+                <input type="radio" name="teamCategory" value="both" checked class="w-4 h-4 text-blue-900" onchange="updateFee()">
+                <div>
+                  <div class="font-bold text-sm">पुरुष एवं महिला दोनों</div>
+                  <div class="text-xs text-slate-500">शुल्क: ₹5,000</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="menManagerFields" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-blue-50/60 p-4 rounded-xl border border-blue-100">
+            <div>
+              <label class="block text-sm font-bold text-blue-950 mb-1">पुरुष टीम मैनेजर का नाम (Men Team Manager) *</label>
+              <input type="text" id="menManagerName" required placeholder="पुरुष टीम मैनेजर का पूरा नाम"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-blue-950 mb-1">पुरुष टीम मैनेजर मोबाइल नंबर *</label>
+              <input type="tel" id="menManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+          </div>
+
+          <div id="womenManagerFields" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-pink-50/60 p-4 rounded-xl border border-pink-100">
+            <div>
+              <label class="block text-sm font-bold text-pink-950 mb-1">महिला टीम मैनेजर का नाम (Women Team Manager) *</label>
+              <input type="text" id="womenManagerName" required placeholder="महिला टीम मैनेजर का पूरा नाम"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-pink-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-pink-950 mb-1">महिला टीम मैनेजर मोबाइल नंबर *</label>
+              <input type="tel" id="womenManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-pink-600 outline-none" />
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-slate-700 mb-1">आधिकारिक ईमेल आईडी (Official Email ID) *</label>
+            <input type="email" id="email" required placeholder="college@example.com"
+              class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+            <p class="text-xs font-bold text-red-600 mt-1.5 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">
+              ⚠️ महत्वपूर्ण सूचना: जो ईमेल आईडी आप डालेंगे, वह आपका आधिकारिक ईमेल होगा क्योंकि समस्त कम्युनिकेशन इसी पर होगा। बाद में ईमेल आईडी किसी भी कीमत पर परिवर्तित नहीं होगी।
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">लाइव शुल्क भुगतान (UPI / Internet Banking)</h3>
+              <p class="text-xs text-slate-500">QR स्कैन करें या नीचे दिए गए बैंक खाते में शुल्क ट्रांसफर करके UTR नंबर व स्क्रीनशॉट अपलोड करें।</p>
+            </div>
+            <div class="bg-blue-900 text-white px-4 py-2 rounded-lg text-right">
+              <div class="text-xs text-blue-200">कुल देय शुल्क</div>
+              <div id="feeDisplay" class="text-2xl font-extrabold">₹5,000</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm space-y-1.5">
+              <div class="font-bold text-blue-950 border-b pb-1 mb-2">इंटरनेट बैंकिंग (NEFT / IMPS) विवरण:</div>
+              <p><span class="text-slate-500">खाताधारक का नाम:</span> <strong>Gaurav Singh</strong></p>
+              <p><span class="text-slate-500">बैंक:</span> <strong>State Bank of India (SBI)</strong></p>
+              <p><span class="text-slate-500">ब्रांच:</span> <strong>SBI JSH डिग्री कॉलेज, अमरोहा</strong></p>
+              <p><span class="text-slate-500">खाता संख्या:</span> <strong>35617820174</strong></p>
+              <p><span class="text-slate-500">IFSC कोड:</span> <strong>SBIN0018144</strong></p>
+              <p><span class="text-slate-500">UPI ID:</span> <strong>8765268034@upi</strong></p>
+            </div>
+
+            <div class="flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-slate-200">
+              <img id="paymentQRImg"
+                src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi%3A%2F%2Fpay%3Fpa%3D8765268034%40upi%26pn%3DGaurav%2520Singh%26am%3D5000%26cu%3DINR%26tn%3D3rd%2520GJUM%2520Athletics%2520Meet%25202027"
+                alt="UPI Payment QR Code"
+                class="w-40 h-40 p-1.5 bg-white border border-slate-300 rounded-lg shadow-sm" />
+              <p class="text-xs font-bold text-blue-900 mt-2" id="qrAmountLabel">₹5,000 भुगतान हेतु स्कैन करें</p>
+              <p class="text-[11px] text-slate-500">PhonePe / Google Pay / Paytm</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">भुगतान माध्यम (Payment Mode) *</label>
+              <select id="paymentMode" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white outline-none">
+                <option value="UPI / Online Transfer">UPI (PhonePe / GPay / Paytm)</option>
+                <option value="Internet Banking (NEFT/IMPS)">इंटरनेट बैंकिंग (NEFT / IMPS)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">UTR / ट्रांज़ैक्शन नंबर *</label>
+              <input type="text" id="utrNumber" required placeholder="12 अंकों का UTR / Ref No."
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-bold text-slate-700 mb-1">
+                पेमेंट स्क्रीनशॉट / रसीद अपलोड करें (JPEG या PDF, अधिकतम 1 MB) *
+              </label>
+              <input type="file" id="paymentScreenshot" required accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf"
+                onchange="validateScreenshotFile(this)"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+              <p id="fileValidationMsg" class="text-xs mt-1.5 hidden"></p>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn"
+          class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition text-base cursor-pointer">
+          आवेदन सबमिट करें व पंजीकरण स्लिप प्राप्त करें
+        </button>
+      </form>
+    </section>
+
+    <!-- 1B. पंजीकरण स्लिप -->
+    <section id="sectionPendingAck" class="hidden mt-6 max-w-2xl mx-auto">
+      <div id="slipPrintArea" class="bg-white slip-border rounded-xl shadow-lg p-6 md:p-8 text-slate-900">
+        <div class="text-center border-b border-slate-300 pb-4 mb-4">
+          <div class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">
+            पंजीकरण पावती स्लिप / REGISTRATION SLIP
+          </div>
+          <h2 class="text-lg md:text-xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+          <p class="text-xs md:text-sm font-semibold text-slate-600">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
+        </div>
+
+        <div class="flex justify-between items-center text-sm font-bold mb-4 bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
+          <div>पंजीकरण संख्या: <span id="pRegNo" class="text-blue-900 font-extrabold text-base"></span></div>
+          <div>दिनांक: <span id="pDate"></span></div>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-300 text-xs md:text-sm mb-4">
+          <tbody>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold w-1/3">महाविद्यालय का नाम</td><td id="pCollege" class="border border-slate-300 p-2 font-semibold"></td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">टीम श्रेणी</td><td id="pCategory" class="border border-slate-300 p-2 font-semibold"></td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">टीम मैनेजर व मोबाइल</td><td id="pManagers" class="border border-slate-300 p-2"></td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">आधिकारिक ईमेल</td><td id="pEmail" class="border border-slate-300 p-2"></td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">देय शुल्क / माध्यम</td><td class="border border-slate-300 p-2">₹<span id="pFee" class="font-bold"></span> (<span id="pMode"></span>)</td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">UTR / ट्रांज़ैक्शन नंबर</td><td id="pUTR" class="border border-slate-300 p-2 font-mono font-bold"></td></tr>
+            <tr><td class="border border-slate-300 p-2 bg-slate-50 font-bold">भुगतान स्थिति</td><td class="border border-slate-300 p-2"><span class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold text-xs">⏳ एडमिन सत्यापन लंबित</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-lg p-3.5 text-xs text-amber-950 font-semibold leading-relaxed">
+          ⚠️ यह केवल आपकी <strong>पंजीकरण स्लिप</strong> है। <strong>रजिस्ट्रेशन फीस रसीद</strong> केवल एडमिन द्वारा पेमेंट <strong>Approve</strong> किए जाने के बाद ही <strong>"2. खिलाड़ी पंजीकरण व रसीद"</strong> टैब में मिलेगी।
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 mt-5 no-print">
+        <button type="button" onclick="printWithOrientation('portrait')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg shadow text-sm cursor-pointer">
+          🖨️ पंजीकरण स्लिप प्रिंट / PDF सेव करें
+        </button>
+        <button type="button" onclick="resetToNewForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-6 rounded-lg text-sm cursor-pointer">
+          + नया पंजीकरण करें
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. रजिस्ट्रेशन फीस रसीद सेक्शन -->
+    <section id="sectionReceipt" class="hidden mt-6">
+      <div id="receiptPrintArea" class="bg-white receipt-border p-6 md:p-10 rounded-lg shadow-xl max-w-3xl mx-auto text-slate-900">
+        <div class="text-center border-b-2 border-blue-900 pb-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+          <p class="text-base font-bold text-slate-800 mt-1">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद</p>
+          <p class="text-sm font-semibold text-slate-700">आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
+          <div id="rHeadingBadge" class="inline-block bg-blue-950 text-amber-300 font-bold text-sm px-5 py-1.5 rounded-full mt-3 tracking-wide">
+            रजिस्ट्रेशन फीस रसीद
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-sm font-bold mt-4 mb-4">
+          <div>पंजीकरण संख्या / Reg. No.: <span id="rRegNo" class="text-blue-900"></span></div>
+          <div>दिनांक / Date: <span id="rDate"></span></div>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-400 text-sm mb-5">
+          <tbody>
+            <tr><td class="border border-slate-400 p-2.5 bg-slate-50 font-bold w-1/3">पंजीकृत महाविद्यालय</td><td id="rCollege" class="border border-slate-400 p-2.5 font-semibold"></td></tr>
+            <tr><td class="border border-slate-400 p-2.5 bg-slate-50 font-bold">टीम श्रेणी</td><td id="rCategory" class="border border-slate-400 p-2.5 font-semibold"></td></tr>
+            <tr><td class="border border-slate-400 p-2.5 bg-slate-50 font-bold">टीम मैनेजर एवं संपर्क</td><td id="rManager" class="border border-slate-400 p-2.5"></td></tr>
+            <tr><td class="border border-slate-400 p-2.5 bg-slate-50 font-bold">आधिकारिक ईमेल</td><td id="rEmail" class="border border-slate-400 p-2.5"></td></tr>
+          </tbody>
+        </table>
+
+        <table class="w-full border-collapse border border-slate-400 text-sm mb-5">
+          <thead>
+            <tr class="bg-blue-900 text-white">
+              <th class="border border-slate-400 p-2 text-left">विवरण / Description</th>
+              <th class="border border-slate-400 p-2 text-center w-24">संख्या</th>
+              <th class="border border-slate-400 p-2 text-right w-32">शुल्क (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="rFeeRows"></tbody>
+          <tfoot>
+            <tr class="bg-amber-50 font-extrabold text-base">
+              <td colspan="2" class="border border-slate-400 p-2.5 text-right">कुल प्राप्त पंजीकरण राशि</td>
+              <td id="rTotal" class="border border-slate-400 p-2.5 text-right text-blue-950"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="bg-green-50 border border-green-300 rounded-lg p-3.5 text-xs md:text-sm space-y-1 mb-6">
+          <p><strong>भुगतान स्थिति:</strong> <span class="text-green-800 font-bold">✅ एडमिन द्वारा सत्यापित एवं स्वीकृत (APPROVED / PAID)</span></p>
+          <p><strong>भुगतान माध्यम:</strong> <span id="rMode"></span> | <strong>UTR:</strong> <span id="rUTR" class="font-bold"></span></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-center sm:items-end gap-6 pt-4 mt-4 border-t border-slate-300">
+          <div class="text-center">
+            <img id="verifyQRImg" src="" alt="Verification QR" class="w-24 h-24 inline-block p-1 border border-slate-300 bg-white" />
+            <div class="text-[11px] font-bold text-slate-600 mt-1">सत्यापन / Verification QR</div>
+          </div>
+          <div class="flex items-end gap-4">
+            <div class="w-28 h-28 flex-shrink-0">
+              <svg viewBox="0 0 200 200" class="w-full h-full">
+                <circle cx="100" cy="100" r="92" fill="none" stroke="#1e3a8a" stroke-width="4" />
+                <circle cx="100" cy="100" r="84" fill="none" stroke="#1e3a8a" stroke-width="1.5" />
+                <circle cx="100" cy="100" r="56" fill="none" stroke="#1e3a8a" stroke-width="2" />
+                <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" fill="none" />
+                <path id="bottomArc" d="M 172,100 A 72,72 0 1,1 28,100" fill="none" />
+                <text font-size="13" font-weight="bold" fill="#1e3a8a"><textPath href="#topArc" startOffset="50%" text-anchor="middle">जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</textPath></text>
+                <text font-size="11.5" font-weight="bold" fill="#1e3a8a"><textPath href="#bottomArc" startOffset="50%" text-anchor="middle">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट</textPath></text>
+                <text x="100" y="95" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">आयोजन सचिव</text>
+                <text x="100" y="116" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">डॉ. गौरव सिंह</text>
+              </svg>
+            </div>
+            <div class="text-center">
+              <img id="receiptAdminSignature" src="" alt="Admin Signature" class="h-14 max-w-[160px] mx-auto object-contain mb-1 hidden" />
+              <div class="border-t border-slate-600 pt-1 text-xs font-bold text-blue-950">
+                (डॉ. गौरव सिंह)<br />आयोजन सचिव / Organizing Secretary<br />
+                <span class="font-normal text-[11px] text-slate-600">जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-3xl mx-auto flex flex-wrap justify-center gap-3 mt-5 no-print">
+        <button type="button" onclick="printWithOrientation('portrait')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg shadow cursor-pointer">
+          🖨️ रसीद प्रिंट / PDF सेव करें
+        </button>
+        <button type="button" onclick="closeReceiptView()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-6 rounded-lg cursor-pointer">
+          ← वापस जाएँ
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. खिलाड़ी पंजीकरण सेक्शन (Team Manager Portal) -->
+    <section id="sectionAthlete" class="hidden space-y-6">
+      <div id="managerLoginBox" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8">
+        <div class="text-center mb-5">
+          <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center text-2xl mx-auto mb-2">🏃</div>
+          <h2 class="text-xl font-bold text-blue-950">टीम मैनेजर लॉगिन</h2>
+          <p class="text-xs text-slate-500 mt-1">एडमिन द्वारा पेमेंट <strong>Approve</strong> होने के बाद लॉगिन करके रसीद डाउनलोड करें व खिलाड़ी जोड़ें।</p>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">पंजीकरण संख्या (Reg. No.) *</label>
+            <input type="text" id="mgrRegNoInput" placeholder="जैसे: REG-2027/1234"
+              class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none uppercase" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">रजिस्टर्ड मोबाइल नंबर *</label>
+            <input type="tel" id="mgrPhoneInput" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"
+              class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+          <button type="button" onclick="loginTeamManager()" id="mgrLoginBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg transition cursor-pointer">
+            लॉगिन करें
+          </button>
+          <p id="mgrLoginMsg" class="text-xs text-center hidden p-2.5 rounded-lg"></p>
+        </div>
+      </div>
+
+      <div id="managerDashboard" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
+          <div>
+            <span class="inline-block bg-green-100 text-green-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">✅ पेमेंट अप्रूव्ड</span>
+            <h2 id="mgrCollegeTitle" class="text-xl font-bold text-blue-950"></h2>
+            <p id="mgrCategoryInfo" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="viewApprovedReceipt()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">
+              📄 रजिस्ट्रेशन फीस रसीद देखें
+            </button>
+            <button type="button" onclick="logoutTeamManager()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+              लॉगआउट
+            </button>
+          </div>
+        </div>
+
+        <!-- सुधार अनुरोध बॉक्स -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+            <h3 class="font-bold text-indigo-950 text-sm">📝 पंजीकरण विवरण में सुधार हेतु अनुरोध</h3>
+            <span id="mgrChangeReqBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 hidden"></span>
+          </div>
+          <div id="mgrAllowedEditBox" class="hidden bg-white border border-green-300 rounded-lg p-4 mb-3">
+            <p class="text-xs font-bold text-green-800 mb-2">✅ एडमिन ने आपको केवल नीचे दिया गया विवरण बदलने की अनुमति प्रदान की है:</p>
+            <div id="mgrAllowedFieldsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3"></div>
+            <button type="button" onclick="saveManagerAllowedEdit()" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+              💾 सुधार सेव करें व लॉक करें
+            </button>
+          </div>
+          <div id="mgrChangeRequestForm" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">कौन-सा विवरण बदलना है?</label>
+              <select id="mgrReqField" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none">
+                <option value="collegeName">महाविद्यालय का नाम</option>
+                <option value="menManager">पुरुष मैनेजर नाम / मोबाइल</option>
+                <option value="womenManager">महिला मैनेजर नाम / मोबाइल</option>
+                <option value="email">आधिकारिक ईमेल</option>
+                <option value="payment">भुगतान माध्यम / UTR नंबर</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">क्या परिवर्तन करना है?</label>
+              <input type="text" id="mgrReqMessage" placeholder="सही जानकारी लिखें..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+            </div>
+            <div>
+              <button type="button" onclick="submitManagerChangeRequest()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
+                📩 अनुरोध भेजें
+              </button>
+            </div>
+          </div>
+          <p id="mgrChangeReqMsg" class="text-xs mt-2 hidden"></p>
+        </div>
+
+        <div id="athleteLockedBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h3 class="font-bold text-amber-900 text-sm">🔒 खिलाड़ियों की सूची लॉक हो चुकी है</h3>
+            <p id="editRequestStatusText" class="text-xs text-amber-800 mt-0.5">एडिट करने के लिए एडमिन को रिक्वेस्ट भेजें।</p>
+          </div>
+          <button type="button" id="requestEditBtn" onclick="requestAthleteEdit()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
+            ✏️ एडिट के लिए रिक्वेस्ट भेजें
+          </button>
+        </div>
+
+        <form id="athleteForm" class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+          <h3 class="font-bold text-blue-950 text-base border-b pb-2">नया खिलाड़ी जोड़ें (Add Athlete)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">टीम वर्ग *</label><select id="athGender" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"></select></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">खिलाड़ी का नाम *</label><input type="text" id="athName" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm outline-none" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">पिता का नाम *</label><input type="text" id="athFather" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm outline-none" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">मोबाइल नंबर *</label><input type="tel" id="athPhone" required pattern="[0-9]{10}" maxlength="10" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm outline-none" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">AIU एथलीट आईडी *</label><input type="text" id="athAiuId" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm outline-none uppercase" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Event 1 *</label><select id="athEvent1" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"><option value="">-- पहला इवेंट चुनें --</option></select></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Event 2 (वैकल्पिक)</label><select id="athEvent2" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"><option value="None">कोई नहीं (None)</option></select></div>
+            <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Event 3 (रिले रेस)</label><select id="athRelay" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"><option value="None">कोई रिले रेस नहीं (None)</option><option value="4 x 100m Relay">4 × 100m Relay Race</option><option value="4 x 400m Relay">4 × 400m Relay Race</option></select></div>
+          </div>
+          <button type="submit" id="addAthBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm shadow cursor-pointer">+ खिलाड़ी जोड़ें</button>
+        </form>
+
+        <div>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+            <h3 class="font-bold text-blue-950 text-base">पंजीकृत खिलाड़ी (<span id="mgrAthCount">0</span>)</h3>
+            <button type="button" id="finalSubmitBtn" onclick="finalSubmitAthletes()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-5 rounded-lg text-sm shadow cursor-pointer">🔒 फाइनल सबमिट करें</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs md:text-sm border-collapse border border-slate-200">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="border p-2 text-left">वर्ग</th><th class="border p-2 text-left">खिलाड़ी / पिता का नाम</th>
+                  <th class="border p-2 text-left">मोबाइल</th><th class="border p-2 text-left">AIU ID</th>
+                  <th class="border p-2 text-left">Event 1</th><th class="border p-2 text-left">Event 2</th>
+                  <th class="border p-2 text-left">Relay</th><th class="border p-2 text-center">हटाएँ</th>
+                </tr>
+              </thead>
+              <tbody id="mgrAthleteTableBody"><tr><td colspan="8" class="text-center p-4 text-slate-400">अभी कोई खिलाड़ी नहीं जोड़ा गया है।</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. एडमिन लॉगिन बॉक्स -->
+    <section id="sectionAdminLogin" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8 mt-4">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center text-2xl mx-auto mb-2">🔐</div>
+        <h2 class="text-xl font-bold text-blue-950">एडमिन लॉगिन</h2>
+      </div>
+      <div id="loginBox" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">एडमिन पासवर्ड</label>
+          <input type="password" id="adminPasswordInput" placeholder="पासवर्ड डालें" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">लॉगिन करें</button>
+        <p id="loginError" class="text-xs text-red-600 text-center hidden"></p>
+        <div class="text-center pt-2 border-t">
+          <button type="button" onclick="toggleResetBox(true)" class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">पासवर्ड भूल गए? ईमेल OTP से रिसेट करें</button>
+        </div>
+      </div>
+      <div id="resetBox" class="hidden space-y-4">
+        <p class="text-xs text-slate-600 bg-blue-50 p-2.5 rounded-lg border border-blue-100">आपके ईमेल (<strong>gauravnew108@gmail.com</strong>) पर 6-अंकों का OTP कोड भेजा जाएगा।</p>
+        <button type="button" onclick="sendOtpToEmail()" id="sendOtpBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">📩 OTP भेजें</button>
+        <div id="otpVerifySection" class="hidden space-y-3 pt-2 border-t">
+          <input type="text" id="otpInput" maxlength="6" placeholder="000000" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-center font-bold tracking-widest outline-none" />
+          <input type="password" id="newResetPassword" placeholder="नया पासवर्ड (कम से कम 4 अक्षर)" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 outline-none" />
+          <button type="button" onclick="verifyOtpAndReset()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg cursor-pointer">OTP सत्यापित करें</button>
+        </div>
+        <p id="resetMsg" class="text-xs text-center hidden"></p>
+        <div class="text-center pt-2 border-t">
+          <button type="button" onclick="toggleResetBox(false)" class="text-xs font-semibold text-slate-600 hover:underline cursor-pointer">← वापस लॉगिन</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. एडमिन डैशबोर्ड सेक्शन (3 सब-टैब्स सहित) -->
+    <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 no-print">
+        <div>
+          <h2 class="text-xl font-bold text-blue-950">एडमिन डैशबोर्ड (Live Firebase)</h2>
+          <p class="text-xs text-slate-500">कॉलेज प्रबंधन, स्कोर शीट जनरेटर (Landscape/Portrait) एवं AIU नॉर्म्स सहित परिणाम तैयार करें।</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportCollegesCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">📥 कॉलेज CSV</button>
+          <button type="button" onclick="exportAthletesCSV()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">🏃 खिलाड़ी CSV</button>
+          <button type="button" onclick="openChangePasswordModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">🔑 पासवर्ड</button>
+          <button type="button" onclick="loadRegistrations()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">🔄 रिफ्रेश</button>
+          <button type="button" onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">लॉगआउट</button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-xl mb-6 no-print">
+        <button type="button" id="adminSubTabMain" onclick="switchAdminSubTab('main')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer">
+          🏫 पंजीकरण एवं सेटिंग्स
+        </button>
+        <button type="button" id="adminSubTabScore" onclick="switchAdminSubTab('score')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
+          📋 स्कोर शीट जनरेटर (CSV)
+        </button>
+        <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
+          🏆 परिणाम / रिजल्ट (AIU नॉर्म्स)
+        </button>
+      </div>
+
+      <!-- Sub-Tab 1: Main Registrations & Settings -->
+      <div id="adminSubMain" class="no-print">
+        <div id="changePasswordPanel" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
+          <div class="flex flex-col sm:flex-row gap-3 items-end">
+            <div class="flex-1 w-full"><label class="block text-xs font-bold text-slate-700 mb-1">नया एडमिन पासवर्ड</label><input type="password" id="changePwdInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none" /></div>
+            <button type="button" onclick="saveChangedPassword()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">सेव करें</button>
+            <button type="button" onclick="document.getElementById('changePasswordPanel').classList.add('hidden')" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">बंद करें</button>
+          </div>
+          <p id="changePwdMsg" class="text-xs mt-2 hidden"></p>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex-1">
+            <label class="block text-sm font-extrabold text-blue-950 mb-1">✍️ रसीद के लिए एडमिन सिग्नेचर अपलोड करें (PNG/JPG, अधिकतम 500 KB)</label>
+            <input type="file" id="adminSignatureUpload" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange="uploadAdminSignature(this)" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white cursor-pointer" />
+            <p id="adminSigMsg" class="text-xs mt-1 hidden"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="adminSigPreview" src="" alt="Signature Preview" class="h-12 max-w-[140px] object-contain bg-white border border-slate-300 rounded px-2 py-1 hidden" />
+            <button type="button" id="clearSigBtn" onclick="clearAdminSignature()" class="hidden bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">हटाएँ</button>
+          </div>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-5">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
+            <label class="text-sm font-extrabold text-red-900">📢 पोर्टल पर महत्वपूर्ण नोटिस जारी करें</label>
+            <span id="noticeLiveBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">अभी कोई नोटिस लाइव नहीं है</span>
+          </div>
+          <textarea id="adminNoticeInput" rows="2" placeholder="यहाँ महत्वपूर्ण सूचना लिखें..." class="w-full px-3 py-2 rounded-lg border border-red-300 bg-white text-sm outline-none"></textarea>
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            <button type="button" onclick="savePublicNotice()" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">🚀 नोटिस प्रकाशित करें</button>
+            <button type="button" onclick="clearPublicNotice()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">🗑️ नोटिस हटाएँ</button>
+          </div>
+          <p id="adminNoticeMsg" class="text-xs mt-2 hidden"></p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+          <div class="bg-blue-50 p-3 rounded-xl border border-blue-100"><div class="text-xs text-slate-600">कुल कॉलेज</div><div id="statColleges" class="text-xl font-extrabold text-blue-950">0</div></div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100"><div class="text-xs text-slate-600">कुल शुल्क प्राप्त</div><div id="statAmount" class="text-xl font-extrabold text-emerald-700">₹0</div></div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-100"><div class="text-xs text-slate-600">अप्रूव्ड कॉलेज</div><div id="statApproved" class="text-xl font-extrabold text-amber-700">0</div></div>
+          <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100"><div class="text-xs text-slate-600">कुल खिलाड़ी</div><div id="statTotalAthletes" class="text-xl font-extrabold text-indigo-700">0</div></div>
+        </div>
+
+        <input type="text" id="adminSearch" onkeyup="filterAdminTable()" placeholder="कॉलेज का नाम, Reg. No. या UTR खोजें..." class="w-full md:w-80 px-4 py-2 border border-slate-300 rounded-lg text-sm mb-4 outline-none" />
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs md:text-sm border-collapse border border-slate-200">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="border p-2 text-left">Reg. No.</th><th class="border p-2 text-left">महाविद्यालय</th>
+                <th class="border p-2 text-center">श्रेणी / शुल्क</th><th class="border p-2 text-left">टीम मैनेजर</th>
+                <th class="border p-2 text-left">UTR / स्क्रीनशॉट</th><th class="border p-2 text-center">पेमेंट / रसीद</th>
+                <th class="border p-2 text-center">सुधार अनुरोध / स्थिति</th><th class="border p-2 text-center">कार्रवाई</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"><tr><td colspan="8" class="text-center p-4 text-slate-400">डेटा लोड करने के लिए "रिफ्रेश" दबाएँ।</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 2: स्कोर शीट जनरेटर (CSV अपलोड + मैन्युअल चेस्ट नंबर) -->
+      <div id="adminSubScore" class="hidden space-y-5">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 no-print space-y-3">
+          <h3 class="font-bold text-blue-950 text-base">📋 CSV से स्कोर शीट तैयार करें (पुरुष व महिला अलग-अलग)</h3>
+          <p class="text-xs text-slate-600">आप अपनी <strong>खिलाड़ी सूची (.csv)</strong> फ़ाइल अपलोड कर सकते हैं या सीधे नीचे वाले बटन से लाइव पोर्टल डेटा लोड कर सकते हैं। इसके बाद हर खिलाड़ी का <strong>चेस्ट नंबर (Chest No.)</strong> मैन्युअल भरें और इवेंट चुनकर स्कोर शीट प्रिंट करें।</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="file" id="csvUploadInput" accept=".csv" onchange="handleCSVFileUpload(this)"
+              class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white cursor-pointer bg-white p-1 border rounded-lg" />
+            <button type="button" onclick="loadLiveAthletesIntoTool()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
+              🔄 पोर्टल के लाइव डेटा से लोड करें
+            </button>
+            <button type="button" onclick="exportAthletesWithChestCSV()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
+              💾 चेस्ट नंबर सहित CSV डाउनलोड
+            </button>
+          </div>
+          <p id="csvStatusMsg" class="text-xs font-bold text-blue-900 hidden"></p>
+        </div>
+
+        <!-- मैन्युअल चेस्ट नंबर एंट्री टेबल -->
+        <div class="no-print">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-bold text-sm text-slate-800">खिलाड़ी सूची एवं मैन्युअल चेस्ट नंबर (<span id="toolAthCount">0</span>)</h4>
+            <input type="text" id="chestSearchInput" onkeyup="renderChestEntryTable()" placeholder="नाम या कॉलेज खोजें..." class="px-3 py-1.5 border rounded-lg text-xs outline-none" />
+          </div>
+          <div class="overflow-x-auto max-h-64 overflow-y-auto border rounded-lg">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="border p-2 text-center w-28">चेस्ट नं. (Manual)</th>
+                  <th class="border p-2 text-left">वर्ग</th>
+                  <th class="border p-2 text-left">खिलाड़ी का नाम</th>
+                  <th class="border p-2 text-left">पिता का नाम</th>
+                  <th class="border p-2 text-left">महाविद्यालय</th>
+                  <th class="border p-2 text-left">इवेंट्स (Events)</th>
+                </tr>
+              </thead>
+              <tbody id="chestEntryTableBody">
+                <tr><td colspan="6" class="text-center p-4 text-slate-400">कृपया ऊपर से CSV फ़ाइल अपलोड करें या लाइव डेटा लोड करें।</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- स्कोर शीट फ़िल्टर व जनरेट कंट्रोल -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 no-print grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">वर्ग चुनें (Gender)</label>
+            <select id="ssGender" onchange="populateScoreSheetEvents()" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none">
+              <option value="Men">पुरुष (Men)</option>
+              <option value="Women">महिला (Women)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">इवेंट चुनें (Track / Field)</label>
+            <select id="ssEvent" onchange="generateScoreSheetPreview()" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none"></select>
+          </div>
+          <div>
+            <button type="button" onclick="printScoreSheet()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow cursor-pointer">
+              🖨️ स्कोर शीट प्रिंट / PDF सेव करें
+            </button>
+          </div>
+        </div>
+
+        <!-- प्रिंट करने योग्य स्कोर शीट -->
+        <div id="scoreSheetPrintArea" class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm">
+          <div id="scoreSheetPreviewContent" class="text-center text-slate-400 text-sm py-8">
+            इवेंट चुनते ही स्कोर शीट यहाँ दिखाई देगी। (जंप व थ्रो इवेंट्स अपने आप <strong>Landscape</strong> में प्रिंट होंगे।)
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 3: परिणाम / रिजल्ट जनरेटर (AIU नॉर्म्स सहित) -->
+      <div id="adminSubResult" class="hidden space-y-5">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 no-print space-y-3">
+          <h3 class="font-bold text-amber-950 text-base">🏆 परिणाम / रिजल्ट तैयार करें (केवल चेस्ट नंबर से)</h3>
+          <p class="text-xs text-slate-700">वर्ग और इवेंट चुनें — उसके बाद नीचे केवल <strong>चेस्ट नंबर (Chest No.)</strong> और प्रदर्शन (Time/Distance) डालें। <strong>खिलाड़ी का नाम, पिता का नाम और कॉलेज</strong> CSV डेटा से अपने आप आ जाएगा।</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">वर्ग चुनें (Gender)</label>
+              <select id="resGender" onchange="populateResultEvents()" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none">
+                <option value="Men">पुरुष (Men)</option>
+                <option value="Women">महिला (Women)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">इवेंट चुनें</label>
+              <select id="resEvent" onchange="onResultEventChange()" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">AIU मिनिमम क्वालीफाइंग नॉर्म (एडिटेबल)</label>
+              <input type="text" id="resAiuNormInput" oninput="updateResultHeaderNorm()" placeholder="जैसे: 11.20 sec या 6.80 m"
+                class="w-full px-3 py-2 border border-amber-400 rounded-lg bg-white text-sm font-bold outline-none" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="addResultRow()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+              + नया रैंक जोड़ें (Add Rank Row)
+            </button>
+            <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+              🖨️ रिजल्ट प्रिंट / PDF सेव करें
+            </button>
+          </div>
+        </div>
+
+        <!-- प्रिंट करने योग्य परिणाम (Result Sheet) -->
+        <div id="resultPrintArea" class="bg-white border-2 border-blue-900 rounded-xl p-6 md:p-8 shadow-sm text-slate-900">
+          <div class="text-center border-b-2 border-blue-900 pb-4 mb-4">
+            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+            <p class="text-sm font-bold text-slate-800 mt-0.5">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
+            <div class="inline-block bg-blue-950 text-amber-300 text-xs md:text-sm font-bold px-5 py-1 rounded-full mt-2">
+              आधिकारिक परिणाम पत्रक / OFFICIAL RESULT SHEET
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-center mt-3 text-xs md:text-sm font-bold bg-blue-50 px-4 py-2 rounded-lg border border-blue-200 gap-2">
+              <div>वर्ग व इवेंट: <span id="resHeaderTitle" class="text-blue-900"></span></div>
+              <div>AIU मिनिमम क्वालीफाइंग नॉर्म: <span id="resHeaderNorm" class="text-red-700"></span></div>
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm mb-8">
+            <thead class="bg-blue-900 text-white">
+              <tr>
+                <th class="border border-slate-400 p-2 w-16 text-center">रैंक</th>
+                <th class="border border-slate-400 p-2 w-28 text-center">चेस्ट नं.</th>
+                <th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम</th>
+                <th class="border border-slate-400 p-2 text-left">पिता का नाम</th>
+                <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                <th class="border border-slate-400 p-2 w-32 text-center">प्रदर्शन (Time/Dist)</th>
+              </tr>
+            </thead>
+            <tbody id="resultRowsBody"></tbody>
+          </table>
+
+          <div class="flex justify-between items-end pt-6 mt-6 border-t border-slate-300 text-xs font-bold">
+            <div class="text-center">
+              <div class="border-t border-slate-600 pt-1 px-4">मुख्य निर्णायक / Chief Referee</div>
+            </div>
+            <div class="text-center">
+              <div class="border-t border-slate-600 pt-1 px-4">(डॉ. गौरव सिंह)<br/>आयोजन सचिव / Organizing Secretary</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin द्वारा एप्लीकेशन एडिट करने का मॉडल -->
+    <div id="adminEditModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+          <h3 class="text-lg font-bold text-blue-950">✏️ महाविद्यालय एप्लीकेशन एडिट करें</h3>
+          <button type="button" onclick="closeAdminEditModal()" class="text-slate-500 hover:text-red-600 text-xl font-bold cursor-pointer">×</button>
+        </div>
+        <form id="adminEditForm" class="space-y-4 text-sm">
+          <input type="hidden" id="editDocId" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">महाविद्यालय का नाम</label><input type="text" id="editCollegeName" required class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">टीम श्रेणी</label><select id="editCategory" class="w-full px-3 py-2 border rounded-lg bg-white"><option value="men">केवल पुरुष</option><option value="women">केवल महिला</option><option value="both">दोनों</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">शुल्क (₹)</label><input type="number" id="editFee" required class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">पुरुष मैनेजर नाम</label><input type="text" id="editMenName" class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">पुरुष मैनेजर मोबाइल</label><input type="tel" id="editMenPhone" maxlength="10" class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">महिला मैनेजर नाम</label><input type="text" id="editWomenName" class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">महिला मैनेजर मोबाइल</label><input type="tel" id="editWomenPhone" maxlength="10" class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">आधिकारिक ईमेल</label><input type="email" id="editEmail" required class="w-full px-3 py-2 border rounded-lg" /></div>
+            <div><label class="block text-xs font-bold mb-1">भुगतान माध्यम</label><select id="editPaymentMode" class="w-full px-3 py-2 border rounded-lg bg-white"><option value="UPI / Online Transfer">UPI (PhonePe / GPay / Paytm)</option><option value="Internet Banking (NEFT/IMPS)">इंटरनेट बैंकिंग (NEFT / IMPS)</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">UTR नंबर</label><input type="text" id="editUTR" required class="w-full px-3 py-2 border rounded-lg" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t">
+            <button type="button" onclick="closeAdminEditModal()" class="bg-slate-200 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer">रद्द करें</button>
+            <button type="submit" class="bg-blue-900 text-white px-5 py-2 rounded-lg text-xs font-bold cursor-pointer">💾 सेव करें</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- सामान्य JavaScript -->
+  <script>
+    window.isAdminLoggedIn = false;
+    window.lastReceiptOrigin = 'athlete';
+    window.toolAthletes = []; // CSV या लाइव से लोड खिलाड़ी (chestNo सहित)
+
+    const INDIVIDUAL_EVENTS = [
+      "100m", "200m", "400m", "800m", "1500m", "5000m", "10000m",
+      "100m Hurdles (Women)", "110m Hurdles (Men)", "400m Hurdles",
+      "3000m Steeplechase", "20km Race Walk",
+      "Long Jump", "Triple Jump", "High Jump", "Pole Vault",
+      "Shot Put", "Discus Throw", "Javelin Throw", "Hammer Throw",
+      "Decathlon (Men)", "Heptathlon (Women)", "Half Marathon",
+      "4 x 100m Relay", "4 x 400m Relay"
+    ];
+
+    const FIELD_EVENTS = new Set([
+      "Long Jump", "Triple Jump", "High Jump", "Pole Vault",
+      "Shot Put", "Discus Throw", "Javelin Throw", "Hammer Throw"
+    ]);
+
+    const AIU_NORMS = {
+      Men: {
+        "100m": "10.80 sec", "200m": "21.90 sec", "400m": "48.50 sec", "800m": "1:54.00 min",
+        "1500m": "3:58.00 min", "5000m": "15:10.00 min", "10000m": "32:00.00 min",
+        "110m Hurdles (Men)": "15.20 sec", "400m Hurdles": "54.50 sec", "3000m Steeplechase": "9:30.00 min",
+        "20km Race Walk": "1:40:00 hr", "Long Jump": "7.10 m", "Triple Jump": "14.80 m",
+        "High Jump": "1.95 m", "Pole Vault": "4.20 m", "Shot Put": "15.00 m",
+        "Discus Throw": "46.00 m", "Javelin Throw": "62.00 m", "Hammer Throw": "52.00 m",
+        "Decathlon (Men)": "5800 pts", "Half Marathon": "1:12:00 hr",
+        "4 x 100m Relay": "42.50 sec", "4 x 400m Relay": "3:18.00 min"
+      },
+      Women: {
+        "100m": "12.20 sec", "200m": "25.00 sec", "400m": "57.00 sec", "800m": "2:15.00 min",
+        "1500m": "4:45.00 min", "5000m": "18:30.00 min", "10000m": "39:30.00 min",
+        "100m Hurdles (Women)": "15.00 sec", "400m Hurdles": "1:04.00 min", "3000m Steeplechase": "11:45.00 min",
+        "20km Race Walk": "1:55:00 hr", "Long Jump": "5.70 m", "Triple Jump": "12.00 m",
+        "High Jump": "1.65 m", "Pole Vault": "3.20 m", "Shot Put": "12.50 m",
+        "Discus Throw": "40.00 m", "Javelin Throw": "42.00 m", "Hammer Throw": "44.00 m",
+        "Heptathlon (Women)": "4200 pts", "Half Marathon": "1:28:00 hr",
+        "4 x 100m Relay": "49.00 sec", "4 x 400m Relay": "4:00.00 min"
+      }
+    };
+
+    window.printWithOrientation = function(orient) {
+      document.getElementById('dynamicPageStyle').innerHTML = `@media print { @page { size: A4 ${orient}; margin: 10mm; } }`;
+      window.print();
+    };
+
+    window.switchTab = function(tab) {
+      document.getElementById('sectionRegister').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('sectionPendingAck').classList.add('hidden');
+      document.getElementById('sectionReceipt').classList.add('hidden');
+      document.getElementById('sectionAthlete').classList.toggle('hidden', tab !== 'athlete');
+
+      if (tab === 'admin') {
+        document.getElementById('sectionAdminLogin').classList.toggle('hidden', window.isAdminLoggedIn);
+        document.getElementById('sectionAdmin').classList.toggle('hidden', !window.isAdminLoggedIn);
+        if (window.isAdminLoggedIn && typeof window.loadRegistrations === 'function') window.loadRegistrations();
+      } else {
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.add('hidden');
+      }
+
+      const active = "py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer";
+      const idle = "py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+      document.getElementById('tabRegister').className = tab === 'register' ? active : idle;
+      document.getElementById('tabAthlete').className = tab === 'athlete' ? active : idle;
+      document.getElementById('tabAdmin').className = tab === 'admin' ? active : idle;
+    };
+
+    window.switchAdminSubTab = function(sub) {
+      document.getElementById('adminSubMain').classList.toggle('hidden', sub !== 'main');
+      document.getElementById('adminSubScore').classList.toggle('hidden', sub !== 'score');
+      document.getElementById('adminSubResult').classList.toggle('hidden', sub !== 'result');
+
+      const active = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer";
+      const idle = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer";
+      document.getElementById('adminSubTabMain').className = sub === 'main' ? active : idle;
+      document.getElementById('adminSubTabScore').className = sub === 'score' ? active : idle;
+      document.getElementById('adminSubTabResult').className = sub === 'result' ? active : idle;
+
+      if (sub === 'score') { populateScoreSheetEvents(); renderChestEntryTable(); }
+      if (sub === 'result') { populateResultEvents(); }
+    };
+
+    window.closeReceiptView = function() {
+      document.getElementById('sectionReceipt').classList.add('hidden');
+      if (window.lastReceiptOrigin === 'admin' && window.isAdminLoggedIn) {
+        document.getElementById('sectionAdmin').classList.remove('hidden');
+      } else {
+        document.getElementById('sectionAthlete').classList.remove('hidden');
+      }
+    };
+
+    window.closeAdminEditModal = function() { document.getElementById('adminEditModal').classList.add('hidden'); };
+
+    window.updateFee = function() {
+      const checked = document.querySelector('input[name="teamCategory"]:checked');
+      const cat = checked ? checked.value : 'both';
+      const amount = (cat === 'both') ? 5000 : 2500;
+      document.getElementById('feeDisplay').innerText = '₹' + amount.toLocaleString('en-IN');
+      document.getElementById('qrAmountLabel').innerText = '₹' + amount.toLocaleString('en-IN') + ' भुगतान हेतु स्कैन करें';
+      const showMen = (cat === 'men' || cat === 'both');
+      const showWomen = (cat === 'women' || cat === 'both');
+      document.getElementById('menManagerFields').classList.toggle('hidden', !showMen);
+      document.getElementById('menManagerName').required = showMen;
+      document.getElementById('menManagerPhone').required = showMen;
+      document.getElementById('womenManagerFields').classList.toggle('hidden', !showWomen);
+      document.getElementById('womenManagerName').required = showWomen;
+      document.getElementById('womenManagerPhone').required = showWomen;
+      const upiData = `upi://pay?pa=8765268034@upi&pn=Gaurav%20Singh&am=${amount}&cu=INR&tn=3rd%20GJUM%20Athletics%20Meet%202027`;
+      document.getElementById('paymentQRImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiData)}`;
+    };
+
+    window.toggleResetBox = function(showReset) {
+      document.getElementById('loginBox').classList.toggle('hidden', showReset);
+      document.getElementById('resetBox').classList.toggle('hidden', !showReset);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('resetMsg').classList.add('hidden');
+    };
+
+    window.openChangePasswordModal = function() {
+      document.getElementById('changePasswordPanel').classList.toggle('hidden');
+      document.getElementById('changePwdMsg').classList.add('hidden');
+    };
+
+    // ड्रॉपडाउन भरें
+    (function() {
+      const e1 = document.getElementById('athEvent1');
+      const e2 = document.getElementById('athEvent2');
+      INDIVIDUAL_EVENTS.filter(x => !x.includes('Relay')).forEach(ev => {
+        e1.add(new Option(ev, ev));
+        e2.add(new Option(ev, ev));
+      });
+    })();
+
+    // CSV Parser (Quoted commas को भी संभालता है)
+    function parseCSVLine(line) {
+      const res = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = !inQ;
+        else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    window.handleCSVFileUpload = function(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result.replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return alert("CSV फ़ाइल में डेटा नहीं है।");
+        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+        const findIdx = (...keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+
+        const iChest = findIdx('chest');
+        const iCollege = findIdx('college');
+        const iGender = findIdx('gender', 'category', 'sex');
+        const iName = findIdx('athlete', 'player', 'name');
+        const iFather = findIdx('father');
+        const iE1 = findIdx('event 1', 'event1', 'event');
+        const iE2 = findIdx('event 2', 'event2');
+        const iRelay = findIdx('relay');
+
+        window.toolAthletes = lines.slice(1).map((line, idx) => {
+          const cols = parseCSVLine(line);
+          let rawG = (iGender >= 0 ? cols[iGender] : 'Men') || 'Men';
+          let gender = rawG.toLowerCase().includes('w') || rawG.includes('महिला') ? 'Women' : 'Men';
+          return {
+            id: idx + '_' + Date.now(),
+            chestNo: iChest >= 0 ? (cols[iChest] || '') : '',
+            collegeName: iCollege >= 0 ? (cols[iCollege] || '') : '',
+            gender,
+            name: iName >= 0 ? (cols[iName] || '') : (cols[0] || ''),
+            fatherName: iFather >= 0 ? (cols[iFather] || '') : '',
+            event1: iE1 >= 0 ? (cols[iE1] || '') : '',
+            event2: iE2 >= 0 ? (cols[iE2] || '') : '',
+            relay: iRelay >= 0 ? (cols[iRelay] || '') : ''
+          };
+        }).filter(a => a.name);
+
+        const msg = document.getElementById('csvStatusMsg');
+        msg.innerText = `✅ CSV लोड हो गई! कुल ${window.toolAthletes.length} खिलाड़ी मिले।`;
+        msg.classList.remove('hidden');
+        renderChestEntryTable();
+        populateScoreSheetEvents();
+        populateResultEvents();
+      };
+      reader.readAsText(file, 'UTF-8');
+    };
+
+    window.renderChestEntryTable = function() {
+      const tbody = document.getElementById('chestEntryTableBody');
+      const q = (document.getElementById('chestSearchInput').value || '').toLowerCase();
+      document.getElementById('toolAthCount').innerText = window.toolAthletes.length;
+      const list = window.toolAthletes.filter(a =>
+        (a.name || '').toLowerCase().includes(q) || (a.collegeName || '').toLowerCase().includes(q) || (a.chestNo || '').toLowerCase().includes(q)
+      );
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-slate-400">कोई खिलाड़ी डेटा नहीं मिला।</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(a => {
+        const evs = [a.event1, a.event2, a.relay].filter(x => x && x !== 'None').join(', ');
+        return `<tr class="hover:bg-slate-50">
+          <td class="border p-1 text-center">
+            <input type="text" value="${a.chestNo || ''}" placeholder="चेस्ट नं."
+              onchange="updateAthleteChest('${a.id}', this.value)"
+              class="w-20 px-2 py-1 border border-blue-300 rounded text-center font-bold text-blue-950 outline-none" />
+          </td>
+          <td class="border p-2 font-bold">${a.gender}</td>
+          <td class="border p-2 font-semibold">${a.name}</td>
+          <td class="border p-2">${a.fatherName}</td>
+          <td class="border p-2">${a.collegeName}</td>
+          <td class="border p-2 text-[11px]">${evs}</td>
+        </tr>`;
+      }).join('');
+    };
+
+    window.updateAthleteChest = function(id, val) {
+      const a = window.toolAthletes.find(x => x.id === id);
+      if (a) a.chestNo = val.trim();
+      generateScoreSheetPreview();
+    };
+
+    window.exportAthletesWithChestCSV = function() {
+      if (!window.toolAthletes.length) return alert("कोई डेटा नहीं है।");
+      const headers = ["Chest No.", "Gender", "Athlete Name", "Father Name", "College Name", "Event 1", "Event 2", "Relay"];
+      const rows = window.toolAthletes.map(a => [a.chestNo || '', a.gender, `"${(a.name||'').replace(/"/g,'""')}"`, `"${(a.fatherName||'').replace(/"/g,'""')}"`, `"${(a.collegeName||'').replace(/"/g,'""')}"`, a.event1 || '', a.event2 || '', a.relay || '']);
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "Athletes_With_ChestNo_2027.csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+
+    window.populateScoreSheetEvents = function() {
+      const g = document.getElementById('ssGender').value;
+      const sel = document.getElementById('ssEvent');
+      sel.innerHTML = '';
+      INDIVIDUAL_EVENTS.filter(ev => !(g === 'Men' && ev.includes('(Women)')) && !(g === 'Women' && ev.includes('(Men)'))).forEach(ev => sel.add(new Option(ev, ev)));
+      generateScoreSheetPreview();
+    };
+
+    window.generateScoreSheetPreview = function() {
+      const g = document.getElementById('ssGender').value;
+      const ev = document.getElementById('ssEvent').value;
+      const box = document.getElementById('scoreSheetPreviewContent');
+      if (!ev) return;
+
+      const isField = FIELD_EVENTS.has(ev);
+      const participants = window.toolAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev));
+      const gLabel = g === 'Men' ? 'पुरुष वर्ग (Men)' : 'महिला वर्ग (Women)';
+
+      const header = `<div class="text-center border-b-2 border-blue-900 pb-3 mb-4">
+        <h2 class="text-lg md:text-xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+        <p class="text-xs md:text-sm font-bold text-slate-700">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
+        <div class="inline-block bg-blue-950 text-amber-300 text-xs font-bold px-4 py-1 rounded-full mt-2">
+          स्कोर शीट (${isField ? 'Field - Landscape' : 'Track - Portrait'}) : ${gLabel} — ${ev}
+        </div>
+      </div>`;
+
+      if (participants.length === 0) {
+        box.innerHTML = header + `<p class="text-slate-500 py-6 text-sm">इस इवेंट (${ev} - ${gLabel}) में अभी कोई खिलाड़ी नहीं है।</p>`;
+        return;
+      }
+
+      if (isField) {
+        const rows = participants.map((a, i) => `<tr>
+          <td class="border border-slate-500 p-1.5 text-center">${i+1}</td>
+          <td class="border border-slate-500 p-1.5 text-center font-bold">${a.chestNo || ''}</td>
+          <td class="border border-slate-500 p-1.5 text-left font-semibold">${a.name}</td>
+          <td class="border border-slate-500 p-1.5 text-left text-xs">${a.collegeName}</td>
+          <td class="border border-slate-500 p-1.5 w-16"></td><td class="border border-slate-500 p-1.5 w-16"></td>
+          <td class="border border-slate-500 p-1.5 w-16"></td><td class="border border-slate-500 p-1.5 w-16"></td>
+          <td class="border border-slate-500 p-1.5 w-16"></td><td class="border border-slate-500 p-1.5 w-16"></td>
+          <td class="border border-slate-500 p-1.5 w-20"></td><td class="border border-slate-500 p-1.5 w-14"></td>
+        </tr>`).join('');
+        box.innerHTML = header + `<table class="w-full border-collapse border border-slate-500 text-xs">
+          <thead class="bg-slate-200">
+            <tr>
+              <th class="border border-slate-500 p-1.5 w-10">क्र.</th><th class="border border-slate-500 p-1.5 w-16">चेस्ट नं.</th>
+              <th class="border border-slate-500 p-1.5 text-left">खिलाड़ी का नाम</th><th class="border border-slate-500 p-1.5 text-left">महाविद्यालय</th>
+              <th class="border border-slate-500 p-1.5">चांस 1</th><th class="border border-slate-500 p-1.5">चांस 2</th>
+              <th class="border border-slate-500 p-1.5">चांस 3</th><th class="border border-slate-500 p-1.5">चांस 4</th>
+              <th class="border border-slate-500 p-1.5">चांस 5</th><th class="border border-slate-500 p-1.5">चांस 6</th>
+              <th class="border border-slate-500 p-1.5">बेस्ट स्कोर</th><th class="border border-slate-500 p-1.5">रैंक</th>
+            </tr>
+          </thead><tbody>${rows}</tbody></table>
+          <div class="flex justify-between mt-8 text-xs font-bold"><span>निर्णायक हस्ताक्षर: __________________</span><span>मुख्य रेफरी हस्ताक्षर: __________________</span></div>`;
+      } else {
+        const rows = participants.map((a, i) => `<tr>
+          <td class="border border-slate-500 p-2 text-center">${i+1}</td>
+          <td class="border border-slate-500 p-2 text-center font-bold">${a.chestNo || ''}</td>
+          <td class="border border-slate-500 p-2 text-left font-semibold">${a.name}</td>
+          <td class="border border-slate-500 p-2 text-left text-xs">${a.collegeName}</td>
+          <td class="border border-slate-500 p-2 w-20 text-center"></td>
+          <td class="border border-slate-500 p-2 w-24 text-center"></td>
+          <td class="border border-slate-500 p-2 w-16 text-center"></td>
+        </tr>`).join('');
+        box.innerHTML = header + `<table class="w-full border-collapse border border-slate-500 text-xs md:text-sm">
+          <thead class="bg-slate-200">
+            <tr>
+              <th class="border border-slate-500 p-2 w-10">क्र.</th><th class="border border-slate-500 p-2 w-20">चेस्ट नं.</th>
+              <th class="border border-slate-500 p-2 text-left">खिलाड़ी का नाम</th><th class="border border-slate-500 p-2 text-left">महाविद्यालय</th>
+              <th class="border border-slate-500 p-2">हीट / लेन</th><th class="border border-slate-500 p-2">टाइमिंग</th><th class="border border-slate-500 p-2">रैंक</th>
+            </tr>
+          </thead><tbody>${rows}</tbody></table>
+          <div class="flex justify-between mt-10 text-xs font-bold"><span>टाइम कीपर हस्ताक्षर: __________________</span><span>मुख्य रेफरी हस्ताक्षर: __________________</span></div>`;
+      }
+    };
+
+    window.printScoreSheet = function() {
+      const ev = document.getElementById('ssEvent').value;
+      printWithOrientation(FIELD_EVENTS.has(ev) ? 'landscape' : 'portrait');
+    };
+
+    // परिणाम / रिजल्ट जनरेटर (AIU नॉर्म्स + ऑटो-फिल चेस्ट नं.)
+    window.populateResultEvents = function() {
+      const g = document.getElementById('resGender').value;
+      const sel = document.getElementById('resEvent');
+      sel.innerHTML = '';
+      INDIVIDUAL_EVENTS.filter(ev => !(g === 'Men' && ev.includes('(Women)')) && !(g === 'Women' && ev.includes('(Men)'))).forEach(ev => sel.add(new Option(ev, ev)));
+      onResultEventChange();
+    };
+
+    window.onResultEventChange = function() {
+      const g = document.getElementById('resGender').value;
+      const ev = document.getElementById('resEvent').value;
+      document.getElementById('resHeaderTitle').innerText = `${g === 'Men' ? 'पुरुष वर्ग (Men)' : 'महिला वर्ग (Women)'} — ${ev}`;
+      const norm = (AIU_NORMS[g] && AIU_NORMS[g][ev]) ? AIU_NORMS[g][ev] : "उपलब्ध नहीं";
+      document.getElementById('resAiuNormInput').value = norm;
+      document.getElementById('resHeaderNorm').innerText = norm;
+
+      const tbody = document.getElementById('resultRowsBody');
+      tbody.innerHTML = '';
+      for (let i = 1; i <= 3; i++) addResultRow(i);
+    };
+
+    window.updateResultHeaderNorm = function() {
+      document.getElementById('resHeaderNorm').innerText = document.getElementById('resAiuNormInput').value;
+    };
+
+    window.addResultRow = function(rankNum) {
+      const tbody = document.getElementById('resultRowsBody');
+      const idx = rankNum || (tbody.children.length + 1);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="border border-slate-400 p-2 text-center font-bold">${idx}</td>
+        <td class="border border-slate-400 p-1 text-center">
+          <input type="text" placeholder="चेस्ट नं." oninput="lookupResultByChest(this)"
+            class="w-20 px-2 py-1 border border-blue-300 rounded text-center font-bold outline-none" />
+        </td>
+        <td class="border border-slate-400 p-2 font-semibold res-name">—</td>
+        <td class="border border-slate-400 p-2 res-father">—</td>
+        <td class="border border-slate-400 p-2 res-college">—</td>
+        <td class="border border-slate-400 p-1 text-center">
+          <input type="text" placeholder="समय / दूरी" class="w-28 px-2 py-1 border border-slate-300 rounded text-center text-xs outline-none" />
+        </td>`;
+      tbody.appendChild(tr);
+    };
+
+    window.lookupResultByChest = function(input) {
+      const chest = input.value.trim();
+      const row = input.closest('tr');
+      const found = window.toolAthletes.find(a => a.chestNo && a.chestNo.toString().toLowerCase() === chest.toLowerCase());
+      if (found) {
+        row.querySelector('.res-name').innerText = found.name;
+        row.querySelector('.res-father').innerText = found.fatherName;
+        row.querySelector('.res-college').innerText = found.collegeName;
+      } else {
+        row.querySelector('.res-name').innerText = '—';
+        row.querySelector('.res-father').innerText = '—';
+        row.querySelector('.res-college').innerText = '—';
+      }
+    };
+  </script>
+
+  <!-- Firebase SDK और डेटाबेस लॉजिक -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
+      authDomain: "rd-gjum-athlete-meet-2027.firebaseapp.com",
+      projectId: "rd-gjum-athlete-meet-2027",
+      storageBucket: "rd-gjum-athlete-meet-2027.firebasestorage.app",
+      messagingSenderId: "274379739931",
+      appId: "1:274379739931:web:a8a0b46381f714e69779be",
+      measurementId: "G-JBZWZ8RKH7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const DEFAULT_ADMIN_PWD = "GJU@2027";
+    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf6KftO0HidbHkxqcTEOTR_hEOzzW2AFwYvXryUG_WnOGmgQ5uQ37wVZXkYr8DCX11zQ/exec";
+
+    let generatedOtp = null, allRecords = [], allAthletes = [], screenshotBase64 = "", screenshotName = "", currentManagerCollege = null, currentAdminSignature = "";
+
+    window.loadLiveAthletesIntoTool = function() {
+      if (!allAthletes.length) return alert("पहले डेटा रिफ्रेश करें या पोर्टल पर खिलाड़ी जोड़ें।");
+      window.toolAthletes = allAthletes.map((a, i) => ({
+        id: a.id || ('live_' + i),
+        chestNo: a.chestNo || '',
+        gender: a.gender,
+        name: a.name,
+        fatherName: a.fatherName,
+        collegeName: a.collegeName,
+        event1: a.event1,
+        event2: a.event2,
+        relay: a.relay
+      }));
+      const msg = document.getElementById('csvStatusMsg');
+      msg.innerText = `✅ लाइव डेटा से ${window.toolAthletes.length} खिलाड़ी लोड हो गए!`;
+      msg.classList.remove('hidden');
+      window.renderChestEntryTable();
+      window.populateScoreSheetEvents();
+      window.populateResultEvents();
+    };
+
+    async function loadAdminSignature() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "adminSignature"));
+        currentAdminSignature = (snap.exists() && snap.data().dataUrl) ? snap.data().dataUrl : "";
+        const prev = document.getElementById('adminSigPreview'), clearBtn = document.getElementById('clearSigBtn'), recSig = document.getElementById('receiptAdminSignature');
+        if (currentAdminSignature) {
+          if (prev) { prev.src = currentAdminSignature; prev.classList.remove('hidden'); }
+          if (clearBtn) clearBtn.classList.remove('hidden');
+          if (recSig) { recSig.src = currentAdminSignature; recSig.classList.remove('hidden'); }
+        } else {
+          if (prev) prev.classList.add('hidden');
+          if (clearBtn) clearBtn.classList.add('hidden');
+          if (recSig) recSig.classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    window.uploadAdminSignature = function(input) {
+      const msgEl = document.getElementById('adminSigMsg'), file = input.files[0];
+      if (!file) return;
+      msgEl.classList.remove('hidden');
+      if (file.size > 500 * 1024) { msgEl.className = "text-xs mt-1 text-red-600 font-bold"; msgEl.innerText = "❌ 500 KB से छोटी फ़ाइल चुनें।"; input.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        await setDoc(doc(db, "settings", "adminSignature"), { dataUrl: e.target.result, updatedAt: Date.now() });
+        msgEl.className = "text-xs mt-1 text-green-700 font-bold"; msgEl.innerText = "✅ सिग्नेचर सेव हो गया है!";
+        await loadAdminSignature();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearAdminSignature = async function() {
+      if (!confirm("सिग्नेचर हटाएँ?")) return;
+      await deleteDoc(doc(db, "settings", "adminSignature"));
+      document.getElementById('adminSignatureUpload').value = "";
+      await loadAdminSignature();
+    };
+
+    async function loadPublicNotice() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "publicNotice"));
+        const banner = document.getElementById('publicNoticeBanner'), textEl = document.getElementById('publicNoticeText'), badge = document.getElementById('noticeLiveBadge'), input = document.getElementById('adminNoticeInput');
+        if (snap.exists() && snap.data().active && snap.data().message) {
+          textEl.innerText = snap.data().message; banner.classList.remove('hidden');
+          if (input) input.value = snap.data().message;
+          if (badge) { badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white"; badge.innerText = "🔴 लाइव"; }
+        } else {
+          banner.classList.add('hidden');
+          if (badge) { badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700"; badge.innerText = "अभी कोई नोटिस लाइव नहीं है"; }
+        }
+      } catch (e) {}
+    }
+
+    window.savePublicNotice = async function() {
+      const msg = document.getElementById('adminNoticeInput').value.trim(), s = document.getElementById('adminNoticeMsg');
+      if (!msg) return;
+      await setDoc(doc(db, "settings", "publicNotice"), { message: msg, active: true, updatedAt: Date.now() });
+      s.className = "text-xs mt-2 text-green-700 font-bold"; s.innerText = "✅ नोटिस प्रकाशित!"; s.classList.remove('hidden');
+      await loadPublicNotice();
+    };
+
+    window.clearPublicNotice = async function() {
+      await setDoc(doc(db, "settings", "publicNotice"), { message: "", active: false, updatedAt: Date.now() });
+      document.getElementById('adminNoticeInput').value = "";
+      await loadPublicNotice();
+    };
+
+    window.validateScreenshotFile = function(input) {
+      const msgEl = document.getElementById('fileValidationMsg'), file = input.files[0];
+      screenshotBase64 = ""; screenshotName = "";
+      if (!file) { msgEl.classList.add('hidden'); return; }
+      msgEl.classList.remove('hidden');
+      if (file.size > 1024 * 1024) { msgEl.className = "text-xs mt-1.5 text-red-600 font-bold"; msgEl.innerText = "❌ 1 MB से छोटी फ़ाइल चुनें।"; input.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = function(e) { screenshotBase64 = e.target.result; screenshotName = file.name; msgEl.className = "text-xs mt-1.5 text-green-700 font-bold"; msgEl.innerText = `✅ फ़ाइल तैयार है: ${file.name}`; };
+      reader.readAsDataURL(file);
+    };
+
+    window.resetToNewForm = function() {
+      document.getElementById('registrationForm').reset();
+      screenshotBase64 = ""; screenshotName = ""; document.getElementById('fileValidationMsg').classList.add('hidden');
+      window.switchTab('register'); window.updateFee();
+    };
+
+    document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!screenshotBase64) return alert("कृपया पेमेंट स्क्रीनशॉट अपलोड करें।");
+      const btn = document.getElementById('submitBtn'); btn.disabled = true; btn.innerText = "सहेजा जा रहा है...";
+      const cat = document.querySelector('input[name="teamCategory"]:checked').value;
+      const fee = (cat === 'both') ? 5000 : 2500;
+      const regNo = `REG-2027/${Math.floor(1000 + Math.random() * 9000)}`;
+      const record = {
+        regNo, date: new Date().toLocaleDateString('en-IN'), createdAt: Date.now(),
+        collegeName: document.getElementById('collegeName').value.trim(), category: cat, fee,
+        menManagerName: (cat !== 'women') ? document.getElementById('menManagerName').value.trim() : "",
+        menManagerPhone: (cat !== 'women') ? document.getElementById('menManagerPhone').value.trim() : "",
+        womenManagerName: (cat !== 'men') ? document.getElementById('womenManagerName').value.trim() : "",
+        womenManagerPhone: (cat !== 'men') ? document.getElementById('womenManagerPhone').value.trim() : "",
+        email: document.getElementById('email').value.trim(), paymentMode: document.getElementById('paymentMode').value,
+        utrNumber: document.getElementById('utrNumber').value.trim(), screenshotData: screenshotBase64, screenshotName,
+        status: "pending", athletesFinalSubmitted: false, editRequested: false, changeRequest: null
+      };
+      try {
+        await addDoc(collection(db, "registrations"), record);
+        document.getElementById('sectionRegister').classList.add('hidden');
+        document.getElementById('sectionPendingAck').classList.remove('hidden');
+        document.getElementById('pRegNo').innerText = record.regNo; document.getElementById('pDate').innerText = record.date;
+        document.getElementById('pCollege').innerText = record.collegeName;
+        document.getElementById('pCategory').innerText = cat === 'both' ? 'पुरुष एवं महिला दोनों' : (cat === 'men' ? 'केवल पुरुष' : 'केवल महिला');
+        document.getElementById('pManagers').innerText = [record.menManagerName ? `M: ${record.menManagerName} (${record.menManagerPhone})` : '', record.womenManagerName ? `F: ${record.womenManagerName} (${record.womenManagerPhone})` : ''].filter(Boolean).join(" | ");
+        document.getElementById('pEmail').innerText = record.email; document.getElementById('pFee').innerText = fee.toLocaleString('en-IN');
+        document.getElementById('pMode').innerText = record.paymentMode; document.getElementById('pUTR').innerText = record.utrNumber;
+      } catch (err) { alert("त्रुटि: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "आवेदन सबमिट करें व पंजीकरण स्लिप प्राप्त करें"; }
+    });
+
+    async function showApprovedReceipt(rec, origin) {
+      await loadAdminSignature();
+      window.lastReceiptOrigin = origin || 'athlete';
+      ['sectionRegister','sectionPendingAck','sectionAthlete','sectionAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('sectionReceipt').classList.remove('hidden');
+      const catTitle = rec.category === 'both' ? 'पुरुष एवं महिला दोनों' : (rec.category === 'men' ? 'पुरुष' : 'महिला');
+      document.getElementById('rHeadingBadge').innerText = `रजिस्ट्रेशन फीस रसीद (${catTitle})`;
+      document.getElementById('rRegNo').innerText = rec.regNo; document.getElementById('rDate').innerText = rec.date;
+      document.getElementById('rCollege').innerText = rec.collegeName; document.getElementById('rCategory').innerText = catTitle;
+      document.getElementById('rManager').innerText = [rec.menManagerName ? `M: ${rec.menManagerName} (${rec.menManagerPhone})` : '', rec.womenManagerName ? `F: ${rec.womenManagerName} (${rec.womenManagerPhone})` : ''].filter(Boolean).join(" | ");
+      document.getElementById('rEmail').innerText = rec.email; document.getElementById('rMode').innerText = rec.paymentMode;
+      document.getElementById('rUTR').innerText = rec.utrNumber; document.getElementById('rTotal').innerText = `₹${Number(rec.fee).toLocaleString('en-IN')}.00`;
+      let rows = '';
+      if (rec.category !== 'women') rows += `<tr><td class="border border-slate-400 p-2">पुरुष टीम शुल्क</td><td class="border border-slate-400 p-2 text-center">01</td><td class="border border-slate-400 p-2 text-right">₹2,500.00</td></tr>`;
+      if (rec.category !== 'men') rows += `<tr><td class="border border-slate-400 p-2">महिला टीम शुल्क</td><td class="border border-slate-400 p-2 text-center">01</td><td class="border border-slate-400 p-2 text-right">₹2,500.00</td></tr>`;
+      document.getElementById('rFeeRows').innerHTML = rows;
+      document.getElementById('verifyQRImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`APPROVED|${rec.regNo}|${rec.collegeName}|Rs.${rec.fee}`)}`;
+    }
+
+    window.viewApprovedReceipt = () => currentManagerCollege && currentManagerCollege.status === 'approved' && showApprovedReceipt(currentManagerCollege, 'athlete');
+    window.viewReceiptByAdmin = (id) => { const r = allRecords.find(x => x.id === id); if (r) showApprovedReceipt(r, 'admin'); };
+
+    window.loginTeamManager = async function() {
+      const regNo = document.getElementById('mgrRegNoInput').value.trim().toUpperCase(), phone = document.getElementById('mgrPhoneInput').value.trim(), msgEl = document.getElementById('mgrLoginMsg');
+      msgEl.classList.remove('hidden');
+      const snap = await getDocs(query(collection(db, "registrations"), where("regNo", "==", regNo)));
+      if (snap.empty) { msgEl.innerText = "❌ रिकॉर्ड नहीं मिला।"; return; }
+      const data = { id: snap.docs[0].id, ...snap.docs[0].data() };
+      if (data.menManagerPhone !== phone && data.womenManagerPhone !== phone) { msgEl.innerText = "❌ मोबाइल नंबर मेल नहीं खाता।"; return; }
+      if (data.status !== 'approved') { msgEl.innerText = "⏳ भुगतान अभी अप्रूव नहीं हुआ है।"; return; }
+      currentManagerCollege = data;
+      document.getElementById('managerLoginBox').classList.add('hidden');
+      document.getElementById('managerDashboard').classList.remove('hidden');
+      document.getElementById('mgrCollegeTitle').innerText = data.collegeName;
+      const gSel = document.getElementById('athGender'); gSel.innerHTML = '';
+      if (data.category !== 'women') gSel.add(new Option("पुरुष (Men)", "Men"));
+      if (data.category !== 'men') gSel.add(new Option("महिला (Women)", "Women"));
+      document.getElementById('mgrCategoryInfo').innerText = `Reg: ${data.regNo}`;
+      applyLockStateUI(); renderManagerChangeRequestUI(); await loadManagerAthletes();
+    };
+
+    function renderManagerChangeRequestUI() {
+      const cr = currentManagerCollege && currentManagerCollege.changeRequest;
+      const badge = document.getElementById('mgrChangeReqBadge'), allowedBox = document.getElementById('mgrAllowedEditBox'), reqForm = document.getElementById('mgrChangeRequestForm'), container = document.getElementById('mgrAllowedFieldsContainer');
+      allowedBox.classList.add('hidden'); reqForm.classList.remove('hidden'); badge.classList.add('hidden');
+      if (!cr) return;
+      if (cr.status === 'pending') { badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900"; badge.innerText = "⏳ लंबित"; badge.classList.remove('hidden'); }
+      else if (cr.status === 'allowed') {
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-200 text-green-900"; badge.innerText = "✅ अनुमति मिली"; badge.classList.remove('hidden');
+        allowedBox.classList.remove('hidden'); reqForm.classList.add('hidden');
+        if (cr.field === 'collegeName') container.innerHTML = `<input type="text" id="allowedCollegeName" value="${currentManagerCollege.collegeName||''}" class="w-full px-3 py-2 border rounded-lg text-sm md:col-span-2"/>`;
+        else if (cr.field === 'menManager') container.innerHTML = `<input type="text" id="allowedMenName" value="${currentManagerCollege.menManagerName||''}" class="px-3 py-2 border rounded-lg text-sm"/><input type="tel" id="allowedMenPhone" value="${currentManagerCollege.menManagerPhone||''}" class="px-3 py-2 border rounded-lg text-sm"/>`;
+        else if (cr.field === 'womenManager') container.innerHTML = `<input type="text" id="allowedWomenName" value="${currentManagerCollege.womenManagerName||''}" class="px-3 py-2 border rounded-lg text-sm"/><input type="tel" id="allowedWomenPhone" value="${currentManagerCollege.womenManagerPhone||''}" class="px-3 py-2 border rounded-lg text-sm"/>`;
+        else if (cr.field === 'email') container.innerHTML = `<input type="email" id="allowedEmail" value="${currentManagerCollege.email||''}" class="w-full px-3 py-2 border rounded-lg text-sm md:col-span-2"/>`;
+        else if (cr.field === 'payment') container.innerHTML = `<select id="allowedPayMode" class="px-3 py-2 border rounded-lg bg-white text-sm"><option value="UPI / Online Transfer">UPI</option><option value="Internet Banking (NEFT/IMPS)">NEFT/IMPS</option></select><input type="text" id="allowedUTR" value="${currentManagerCollege.utrNumber||''}" class="px-3 py-2 border rounded-lg text-sm"/>`;
+      }
+    }
+
+    window.submitManagerChangeRequest = async function() {
+      const field = document.getElementById('mgrReqField').value, message = document.getElementById('mgrReqMessage').value.trim();
+      if (!message) return;
+      const cr = { field, message, status: 'pending', requestedAt: Date.now() };
+      await updateDoc(doc(db, "registrations", currentManagerCollege.id), { changeRequest: cr });
+      currentManagerCollege.changeRequest = cr; document.getElementById('mgrReqMessage').value = "";
+      renderManagerChangeRequestUI();
+    };
+
+    window.saveManagerAllowedEdit = async function() {
+      const field = currentManagerCollege.changeRequest.field, up = { changeRequest: null };
+      if (field === 'collegeName') up.collegeName = document.getElementById('allowedCollegeName').value.trim();
+      else if (field === 'menManager') { up.menManagerName = document.getElementById('allowedMenName').value.trim(); up.menManagerPhone = document.getElementById('allowedMenPhone').value.trim(); }
+      else if (field === 'womenManager') { up.womenManagerName = document.getElementById('allowedWomenName').value.trim(); up.womenManagerPhone = document.getElementById('allowedWomenPhone').value.trim(); }
+      else if (field === 'email') up.email = document.getElementById('allowedEmail').value.trim();
+      else if (field === 'payment') { up.paymentMode = document.getElementById('allowedPayMode').value; up.utrNumber = document.getElementById('allowedUTR').value.trim(); }
+      await updateDoc(doc(db, "registrations", currentManagerCollege.id), up);
+      Object.assign(currentManagerCollege, up); renderManagerChangeRequestUI();
+      alert("✅ सुधार सेव हो गया है!");
+    };
+
+    function applyLockStateUI() {
+      const isLocked = currentManagerCollege && currentManagerCollege.athletesFinalSubmitted === true;
+      document.getElementById('athleteForm').classList.toggle('hidden', isLocked);
+      document.getElementById('athleteLockedBanner').classList.toggle('hidden', !isLocked);
+    }
+
+    window.finalSubmitAthletes = async () => { if (!confirm("फाइनल लॉक करें?")) return; await updateDoc(doc(db, "registrations", currentManagerCollege.id), { athletesFinalSubmitted: true, editRequested: false }); currentManagerCollege.athletesFinalSubmitted = true; applyLockStateUI(); await loadManagerAthletes(); };
+    window.requestAthleteEdit = async () => { await updateDoc(doc(db, "registrations", currentManagerCollege.id), { editRequested: true }); currentManagerCollege.editRequested = true; alert("रिक्वेस्ट भेजी गई!"); };
+    window.logoutTeamManager = () => { currentManagerCollege = null; document.getElementById('managerDashboard').classList.add('hidden'); document.getElementById('managerLoginBox').classList.remove('hidden'); };
+
+    async function loadManagerAthletes() {
+      const tbody = document.getElementById('mgrAthleteTableBody');
+      const snap = await getDocs(query(collection(db, "athletes"), where("regNo", "==", currentManagerCollege.regNo)));
+      const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      document.getElementById('mgrAthCount').innerText = list.length;
+      document.getElementById('finalSubmitBtn').classList.toggle('hidden', list.length === 0 || currentManagerCollege.athletesFinalSubmitted);
+      tbody.innerHTML = list.length ? list.map(a => `<tr><td class="border p-2 font-bold">${a.gender}</td><td class="border p-2">${a.name}<br/><span class="text-xs text-slate-500">पिता: ${a.fatherName}</span></td><td class="border p-2">${a.phone}</td><td class="border p-2">${a.aiuId}</td><td class="border p-2">${a.event1}</td><td class="border p-2">${a.event2||'None'}</td><td class="border p-2">${a.relay||'None'}</td><td class="border p-2 text-center">${currentManagerCollege.athletesFinalSubmitted?'🔒':`<button onclick="deleteAthleteByMgr('${a.id}')" class="text-red-600 font-bold">हटाएँ</button>`}</td></tr>`).join('') : `<tr><td colspan="8" class="text-center p-4 text-slate-400">कोई खिलाड़ी नहीं।</td></tr>`;
+    }
+
+    document.getElementById('athleteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "athletes"), {
+        regNo: currentManagerCollege.regNo, collegeName: currentManagerCollege.collegeName,
+        gender: document.getElementById('athGender').value, name: document.getElementById('athName').value.trim(),
+        fatherName: document.getElementById('athFather').value.trim(), phone: document.getElementById('athPhone').value.trim(),
+        aiuId: document.getElementById('athAiuId').value.trim().toUpperCase(),
+        event1: document.getElementById('athEvent1').value, event2: document.getElementById('athEvent2').value,
+        relay: document.getElementById('athRelay').value, createdAt: Date.now()
+      });
+      document.getElementById('athleteForm').reset(); await loadManagerAthletes();
+    });
+    window.deleteAthleteByMgr = async (id) => { if (confirm("हटाएँ?")) { await deleteDoc(doc(db, "athletes", id)); await loadManagerAthletes(); } };
+
+    async function getCurrentAdminPassword() { const s = await getDoc(doc(db, "settings", "adminAuth")); return (s.exists() && s.data().password) ? s.data().password : DEFAULT_ADMIN_PWD; }
+    window.verifyAdminLogin = async () => {
+      if (document.getElementById('adminPasswordInput').value.trim() === await getCurrentAdminPassword()) {
+        window.isAdminLoggedIn = true; document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.remove('hidden');
+        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature();
+      } else { document.getElementById('loginError').innerText = "गलत पासवर्ड!"; document.getElementById('loginError').classList.remove('hidden'); }
+    };
+    window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
+    window.sendOtpToEmail = async () => { generatedOtp = Math.floor(100000 + Math.random() * 900000).toString(); await fetch(OTP_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "otp", otp: generatedOtp }) }); document.getElementById('otpVerifySection').classList.remove('hidden'); };
+    window.verifyOtpAndReset = async () => { if (document.getElementById('otpInput').value.trim() === generatedOtp) { await setDoc(doc(db, "settings", "adminAuth"), { password: document.getElementById('newResetPassword').value.trim() }); alert("रिसेट सफल!"); window.toggleResetBox(false); } };
+    window.saveChangedPassword = async () => { await setDoc(doc(db, "settings", "adminAuth"), { password: document.getElementById('changePwdInput').value.trim() }); document.getElementById('changePwdMsg').innerText = "सेव हो गया!"; document.getElementById('changePwdMsg').classList.remove('hidden'); };
+
+    window.openAdminEditModal = (id) => {
+      const r = allRecords.find(x => x.id === id); if (!r) return;
+      document.getElementById('editDocId').value = r.id; document.getElementById('editCollegeName').value = r.collegeName || '';
+      document.getElementById('editCategory').value = r.category || 'both'; document.getElementById('editFee').value = r.fee || 0;
+      document.getElementById('editMenName').value = r.menManagerName || ''; document.getElementById('editMenPhone').value = r.menManagerPhone || '';
+      document.getElementById('editWomenName').value = r.womenManagerName || ''; document.getElementById('editWomenPhone').value = r.womenManagerPhone || '';
+      document.getElementById('editEmail').value = r.email || ''; document.getElementById('editPaymentMode').value = r.paymentMode || '';
+      document.getElementById('editUTR').value = r.utrNumber || ''; document.getElementById('adminEditModal').classList.remove('hidden');
+    };
+    document.getElementById('adminEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await updateDoc(doc(db, "registrations", document.getElementById('editDocId').value), {
+        collegeName: document.getElementById('editCollegeName').value.trim(), category: document.getElementById('editCategory').value,
+        fee: Number(document.getElementById('editFee').value), menManagerName: document.getElementById('editMenName').value.trim(),
+        menManagerPhone: document.getElementById('editMenPhone').value.trim(), womenManagerName: document.getElementById('editWomenName').value.trim(),
+        womenManagerPhone: document.getElementById('editWomenPhone').value.trim(), email: document.getElementById('editEmail').value.trim(),
+        paymentMode: document.getElementById('editPaymentMode').value, utrNumber: document.getElementById('editUTR').value.trim()
+      });
+      window.closeAdminEditModal(); await window.loadRegistrations();
+    });
+
+    window.allowChangeRequest = async (id, field) => {
+      const r = allRecords.find(x => x.id === id);
+      if (!r || !r.changeRequest) return;
+      await updateDoc(doc(db, "registrations", id), { changeRequest: { ...r.changeRequest, status: 'allowed' } });
+      await window.loadRegistrations();
+    };
+
+    window.loadRegistrations = async function() {
+      const snap = await getDocs(query(collection(db, "registrations"), orderBy("createdAt", "desc")));
+      allRecords = []; const active = new Set();
+      snap.forEach(d => { const data = { id: d.id, ...d.data() }; allRecords.push(data); active.add(data.regNo); });
+      const aSnap = await getDocs(collection(db, "athletes"));
+      allAthletes = []; aSnap.forEach(d => { const ath = { id: d.id, ...d.data() }; if (active.has(ath.regNo)) allAthletes.push(ath); });
+      renderAdminTable(allRecords);
+    };
+
+    window.approvePayment = async (id) => { await updateDoc(doc(db, "registrations", id), { status: "approved" }); await window.loadRegistrations(); };
+    window.approveEditRequest = async (id) => { await updateDoc(doc(db, "registrations", id), { athletesFinalSubmitted: false, editRequested: false }); await window.loadRegistrations(); };
+    window.deleteRegistration = async (id, name, regNo) => {
+      if (!confirm(`"${name}" व उसके खिलाड़ियों को डिलीट करें?`)) return;
+      await deleteDoc(doc(db, "registrations", id));
+      const aSnap = await getDocs(query(collection(db, "athletes"), where("regNo", "==", regNo)));
+      await Promise.all(aSnap.docs.map(d => deleteDoc(doc(db, "athletes", d.id))));
+      await window.loadRegistrations();
+    };
+
+    function renderAdminTable(list) {
+      let totalFee = 0, approvedCount = 0;
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = list.map(r => {
+        totalFee += Number(r.fee || 0); if (r.status === 'approved') approvedCount++;
+        const label = r.category === 'both' ? 'दोनों' : (r.category === 'men' ? 'पुरुष' : 'महिला');
+        const safeName = (r.collegeName || '').replace(/'/g, "\\'");
+        const statusBadge = r.status === 'approved' ? `<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs font-bold">✅ Approved</span><br/><button onclick="viewReceiptByAdmin('${r.id}')" class="text-[11px] font-bold text-blue-800 underline">📄 रसीद</button>` : `<button onclick="approvePayment('${r.id}')" class="bg-amber-500 text-white px-2 py-1 rounded text-xs font-bold">अप्रूव करें</button>`;
+        let sc = [];
+        if (r.athletesFinalSubmitted) sc.push(r.editRequested ? `<button onclick="approveEditRequest('${r.id}')" class="bg-purple-600 text-white px-2 py-0.5 rounded text-[11px]">🔓 खोलें</button>` : `<span class="text-[11px] font-bold">🔒 लॉक्ड</span>`);
+        if (r.changeRequest && r.changeRequest.status === 'pending') sc.push(`<div class="mt-1 bg-indigo-50 p-1 rounded text-[10px]">${r.changeRequest.field}: ${r.changeRequest.message}<br/><button onclick="allowChangeRequest('${r.id}','${r.changeRequest.field}')" class="bg-indigo-700 text-white px-1.5 py-0.5 rounded">Allow</button></div>`);
+        return `<tr class="hover:bg-slate-50"><td class="border p-2 font-mono text-xs">${r.regNo}</td><td class="border p-2 font-semibold">${r.collegeName}</td><td class="border p-2 text-center">${label}<br/>₹${r.fee}</td><td class="border p-2 text-xs">${r.menManagerName||''} ${r.menManagerPhone||''}<br/>${r.womenManagerName||''} ${r.womenManagerPhone||''}</td><td class="border p-2 text-xs">${r.utrNumber}</td><td class="border p-2 text-center">${statusBadge}</td><td class="border p-2 text-center">${sc.join('')}</td><td class="border p-2 text-center space-y-1"><button onclick="openAdminEditModal('${r.id}')" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded block w-full">✏️</button><button onclick="deleteRegistration('${r.id}','${safeName}','${r.regNo}')" class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded block w-full">🗑️</button></td></tr>`;
+      }).join('');
+      document.getElementById('statColleges').innerText = list.length; document.getElementById('statAmount').innerText = `₹${totalFee.toLocaleString('en-IN')}`;
+      document.getElementById('statApproved').innerText = approvedCount; document.getElementById('statTotalAthletes').innerText = allAthletes.length;
+    }
+
+    window.filterAdminTable = () => { const q = document.getElementById('adminSearch').value.toLowerCase(); renderAdminTable(allRecords.filter(r => r.collegeName.toLowerCase().includes(q) || r.regNo.toLowerCase().includes(q))); };
+    window.exportCollegesCSV = () => { if (!allRecords.length) return; const h = ["Reg. No.", "College Name", "Category", "Fee", "Status", "Email", "UTR"]; const r = allRecords.map(x => [x.regNo, `"${x.collegeName}"`, x.category, x.fee, x.status, x.email, x.utrNumber]); downloadCSV([h.join(","), ...r.map(e=>e.join(","))].join("\n"), "Colleges_2027.csv"); };
+    window.exportAthletesCSV = () => { if (!allAthletes.length) return; const h = ["Chest No.", "Reg. No.", "College Name", "Gender", "Athlete Name", "Father Name", "Mobile", "AIU ID", "Event 1", "Event 2", "Relay"]; const r = allAthletes.map(a => ['', a.regNo, `"${a.collegeName}"`, a.gender, `"${a.name}"`, `"${a.fatherName}"`, a.phone, a.aiuId, a.event1, a.event2, a.relay]); downloadCSV([h.join(","), ...r.map(e=>e.join(","))].join("\n"), "Athletes_List_2027.csv"); };
+    function downloadCSV(c, f) { const b = new Blob(["\uFEFF"+c], {type:"text/csv;charset=utf-8;"}); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href=u; a.download=f; a.click(); }
+
+    loadPublicNotice(); loadAdminSignature();
+  </script>
+</body>
 </html>
