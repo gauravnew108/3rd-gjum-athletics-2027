@@ -25,6 +25,7 @@
       #scoreSheetPrintArea, #scoreSheetPrintArea *,
       #allResultsPrintArea, #allResultsPrintArea *,
       #resultPrintArea, #resultPrintArea *,
+      #pointsTablePrintArea, #pointsTablePrintArea *,
       #receiptPrintArea, #receiptPrintArea *,
       #slipPrintArea, #slipPrintArea * {
         visibility: visible;
@@ -33,6 +34,7 @@
       #scoreSheetPrintArea,
       #allResultsPrintArea,
       #resultPrintArea,
+      #pointsTablePrintArea,
       #receiptPrintArea,
       #slipPrintArea {
         position: absolute;
@@ -79,7 +81,7 @@
         2. खिलाड़ी पंजीकरण व रसीद
       </button>
       <button type="button" id="tabAdmin" onclick="switchTab('admin')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        3. एडमिन पैनल (स्कोर शीट व रिजल्ट)
+        3. एडमिन पैनल (स्कोर, रिजल्ट व अंक तालिका)
       </button>
     </div>
 
@@ -511,12 +513,12 @@
       </div>
     </section>
 
-    <!-- 5. एडमिन डैशबोर्ड सेक्शन (3 सब-टैब्स सहित) -->
+    <!-- 5. एडमिन डैशबोर्ड सेक्शन (4 सब-टैब्स सहित) -->
     <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-6">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 no-print">
         <div>
           <h2 class="text-xl font-bold text-blue-950">एडमिन डैशबोर्ड (Live Firebase)</h2>
-          <p class="text-xs text-slate-500">कॉलेज प्रबंधन, एकल व बल्क स्कोर शीट (रनिंग=Portrait, जंप/थ्रो=Landscape) एवं महिला/पुरुष अलग-अलग परिणाम तैयार करें।</p>
+          <p class="text-xs text-slate-500">कॉलेज प्रबंधन, स्कोर शीट, रिजल्ट व स्वचालित अंक तालिका / चैंपियनशिप स्टैंडिंग्स।</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportCollegesCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">📥 कॉलेज CSV</button>
@@ -527,16 +529,19 @@
         </div>
       </div>
 
-      <!-- Admin Sub-Tabs -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-xl mb-6 no-print">
+      <!-- Admin Sub-Tabs (4 Tabs) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-100 p-1.5 rounded-xl mb-6 no-print">
         <button type="button" id="adminSubTabMain" onclick="switchAdminSubTab('main')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer">
           🏫 पंजीकरण एवं सेटिंग्स
         </button>
         <button type="button" id="adminSubTabScore" onclick="switchAdminSubTab('score')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
-          📋 स्कोर शीट जनरेटर (एकल व बल्क)
+          📋 स्कोर शीट जनरेटर
         </button>
         <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
-          🏆 परिणाम / रिजल्ट (महिला व पुरुष अलग)
+          🏆 परिणाम / रिजल्ट
+        </button>
+        <button type="button" id="adminSubTabPoints" onclick="switchAdminSubTab('points')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
+          🏅 अंक तालिका व चैंपियनशिप
         </button>
       </div>
 
@@ -674,7 +679,6 @@
         <div class="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4 no-print space-y-3">
           <div>
             <h4 class="font-bold text-indigo-950 text-sm md:text-base">📦 एक क्लिक में सभी इवेंट्स की स्कोर शीट निकालें (रनिंग = Portrait | जंप व थ्रो = Landscape)</h4>
-            <p class="text-xs text-slate-600">एक ही फ़ाइल में हर इवेंट अलग पेज पर आएगा और केवल वही इवेंट जुड़ेंगे जिनमें कम से कम 1 खिलाड़ी है।</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="bg-white p-3 rounded-lg border border-blue-200 space-y-2">
@@ -705,14 +709,13 @@
 
         <div id="scoreSheetPrintArea" class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm">
           <div id="scoreSheetPreviewContent" class="text-center text-slate-400 text-sm py-8">
-            इवेंट चुनते ही स्कोर शीट यहाँ दिखाई देगी। (जंप व थ्रो इवेंट्स अपने आप <strong>Landscape</strong> में प्रिंट और Word डाउनलोड होंगे।)
+            इवेंट चुनते ही स्कोर शीट यहाँ दिखाई देगी।
           </div>
         </div>
       </div>
 
-      <!-- Sub-Tab 3: परिणाम / रिजल्ट जनरेटर (महिला व पुरुष अलग CSV + अलग टैब + मैन्युअल एंट्री) -->
+      <!-- Sub-Tab 3: परिणाम / रिजल्ट जनरेटर -->
       <div id="adminSubResult" class="hidden space-y-5">
-        <!-- अलग-अलग CSV अपलोड पैनल -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
           <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
             <h4 class="font-bold text-blue-950 text-sm">👨 पुरुष खिलाड़ी CSV अपलोड करें (Men CSV)</h4>
@@ -731,7 +734,6 @@
           </div>
         </div>
 
-        <!-- पुरुष व महिला परिणाम के लिए अलग-अलग टैब -->
         <div class="grid grid-cols-2 gap-2 bg-slate-200 p-1.5 rounded-xl no-print">
           <button type="button" id="resGenderTabMen" onclick="switchResultGenderTab('Men')"
             class="py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer">
@@ -748,7 +750,7 @@
             <h3 class="font-bold text-amber-950 text-base">🏆 <span id="resTabTitleLabel">पुरुष वर्ग (Men)</span> — परिणाम तैयार करें</h3>
             <span id="editingResultBadge" class="hidden text-xs font-bold bg-purple-700 text-white px-2.5 py-1 rounded-full">✏️ एडिट मोड चालू</span>
           </div>
-          <p class="text-xs text-slate-700">इवेंट चुनें और केवल <strong>चेस्ट नंबर</strong> डालें — नाम, AIU ID, पिता का नाम और कॉलेज CSV से अपने आप भर जाएगा। आप चाहें तो <strong>सीधे मैन्युअली टाइप करके भी</strong> कोई भी नाम, पिता का नाम, कॉलेज व समय/दूरी भर सकते हैं और सेव कर सकते हैं।</p>
+          <p class="text-xs text-slate-700">अंक नियम स्वतः लागू होंगे: <strong>इंडिविजुअल (1st=5, 2nd=3, 3rd=1)</strong> | <strong>रिले रेस (1st=10, 2nd=6, 3rd=2)</strong>। चेस्ट नंबर से ऑटो-फिल या सीधे मैन्युअल टाइप करके सेव करें।</p>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
             <div>
@@ -772,7 +774,7 @@
               + नया रैंक जोड़ें
             </button>
             <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">
-              💾 इस परिणाम को सेव करें
+              💾 इस परिणाम को सेव करें (अंक स्वतः जुड़ेंगे)
             </button>
             <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
               🖨️ PDF / प्रिंट यह रिजल्ट
@@ -783,7 +785,7 @@
           </div>
         </div>
 
-        <!-- प्रिंट करने योग्य परिणाम शीट (Editable Inputs सहित) -->
+        <!-- प्रिंट करने योग्य परिणाम शीट -->
         <div id="resultPrintArea" class="bg-white border-2 border-blue-900 rounded-xl p-6 md:p-8 shadow-sm text-slate-900">
           <div class="text-center border-b-2 border-blue-900 pb-4 mb-4">
             <h2 class="text-xl md:text-2xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
@@ -801,12 +803,13 @@
             <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm mb-8">
               <thead class="bg-blue-900 text-white">
                 <tr>
-                  <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
-                  <th class="border border-slate-400 p-2 w-24 text-center">चेस्ट नं.</th>
+                  <th class="border border-slate-400 p-2 w-12 text-center">रैंक</th>
+                  <th class="border border-slate-400 p-2 w-20 text-center">चेस्ट नं.</th>
                   <th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम व AIU ID</th>
                   <th class="border border-slate-400 p-2 text-left">पिता का नाम</th>
                   <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
-                  <th class="border border-slate-400 p-2 w-28 text-center">प्रदर्शन (Time/Dist)</th>
+                  <th class="border border-slate-400 p-2 w-24 text-center">प्रदर्शन</th>
+                  <th class="border border-slate-400 p-2 w-14 text-center">अंक</th>
                   <th class="border border-slate-400 p-2 w-10 text-center no-print">हटाएँ</th>
                 </tr>
               </thead>
@@ -824,12 +827,11 @@
           </div>
         </div>
 
-        <!-- सेव किए गए सभी परिणाम (वर्तमान टैब के अनुसार फ़िल्टर + सभी एक साथ प्रिंट) -->
+        <!-- सेव किए गए सभी परिणाम -->
         <div class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-5 no-print space-y-4">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-indigo-200 pb-3">
             <div>
               <h3 class="font-bold text-indigo-950 text-base">📚 सेव किए गए परिणाम — <span id="savedResFilterLabel">पुरुष वर्ग (Men)</span> (<span id="savedResultsCount">0</span>)</h3>
-              <p class="text-xs text-slate-600">यहाँ से किसी भी परिणाम को वापस <strong>एडिट</strong> कर सकते हैं या <strong>एक क्लिक में PDF / MS Word</strong> में निकाल सकते हैं।</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="printAllSavedResults('current')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow cursor-pointer">
@@ -849,6 +851,147 @@
         </div>
 
         <div id="allResultsPrintArea" class="hidden bg-white text-slate-900"></div>
+      </div>
+
+      <!-- Sub-Tab 4: अंक तालिका व चैंपियनशिप स्टैंडिंग्स -->
+      <div id="adminSubPoints" class="hidden space-y-5">
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 no-print flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <h3 class="font-bold text-emerald-950 text-base">🏅 स्वचालित अंक तालिका व चैंपियनशिप स्टैंडिंग्स</h3>
+            <p class="text-xs text-slate-700">अंक प्रणाली: <strong>इंडिविजुअल (1st=5, 2nd=3, 3rd=1)</strong> | <strong>रिले रेस (1st=10, 2nd=6, 3rd=2)</strong> — सेव किए गए सभी परिणामों से स्वतः तैयार।</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="renderChampionshipPoints()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">🔄 रिफ्रेश करें</button>
+            <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">🖨️ PDF / प्रिंट रिपोर्ट</button>
+            <button type="button" onclick="downloadAsWord('pointsTablePrintArea', 'Championship_Points_Table_2027.doc', 'portrait')" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">📄 Word (.doc)</button>
+          </div>
+        </div>
+
+        <div id="pointsTablePrintArea" class="bg-white border-2 border-blue-900 rounded-xl p-6 space-y-8 text-slate-900">
+          <div class="text-center border-b-2 border-blue-900 pb-4">
+            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2>
+            <p class="text-sm font-bold text-slate-800 mt-0.5">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p>
+            <div class="inline-block bg-blue-950 text-amber-300 text-xs md:text-sm font-bold px-5 py-1 rounded-full mt-2">
+              चैंपियनशिप अंक तालिका / CHAMPIONSHIP POINTS TABLE
+            </div>
+            <p class="text-[11px] font-bold text-slate-600 mt-1.5">अंक नियम: इंडिविजुअल (प्रथम = 5, द्वितीय = 3, तृतीय = 1) | रिले रेस (प्रथम = 10, द्वितीय = 6, तृतीय = 2)</p>
+          </div>
+
+          <!-- विजेता सारांश कार्ड -->
+          <div id="championsSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+          <!-- 1. पुरुष कॉलेज टीम चैंपियनशिप -->
+          <div>
+            <h4 class="font-extrabold text-blue-950 text-sm md:text-base bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">
+              1. पुरुष कॉलेज टीम चैंपियनशिप (इंडिविजुअल टोटल + रिले टोटल = ऑल टोटल)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
+                <thead class="bg-blue-900 text-white">
+                  <tr>
+                    <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
+                    <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                    <th class="border border-slate-400 p-2 w-28 text-center">इंडिविजुअल टोटल</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">रिले टोटल</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">ऑल टोटल</th>
+                  </tr>
+                </thead>
+                <tbody id="ptsMenCollegeBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2. महिला कॉलेज टीम चैंपियनशिप -->
+          <div>
+            <h4 class="font-extrabold text-pink-950 text-sm md:text-base bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">
+              2. महिला कॉलेज टीम चैंपियनशिप (इंडिविजुअल टोटल + रिले टोटल = ऑल टोटल)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
+                <thead class="bg-pink-800 text-white">
+                  <tr>
+                    <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
+                    <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                    <th class="border border-slate-400 p-2 w-28 text-center">इंडिविजुअल टोटल</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">रिले टोटल</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">ऑल टोटल</th>
+                  </tr>
+                </thead>
+                <tbody id="ptsWomenCollegeBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. ओवरऑल कॉलेज चैंपियनशिप (पुरुष + महिला संयुक्त) -->
+          <div>
+            <h4 class="font-extrabold text-emerald-950 text-sm md:text-base bg-emerald-50 px-3 py-2 rounded-t-lg border border-emerald-200">
+              3. ओवरऑल कॉलेज चैंपियनशिप (पुरुष टीम + महिला टीम संयुक्त)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
+                <thead class="bg-emerald-800 text-white">
+                  <tr>
+                    <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
+                    <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                    <th class="border border-slate-400 p-2 w-28 text-center">पुरुष ऑल टोटल</th>
+                    <th class="border border-slate-400 p-2 w-28 text-center">महिला ऑल टोटल</th>
+                    <th class="border border-slate-400 p-2 w-28 text-center">ग्रैंड टोटल</th>
+                  </tr>
+                </thead>
+                <tbody id="ptsOverallCollegeBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. पुरुष इंडिविजुअल खिलाड़ी रैंकिंग -->
+          <div class="page-break-after">
+            <h4 class="font-extrabold text-blue-950 text-sm md:text-base bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">
+              4. पुरुष इंडिविजुअल चैंपियनशिप (सर्वश्रेष्ठ पुरुष खिलाड़ी)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
+                <thead class="bg-blue-900 text-white">
+                  <tr>
+                    <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
+                    <th class="border border-slate-400 p-2 w-20 text-center">चेस्ट नं.</th>
+                    <th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम</th>
+                    <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                    <th class="border border-slate-400 p-2 text-left">जीते गए इवेंट्स व अंक</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">इंडिविजुअल टोटल</th>
+                  </tr>
+                </thead>
+                <tbody id="ptsMenAthletesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5. महिला इंडिविजुअल खिलाड़ी रैंकिंग -->
+          <div>
+            <h4 class="font-extrabold text-pink-950 text-sm md:text-base bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">
+              5. महिला इंडिविजुअल चैंपियनशिप (सर्वश्रेष्ठ महिला खिलाड़ी)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
+                <thead class="bg-pink-800 text-white">
+                  <tr>
+                    <th class="border border-slate-400 p-2 w-14 text-center">रैंक</th>
+                    <th class="border border-slate-400 p-2 w-20 text-center">चेस्ट नं.</th>
+                    <th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम</th>
+                    <th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th>
+                    <th class="border border-slate-400 p-2 text-left">जीते गए इवेंट्स व अंक</th>
+                    <th class="border border-slate-400 p-2 w-24 text-center">इंडिविजुअल टोटल</th>
+                  </tr>
+                </thead>
+                <tbody id="ptsWomenAthletesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-end pt-6 mt-6 border-t border-slate-300 text-xs font-bold">
+            <div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">मुख्य निर्णायक / Chief Referee</div></div>
+            <div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">(डॉ. गौरव सिंह)<br/>आयोजन सचिव / Organizing Secretary</div></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -930,6 +1073,24 @@
       }
     };
 
+    // अंक गणना नियम: इंडिविजुअल (5,3,1) | रिले (10,6,2)
+    function isRelayEvent(evName) {
+      return (evName || '').toLowerCase().includes('relay');
+    }
+    function getPointsForRank(rank, eventName) {
+      const r = Number(rank);
+      if (isRelayEvent(eventName)) {
+        if (r === 1) return 10;
+        if (r === 2) return 6;
+        if (r === 3) return 2;
+        return 0;
+      }
+      if (r === 1) return 5;
+      if (r === 2) return 3;
+      if (r === 3) return 1;
+      return 0;
+    }
+
     window.printWithOrientation = function(orient) {
       document.getElementById('dynamicPageStyle').innerHTML = `@media print { @page { size: A4 ${orient}; margin: 10mm; } }`;
       window.print();
@@ -953,7 +1114,7 @@
       });
 
       const pageSize = orientation === 'landscape' ? '29.7cm 21cm' : '21cm 29.7cm';
-      const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page Section1 { size: ${pageSize}; mso-page-orientation: ${orientation}; margin: 1.2cm; } div.Section1 { page: Section1; } body { font-family: 'Nirmala UI', 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; } table { border-collapse: collapse; width: 100%; margin-top: 8px; margin-bottom: 12px; } th, td { border: 1px solid #475569; padding: 6px; font-size: 11pt; } th { background-color: #1e3a8a; color: #ffffff; } h2 { color: #1e3a8a; margin: 4px 0; text-align: center; } .page-break-after { page-break-after: always; }</style></head><body><div class="Section1">${clone.innerHTML}</div></body></html>`;
+      const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page Section1 { size: ${pageSize}; mso-page-orientation: ${orientation}; margin: 1.2cm; } div.Section1 { page: Section1; } body { font-family: 'Nirmala UI', 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; } table { border-collapse: collapse; width: 100%; margin-top: 8px; margin-bottom: 12px; } th, td { border: 1px solid #475569; padding: 6px; font-size: 10.5pt; } th { background-color: #1e3a8a; color: #ffffff; } h2 { color: #1e3a8a; margin: 4px 0; text-align: center; } .page-break-after { page-break-after: always; }</style></head><body><div class="Section1">${clone.innerHTML}</div></body></html>`;
       const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename.endsWith('.doc') ? filename : filename + '.doc';
@@ -996,13 +1157,16 @@
       document.getElementById('adminSubMain').classList.toggle('hidden', sub !== 'main');
       document.getElementById('adminSubScore').classList.toggle('hidden', sub !== 'score');
       document.getElementById('adminSubResult').classList.toggle('hidden', sub !== 'result');
+      document.getElementById('adminSubPoints').classList.toggle('hidden', sub !== 'points');
       const active = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer";
       const idle = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer";
       document.getElementById('adminSubTabMain').className = sub === 'main' ? active : idle;
       document.getElementById('adminSubTabScore').className = sub === 'score' ? active : idle;
       document.getElementById('adminSubTabResult').className = sub === 'result' ? active : idle;
+      document.getElementById('adminSubTabPoints').className = sub === 'points' ? active : idle;
       if (sub === 'score') { populateScoreSheetEvents(); renderChestEntryTable(); }
       if (sub === 'result') { switchResultGenderTab(window.currentResultGender); }
+      if (sub === 'points') { renderChampionshipPoints(); }
     };
 
     window.closeReceiptView = function() {
@@ -1086,7 +1250,6 @@
       }).filter(a => a.name);
     }
 
-    // स्कोर शीट CSV अपलोड
     window.handleCSVFileUpload = function(input) {
       const file = input.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -1099,7 +1262,6 @@
       reader.readAsText(file, 'UTF-8');
     };
 
-    // परिणाम (Results) के लिए अलग-अलग पुरुष व महिला CSV अपलोड
     window.handleResultGenderCSV = function(input, gender) {
       const file = input.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -1258,9 +1420,10 @@
     };
     window.updateResultHeaderNorm = () => { document.getElementById('resHeaderNorm').innerText = document.getElementById('resAiuNormInput').value; };
 
-    // एडिटेबल रिजल्ट रो (CSV ऑटो-फिल + मैन्युअल टाइपिंग दोनों सपोर्ट)
     window.addResultRow = function(rankNum, prefill = null) {
       const tbody = document.getElementById('resultRowsBody'), idx = rankNum || (tbody.children.length + 1), tr = document.createElement('tr');
+      const ev = document.getElementById('resEvent').value;
+      const pts = getPointsForRank(idx, ev);
       const chest = prefill ? (prefill.chestNo || '') : '';
       const name = prefill ? (prefill.name || '') : '';
       const aiu = prefill ? (prefill.aiuId || '') : '';
@@ -1270,7 +1433,7 @@
       tr.innerHTML = `
         <td class="border border-slate-400 p-2 text-center font-bold rank-cell">${idx}</td>
         <td class="border border-slate-400 p-1 text-center">
-          <input type="text" value="${chest}" placeholder="चेस्ट नं." oninput="lookupResultByChest(this)" class="w-20 px-1.5 py-1 border border-blue-300 rounded text-center font-bold outline-none res-chest" />
+          <input type="text" value="${chest}" placeholder="चेस्ट नं." oninput="lookupResultByChest(this)" class="w-16 px-1.5 py-1 border border-blue-300 rounded text-center font-bold outline-none res-chest" />
         </td>
         <td class="border border-slate-400 p-1">
           <input type="text" value="${name}" placeholder="खिलाड़ी का नाम लिखें" class="w-full px-1.5 py-1 border border-slate-200 rounded font-semibold outline-none res-name" />
@@ -1283,8 +1446,9 @@
           <input type="text" value="${college}" placeholder="महाविद्यालय का नाम लिखें" class="w-full px-1.5 py-1 border border-slate-200 rounded outline-none res-college" />
         </td>
         <td class="border border-slate-400 p-1 text-center">
-          <input type="text" value="${perf}" placeholder="समय / दूरी" class="w-24 px-1.5 py-1 border border-slate-300 rounded text-center font-bold outline-none res-perf" />
+          <input type="text" value="${perf}" placeholder="समय / दूरी" class="w-20 px-1.5 py-1 border border-slate-300 rounded text-center font-bold outline-none res-perf" />
         </td>
+        <td class="border border-slate-400 p-2 text-center font-extrabold text-blue-900 pts-cell">${pts}</td>
         <td class="border border-slate-400 p-1 text-center no-print">
           <button type="button" onclick="removeResultRow(this)" class="text-red-600 font-bold text-sm cursor-pointer">×</button>
         </td>`;
@@ -1293,10 +1457,14 @@
 
     window.removeResultRow = function(btn) {
       btn.closest('tr').remove();
-      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => { tr.querySelector('.rank-cell').innerText = i + 1; });
+      const ev = document.getElementById('resEvent').value;
+      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => {
+        const rank = i + 1;
+        tr.querySelector('.rank-cell').innerText = rank;
+        tr.querySelector('.pts-cell').innerText = getPointsForRank(rank, ev);
+      });
     };
 
-    // चेस्ट नंबर डालने पर उसी वर्ग की CSV से ऑटो-फिल (यदि CSV न हो तो मैन्युअल टाइपिंग सुरक्षित रहती है)
     window.lookupResultByChest = function(input) {
       const chest = input.value.trim();
       if (!chest) return;
@@ -1317,22 +1485,28 @@
       const gender = window.currentResultGender, event = document.getElementById('resEvent').value;
       const aiuNorm = document.getElementById('resAiuNormInput').value.trim(), showAiuId = document.getElementById('resShowAiuId').checked;
       const key = window.editingResultKey || `${gender}__${event}`, rows = [];
-      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => rows.push({
-        rank: i + 1,
-        chestNo: tr.querySelector('.res-chest').value.trim(),
-        name: tr.querySelector('.res-name').value.trim(),
-        aiuId: tr.querySelector('.res-aiu').value.trim(),
-        fatherName: tr.querySelector('.res-father').value.trim(),
-        collegeName: tr.querySelector('.res-college').value.trim(),
-        performance: tr.querySelector('.res-perf').value.trim()
-      }));
+      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => {
+        const rank = i + 1;
+        rows.push({
+          rank,
+          points: getPointsForRank(rank, event),
+          chestNo: tr.querySelector('.res-chest').value.trim(),
+          name: tr.querySelector('.res-name').value.trim(),
+          aiuId: tr.querySelector('.res-aiu').value.trim(),
+          fatherName: tr.querySelector('.res-father').value.trim(),
+          collegeName: tr.querySelector('.res-college').value.trim(),
+          performance: tr.querySelector('.res-perf').value.trim()
+        });
+      });
       const obj = { key, gender, event, aiuNorm, showAiuId, rows, updatedAt: Date.now() };
       const idx = window.savedResults.findIndex(r => r.key === key);
       if (idx >= 0) window.savedResults[idx] = obj; else window.savedResults.push(obj);
       localStorage.setItem('gju_saved_results_2027', JSON.stringify(window.savedResults));
       if (typeof window.syncSavedResultsToFirebase === 'function') window.syncSavedResultsToFirebase(obj);
       window.editingResultKey = null; document.getElementById('editingResultBadge').classList.add('hidden');
-      renderSavedResultsList(); alert(`✅ "${gender === 'Men' ? 'पुरुष' : 'महिला'} — ${event}" परिणाम सेव हो गया!`);
+      renderSavedResultsList();
+      renderChampionshipPoints();
+      alert(`✅ "${gender === 'Men' ? 'पुरुष' : 'महिला'} — ${event}" परिणाम सेव हो गया और अंक तालिका अपडेट कर दी गई है!`);
     };
 
     window.renderSavedResultsList = function() {
@@ -1362,14 +1536,141 @@
       localStorage.setItem('gju_saved_results_2027', JSON.stringify(window.savedResults));
       if (typeof window.deleteSavedResultFromFirebase === 'function') window.deleteSavedResultFromFirebase(key);
       renderSavedResultsList();
+      renderChampionshipPoints();
+    };
+
+    // --- स्वचालित अंक तालिका व चैंपियनशिप गणना (Individual + Relay + College + Overall) ---
+    window.renderChampionshipPoints = function() {
+      const menAthletesMap = {};
+      const womenAthletesMap = {};
+      const menCollegesMap = {};
+      const womenCollegesMap = {};
+      const overallCollegesMap = {};
+
+      const normKey = (s) => (s || '').trim().toLowerCase();
+
+      (window.savedResults || []).forEach(res => {
+        const g = res.gender;
+        const ev = res.event;
+        const relay = isRelayEvent(ev);
+
+        (res.rows || []).forEach((row, i) => {
+          const rank = Number(row.rank) || (i + 1);
+          const pts = getPointsForRank(rank, ev);
+          if (pts <= 0) return;
+
+          const colName = (row.collegeName || '').trim();
+          const athName = (row.name || '').trim();
+          const chestNo = (row.chestNo || '').trim();
+          const colKey = normKey(colName);
+
+          // कॉलेज टोटल (इंडिविजुअल टोटल + रिले टोटल = ऑल टोटल)
+          if (colName) {
+            const targetColMap = (g === 'Men') ? menCollegesMap : womenCollegesMap;
+            if (!targetColMap[colKey]) {
+              targetColMap[colKey] = { name: colName, indTotal: 0, relayTotal: 0, allTotal: 0 };
+            }
+            if (!overallCollegesMap[colKey]) {
+              overallCollegesMap[colKey] = { name: colName, menTotal: 0, womenTotal: 0, grandTotal: 0 };
+            }
+
+            if (relay) {
+              targetColMap[colKey].relayTotal += pts;
+            } else {
+              targetColMap[colKey].indTotal += pts;
+            }
+            targetColMap[colKey].allTotal = targetColMap[colKey].indTotal + targetColMap[colKey].relayTotal;
+
+            if (g === 'Men') overallCollegesMap[colKey].menTotal += pts;
+            else overallCollegesMap[colKey].womenTotal += pts;
+            overallCollegesMap[colKey].grandTotal = overallCollegesMap[colKey].menTotal + overallCollegesMap[colKey].womenTotal;
+          }
+
+          // इंडिविजुअल खिलाड़ी टोटल (केवल नॉन-रिले गेम्स के लिए)
+          if (!relay && (athName || chestNo)) {
+            const aKey = chestNo ? `c_${normKey(chestNo)}` : `n_${normKey(athName)}_${colKey}`;
+            const targetAthMap = (g === 'Men') ? menAthletesMap : womenAthletesMap;
+            if (!targetAthMap[aKey]) {
+              targetAthMap[aKey] = {
+                chestNo: chestNo || '—',
+                name: athName || '—',
+                collegeName: colName || '—',
+                events: [],
+                total: 0
+              };
+            }
+            targetAthMap[aKey].events.push(`${ev} (${rank}st=${pts})`);
+            targetAthMap[aKey].total += pts;
+          }
+        });
+      });
+
+      const menCols = Object.values(menCollegesMap).sort((a, b) => b.allTotal - a.allTotal);
+      const womenCols = Object.values(womenCollegesMap).sort((a, b) => b.allTotal - a.allTotal);
+      const overallCols = Object.values(overallCollegesMap).sort((a, b) => b.grandTotal - a.grandTotal);
+      const menAths = Object.values(menAthletesMap).sort((a, b) => b.total - a.total);
+      const womenAths = Object.values(womenAthletesMap).sort((a, b) => b.total - a.total);
+
+      // विजेता सारांश कार्ड
+      const cardsEl = document.getElementById('championsSummaryCards');
+      cardsEl.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold text-blue-800">🥇 सर्वश्रेष्ठ पुरुष खिलाड़ी</div>
+          <div class="text-sm font-extrabold text-blue-950 mt-0.5">${menAths[0] ? `${menAths[0].name} (${menAths[0].total} अंक)` : 'अभी डेटा नहीं'}</div>
+          <div class="text-[11px] text-slate-600">${menAths[0] ? menAths[0].collegeName : ''}</div>
+        </div>
+        <div class="bg-pink-50 border border-pink-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold text-pink-800">🥇 सर्वश्रेष्ठ महिला खिलाड़ी</div>
+          <div class="text-sm font-extrabold text-pink-950 mt-0.5">${womenAths[0] ? `${womenAths[0].name} (${womenAths[0].total} अंक)` : 'अभी डेटा नहीं'}</div>
+          <div class="text-[11px] text-slate-600">${womenAths[0] ? womenAths[0].collegeName : ''}</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold text-emerald-800">🏆 ओवरऑल विजेता कॉलेज</div>
+          <div class="text-sm font-extrabold text-emerald-950 mt-0.5">${overallCols[0] ? `${overallCols[0].name} (${overallCols[0].grandTotal} अंक)` : 'अभी डेटा नहीं'}</div>
+          <div class="text-[11px] text-slate-600">${overallCols[0] ? `पुरुष: ${overallCols[0].menTotal} + महिला: ${overallCols[0].womenTotal}` : ''}</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold text-blue-800">🏆 पुरुष टीम विजेता कॉलेज</div>
+          <div class="text-sm font-extrabold text-blue-950 mt-0.5">${menCols[0] ? `${menCols[0].name} (${menCols[0].allTotal} अंक)` : 'अभी डेटा नहीं'}</div>
+        </div>
+        <div class="bg-pink-50 border border-pink-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold text-pink-800">🏆 महिला टीम विजेता कॉलेज</div>
+          <div class="text-sm font-extrabold text-pink-950 mt-0.5">${womenCols[0] ? `${womenCols[0].name} (${womenCols[0].allTotal} अंक)` : 'अभी डेटा नहीं'}</div>
+        </div>`;
+
+      const emptyRow = (cols) => `<tr><td colspan="${cols}" class="border border-slate-400 p-3 text-center text-slate-400">अभी कोई सेव किया गया परिणाम उपलब्ध नहीं है।</td></tr>`;
+
+      document.getElementById('ptsMenCollegeBody').innerHTML = menCols.length
+        ? menCols.map((c, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 font-semibold">${c.name}</td><td class="border border-slate-400 p-2 text-center">${c.indTotal}</td><td class="border border-slate-400 p-2 text-center">${c.relayTotal}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-blue-950 bg-blue-50">${c.allTotal}</td></tr>`).join('')
+        : emptyRow(5);
+
+      document.getElementById('ptsWomenCollegeBody').innerHTML = womenCols.length
+        ? womenCols.map((c, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 font-semibold">${c.name}</td><td class="border border-slate-400 p-2 text-center">${c.indTotal}</td><td class="border border-slate-400 p-2 text-center">${c.relayTotal}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-pink-950 bg-pink-50">${c.allTotal}</td></tr>`).join('')
+        : emptyRow(5);
+
+      document.getElementById('ptsOverallCollegeBody').innerHTML = overallCols.length
+        ? overallCols.map((c, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 font-semibold">${c.name}</td><td class="border border-slate-400 p-2 text-center">${c.menTotal}</td><td class="border border-slate-400 p-2 text-center">${c.womenTotal}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-emerald-950 bg-emerald-50">${c.grandTotal}</td></tr>`).join('')
+        : emptyRow(5);
+
+      document.getElementById('ptsMenAthletesBody').innerHTML = menAths.length
+        ? menAths.map((a, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 text-center font-bold">${a.chestNo}</td><td class="border border-slate-400 p-2 font-semibold">${a.name}</td><td class="border border-slate-400 p-2">${a.collegeName}</td><td class="border border-slate-400 p-2 text-[11px]">${a.events.join(', ')}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-blue-950 bg-blue-50">${a.total}</td></tr>`).join('')
+        : emptyRow(6);
+
+      document.getElementById('ptsWomenAthletesBody').innerHTML = womenAths.length
+        ? womenAths.map((a, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 text-center font-bold">${a.chestNo}</td><td class="border border-slate-400 p-2 font-semibold">${a.name}</td><td class="border border-slate-400 p-2">${a.collegeName}</td><td class="border border-slate-400 p-2 text-[11px]">${a.events.join(', ')}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-pink-950 bg-pink-50">${a.total}</td></tr>`).join('')
+        : emptyRow(6);
     };
 
     function buildAllResultsHTML(scope = 'all') {
       const showAiuGlobal = document.getElementById('resShowAiuId').checked;
       const list = scope === 'current' ? window.savedResults.filter(r => r.gender === window.currentResultGender) : window.savedResults;
       return list.map((r, idx) => {
-        const rowsHtml = (r.rows || []).map((row, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${row.rank||(i+1)}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.chestNo||''}</td><td class="border border-slate-400 p-2 font-semibold">${row.name||'—'}${(showAiuGlobal&&row.aiuId)?`<br/><span style="font-size:10px;color:#475569;font-weight:normal;">AIU: ${row.aiuId}</span>`:''}</td><td class="border border-slate-400 p-2">${row.fatherName||'—'}</td><td class="border border-slate-400 p-2">${row.collegeName||'—'}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.performance||''}</td></tr>`).join('');
-        return `<div class="${idx===list.length-1?'':'page-break-after'} p-6 bg-white"><div class="text-center border-b-2 border-blue-900 pb-4 mb-4"><h2 class="text-xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2><p class="text-sm font-bold text-slate-800 mt-0.5">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p><div class="inline-block bg-blue-950 text-amber-300 text-xs font-bold px-5 py-1 rounded-full mt-2">आधिकारिक परिणाम पत्रक / OFFICIAL RESULT SHEET</div><div class="flex justify-between items-center mt-3 text-xs font-bold bg-blue-50 px-4 py-2 rounded-lg border border-blue-200"><div>वर्ग व इवेंट: <span class="text-blue-900">${r.gender==='Men'?'पुरुष वर्ग (Men)':'महिला वर्ग (Women)'} — ${r.event}</span></div><div>AIU नॉर्म: <span class="text-red-700">${r.aiuNorm||'—'}</span></div></div></div><table class="w-full border-collapse border border-slate-400 text-xs mb-8"><thead class="bg-blue-900 text-white"><tr><th class="border border-slate-400 p-2 w-14 text-center">रैंक</th><th class="border border-slate-400 p-2 w-24 text-center">चेस्ट नं.</th><th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम</th><th class="border border-slate-400 p-2 text-left">पिता का नाम</th><th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th><th class="border border-slate-400 p-2 w-28 text-center">प्रदर्शन</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="flex justify-between items-end pt-6 mt-6 border-t border-slate-300 text-xs font-bold"><div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">मुख्य निर्णायक / Chief Referee</div></div><div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">(डॉ. गौरव सिंह)<br/>आयोजन सचिव</div></div></div></div>`;
+        const rowsHtml = (r.rows || []).map((row, i) => {
+          const rank = row.rank || (i + 1);
+          const pts = getPointsForRank(rank, r.event);
+          return `<tr><td class="border border-slate-400 p-2 text-center font-bold">${rank}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.chestNo||''}</td><td class="border border-slate-400 p-2 font-semibold">${row.name||'—'}${(showAiuGlobal&&row.aiuId)?`<br/><span style="font-size:10px;color:#475569;font-weight:normal;">AIU: ${row.aiuId}</span>`:''}</td><td class="border border-slate-400 p-2">${row.fatherName||'—'}</td><td class="border border-slate-400 p-2">${row.collegeName||'—'}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.performance||''}</td><td class="border border-slate-400 p-2 text-center font-bold">${pts}</td></tr>`;
+        }).join('');
+        return `<div class="${idx===list.length-1?'':'page-break-after'} p-6 bg-white"><div class="text-center border-b-2 border-blue-900 pb-4 mb-4"><h2 class="text-xl font-extrabold text-blue-950">तृतीय अंतर-महाविद्यालयीय एथलेटिक्स मीट 2027</h2><p class="text-sm font-bold text-slate-800 mt-0.5">गुरु जंभेश्वर विश्वविद्यालय, मुरादाबाद | आयोजक: जगदीश सरन हिंदू पी.जी. कॉलेज, अमरोहा</p><div class="inline-block bg-blue-950 text-amber-300 text-xs font-bold px-5 py-1 rounded-full mt-2">आधिकारिक परिणाम पत्रक / OFFICIAL RESULT SHEET</div><div class="flex justify-between items-center mt-3 text-xs font-bold bg-blue-50 px-4 py-2 rounded-lg border border-blue-200"><div>वर्ग व इवेंट: <span class="text-blue-900">${r.gender==='Men'?'पुरुष वर्ग (Men)':'महिला वर्ग (Women)'} — ${r.event}</span></div><div>AIU नॉर्म: <span class="text-red-700">${r.aiuNorm||'—'}</span></div></div></div><table class="w-full border-collapse border border-slate-400 text-xs mb-8"><thead class="bg-blue-900 text-white"><tr><th class="border border-slate-400 p-2 w-12 text-center">रैंक</th><th class="border border-slate-400 p-2 w-20 text-center">चेस्ट नं.</th><th class="border border-slate-400 p-2 text-left">खिलाड़ी का नाम</th><th class="border border-slate-400 p-2 text-left">पिता का नाम</th><th class="border border-slate-400 p-2 text-left">महाविद्यालय का नाम</th><th class="border border-slate-400 p-2 w-24 text-center">प्रदर्शन</th><th class="border border-slate-400 p-2 w-12 text-center">अंक</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="flex justify-between items-end pt-6 mt-6 border-t border-slate-300 text-xs font-bold"><div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">मुख्य निर्णायक / Chief Referee</div></div><div class="text-center"><div class="border-t border-slate-600 pt-1 px-4">(डॉ. गौरव सिंह)<br/>आयोजन सचिव</div></div></div></div>`;
       }).join('');
     }
 
@@ -1420,7 +1721,9 @@
         const snap = await getDocs(collection(db, "savedResults"));
         if (!snap.empty) {
           const list = []; snap.forEach(d => list.push(d.data()));
-          window.savedResults = list; localStorage.setItem('gju_saved_results_2027', JSON.stringify(list)); window.renderSavedResultsList();
+          window.savedResults = list; localStorage.setItem('gju_saved_results_2027', JSON.stringify(list));
+          window.renderSavedResultsList();
+          window.renderChampionshipPoints();
         }
       } catch (e) {}
     }
