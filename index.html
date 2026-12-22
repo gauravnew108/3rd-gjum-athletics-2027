@@ -176,9 +176,7 @@
             </div>
 
             <div class="flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-slate-200">
-              <img id="paymentQRImg"
-                src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi%3A%2F%2Fpay%3Fpa%3D8765268034%40upi%26pn%3DGaurav%2520Singh%26am%3D5000%26cu%3DINR%26tn%3D3rd%2520GJUM%2520Athletics%2520Meet%25202027"
-                alt="UPI Payment QR Code"
+              <img id="paymentQRImg" src="" alt="UPI Payment QR Code"
                 class="w-40 h-40 p-1.5 bg-white border border-slate-300 rounded-lg shadow-sm object-contain" />
               <p class="text-xs font-bold text-blue-900 mt-2" id="qrAmountLabel">Scan to Pay ₹5,000</p>
               <p class="text-[11px] text-slate-500">PhonePe / Google Pay / Paytm</p>
@@ -359,10 +357,10 @@
             <input type="tel" id="mgrPhoneInput" maxlength="10" placeholder="10-digit mobile number"
               class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
           </div>
-          <button type="button" onclick="loginTeamManager()" id="mgrLoginBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg transition cursor-pointer">
+          <button type="button" onclick="loginTeamManager()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg transition cursor-pointer">
             Login
           </button>
-          <p id="mgrLoginMsg" class="text-xs text-center hidden p-2.5 rounded-lg"></p>
+          <p id="mgrLoginMsg" class="text-xs text-center hidden p-2.5 rounded-lg text-red-600 bg-red-50"></p>
         </div>
       </div>
 
@@ -416,15 +414,14 @@
               </button>
             </div>
           </div>
-          <p id="mgrChangeReqMsg" class="text-xs mt-2 hidden"></p>
         </div>
 
         <div id="athleteLockedBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h3 class="font-bold text-amber-900 text-sm">Athlete List is Locked</h3>
-            <p id="editRequestStatusText" class="text-xs text-amber-800 mt-0.5">Send a request to the admin to unlock for editing.</p>
+            <p class="text-xs text-amber-800 mt-0.5">Send a request to the admin to unlock for editing.</p>
           </div>
-          <button type="button" id="requestEditBtn" onclick="requestAthleteEdit()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
+          <button type="button" onclick="requestAthleteEdit()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
             Request Edit Access
           </button>
         </div>
@@ -441,7 +438,7 @@
             <div><label class="block text-xs font-bold text-slate-700 mb-1">Event 2 (Optional)</label><select id="athEvent2" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"><option value="None">None</option></select></div>
             <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Event 3 (Relay Race)</label><select id="athRelay" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm outline-none"><option value="None">None</option><option value="4 x 100m Relay">4 x 100m Relay</option><option value="4 x 400m Relay">4 x 400m Relay</option></select></div>
           </div>
-          <button type="submit" id="addAthBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm shadow cursor-pointer">+ Add Athlete</button>
+          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm shadow cursor-pointer">+ Add Athlete</button>
         </form>
 
         <div>
@@ -485,25 +482,24 @@
       </div>
       <div id="resetBox" class="hidden space-y-4">
         <p class="text-xs text-slate-600 bg-blue-50 p-2.5 rounded-lg border border-blue-100">A 6-digit OTP will be sent to <strong>gauravnew108@gmail.com</strong>.</p>
-        <button type="button" onclick="sendOtpToEmail()" id="sendOtpBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">Send OTP</button>
+        <button type="button" onclick="sendOtpToEmail()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">Send OTP</button>
         <div id="otpVerifySection" class="hidden space-y-3 pt-2 border-t">
           <input type="text" id="otpInput" maxlength="6" placeholder="000000" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-center font-bold tracking-widest outline-none" />
           <input type="password" id="newResetPassword" placeholder="New password (min 4 characters)" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 outline-none" />
           <button type="button" onclick="verifyOtpAndReset()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-lg cursor-pointer">Verify OTP & Reset</button>
         </div>
-        <p id="resetMsg" class="text-xs text-center hidden"></p>
         <div class="text-center pt-2 border-t">
           <button type="button" onclick="toggleResetBox(false)" class="text-xs font-semibold text-slate-600 hover:underline cursor-pointer">Back to Login</button>
         </div>
       </div>
     </section>
 
-    <!-- 5. Admin Dashboard (4 Sub-Tabs) -->
+    <!-- 5. Admin Dashboard -->
     <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-6">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 no-print">
         <div>
           <h2 class="text-xl font-bold text-blue-950">Admin Dashboard (Live Firebase)</h2>
-          <p class="text-xs text-slate-500">Manage colleges, score sheets, official results, and championship points.</p>
+          <p class="text-xs text-slate-500">Manage colleges, score sheets, offline CSV results, and championship points.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportCollegesCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">Colleges CSV</button>
@@ -523,7 +519,7 @@
           Score Sheet Generator
         </button>
         <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
-          Official Results
+          Official Results (Offline CSV)
         </button>
         <button type="button" id="adminSubTabPoints" onclick="switchAdminSubTab('points')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
           Points Table & Championship
@@ -538,7 +534,7 @@
             <button type="button" onclick="saveChangedPassword()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">Save</button>
             <button type="button" onclick="document.getElementById('changePasswordPanel').classList.add('hidden')" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">Close</button>
           </div>
-          <p id="changePwdMsg" class="text-xs mt-2 hidden"></p>
+          <p id="changePwdMsg" class="text-xs mt-2 hidden font-bold text-green-700"></p>
         </div>
 
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -563,7 +559,7 @@
             <button type="button" onclick="savePublicNotice()" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Publish Notice</button>
             <button type="button" onclick="clearPublicNotice()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Remove Notice</button>
           </div>
-          <p id="adminNoticeMsg" class="text-xs mt-2 hidden"></p>
+          <p id="adminNoticeMsg" class="text-xs mt-2 hidden font-bold text-green-700"></p>
         </div>
 
         <!-- Dynamic Meet & Payment Settings -->
@@ -756,18 +752,22 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 3: Official Results Generator -->
+      <!-- Sub-Tab 3: Official Results Generator (100% Offline CSV Based) -->
       <div id="adminSubResult" class="hidden space-y-5">
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-2.5 text-xs text-emerald-950 font-semibold no-print">
+          🔒 <strong>Offline CSV Mode Active:</strong> यह सेक्शन पूरी तरह ऑफलाइन है। इसमें डेटाबेस से कोई डेटा नहीं लिया जाता — केवल आपके द्वारा नीचे अपलोड की गई CSV फ़ाइल के आधार पर ही रिजल्ट और चैंपियनशिप पॉइंट्स टेबल तैयार होगी।
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
           <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
-            <h4 class="font-bold text-blue-950 text-sm">Upload Men's Athlete CSV</h4>
+            <h4 class="font-bold text-blue-950 text-sm">Upload Men's Athlete CSV (Offline)</h4>
             <input type="file" id="resMenCsvInput" accept=".csv" onchange="handleResultGenderCSV(this, 'Men')"
               class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white cursor-pointer bg-white p-1 border rounded-lg" />
             <p id="resMenCsvMsg" class="text-xs font-bold text-blue-900 hidden"></p>
           </div>
 
           <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-4 space-y-2">
-            <h4 class="font-bold text-pink-950 text-sm">Upload Women's Athlete CSV</h4>
+            <h4 class="font-bold text-pink-950 text-sm">Upload Women's Athlete CSV (Offline)</h4>
             <input type="file" id="resWomenCsvInput" accept=".csv" onchange="handleResultGenderCSV(this, 'Women')"
               class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-pink-700 file:text-white cursor-pointer bg-white p-1 border rounded-lg" />
             <p id="resWomenCsvMsg" class="text-xs font-bold text-pink-900 hidden"></p>
@@ -818,7 +818,7 @@
               + Add Rank Row
             </button>
             <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">
-              Save Result
+              Save Offline Result & Update Points
             </button>
             <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
               Print / PDF Result
@@ -829,7 +829,6 @@
           </div>
         </div>
 
-        <!-- Clean, Print-Ready Official Result Sheet -->
         <div id="resultPrintArea" class="bg-white border-2 border-slate-800 rounded-xl p-6 md:p-8 shadow-sm text-slate-900">
           <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
             <p class="text-xs md:text-sm font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p>
@@ -865,21 +864,14 @@
           </div>
 
           <div class="flex justify-between items-end pt-8 mt-6 border-t border-slate-300 text-xs font-bold">
-            <div class="text-center">
-              <div class="border-t border-slate-700 pt-1 px-6">Chief Referee</div>
-            </div>
-            <div class="text-center">
-              <div class="border-t border-slate-700 pt-1 px-6">Organizing Secretary<br/><span class="font-normal">J.S. Hindu P.G. College, Amroha</span></div>
-            </div>
+            <div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Chief Referee</div></div>
+            <div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Organizing Secretary<br/><span class="font-normal">J.S. Hindu P.G. College, Amroha</span></div></div>
           </div>
         </div>
 
-        <!-- Saved Results List -->
         <div class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-5 no-print space-y-4">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-indigo-200 pb-3">
-            <div>
-              <h3 class="font-bold text-indigo-950 text-base">Saved Results — <span id="savedResFilterLabel">Men's Category</span> (<span id="savedResultsCount">0</span>)</h3>
-            </div>
+            <h3 class="font-bold text-indigo-950 text-base">Saved Offline Results — <span id="savedResFilterLabel">Men's Category</span> (<span id="savedResultsCount">0</span>)</h3>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="printAllSavedResults('current')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow cursor-pointer">
                 Print This Category PDF
@@ -890,21 +882,24 @@
               <button type="button" onclick="downloadAllSavedResultsWord('all')" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow cursor-pointer">
                 Download All Word (.doc)
               </button>
+              <button type="button" onclick="clearAllOfflineResults()" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">
+                Clear All Results
+              </button>
             </div>
           </div>
           <div id="savedResultsListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <p class="text-xs text-slate-500">No saved results yet.</p>
+            <p class="text-xs text-slate-500">No saved offline results yet.</p>
           </div>
         </div>
 
         <div id="allResultsPrintArea" class="hidden bg-white text-slate-900"></div>
       </div>
 
-      <!-- Sub-Tab 4: Points Table & Championship Standings -->
+      <!-- Sub-Tab 4: Points Table (Calculated Strictly from Offline CSV Results) -->
       <div id="adminSubPoints" class="hidden space-y-5">
         <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 no-print flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div>
-            <h3 class="font-bold text-emerald-950 text-base">Championship Points Table & Standings</h3>
+            <h3 class="font-bold text-emerald-950 text-base">Championship Points Table & Standings (From Offline CSV Results)</h3>
             <p class="text-xs text-slate-700">Points System: <strong>Individual (1st=5, 2nd=3, 3rd=1)</strong> | <strong>Relay (1st=10, 2nd=6, 3rd=2)</strong></p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -928,9 +923,7 @@
           <div id="championsSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
           <div>
-            <h4 class="font-extrabold text-blue-950 text-sm bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">
-              1. Men's College Team Championship
-            </h4>
+            <h4 class="font-extrabold text-blue-950 text-sm bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">1. Men's College Team Championship</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
                 <thead class="bg-slate-900 text-white">
@@ -948,9 +941,7 @@
           </div>
 
           <div>
-            <h4 class="font-extrabold text-pink-950 text-sm bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">
-              2. Women's College Team Championship
-            </h4>
+            <h4 class="font-extrabold text-pink-950 text-sm bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">2. Women's College Team Championship</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
                 <thead class="bg-pink-800 text-white">
@@ -968,9 +959,7 @@
           </div>
 
           <div>
-            <h4 class="font-extrabold text-emerald-950 text-sm bg-emerald-50 px-3 py-2 rounded-t-lg border border-emerald-200">
-              3. Overall College Championship (Men + Women Combined)
-            </h4>
+            <h4 class="font-extrabold text-emerald-950 text-sm bg-emerald-50 px-3 py-2 rounded-t-lg border border-emerald-200">3. Overall College Championship (Men + Women Combined)</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
                 <thead class="bg-emerald-800 text-white">
@@ -988,9 +977,7 @@
           </div>
 
           <div class="page-break-after">
-            <h4 class="font-extrabold text-blue-950 text-sm bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">
-              4. Men's Individual Championship (Best Male Athlete)
-            </h4>
+            <h4 class="font-extrabold text-blue-950 text-sm bg-blue-50 px-3 py-2 rounded-t-lg border border-blue-200">4. Men's Individual Championship (Best Male Athlete)</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
                 <thead class="bg-slate-900 text-white">
@@ -1009,9 +996,7 @@
           </div>
 
           <div>
-            <h4 class="font-extrabold text-pink-950 text-sm bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">
-              5. Women's Individual Championship (Best Female Athlete)
-            </h4>
+            <h4 class="font-extrabold text-pink-950 text-sm bg-pink-50 px-3 py-2 rounded-t-lg border border-pink-200">5. Women's Individual Championship (Best Female Athlete)</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-400 text-xs md:text-sm">
                 <thead class="bg-pink-800 text-white">
@@ -1071,10 +1056,12 @@
     window.isAdminLoggedIn = false;
     window.lastReceiptOrigin = 'athlete';
     window.toolAthletes = [];
+
+    // 100% Offline CSV pools for Results & Championship
     window.resultAthletesMen = [];
     window.resultAthletesWomen = [];
     window.currentResultGender = 'Men';
-    window.savedResults = JSON.parse(localStorage.getItem('gju_saved_results_2027') || '[]');
+    window.savedResults = JSON.parse(localStorage.getItem('gju_offline_results_2027') || '[]');
     window.editingResultKey = null;
 
     window.meetConfig = {
@@ -1134,18 +1121,11 @@
     function isRelayEvent(evName) {
       return (evName || '').toLowerCase().includes('relay');
     }
+
     function getPointsForRank(rank, eventName) {
       const r = Number(rank);
-      if (isRelayEvent(eventName)) {
-        if (r === 1) return 10;
-        if (r === 2) return 6;
-        if (r === 3) return 2;
-        return 0;
-      }
-      if (r === 1) return 5;
-      if (r === 2) return 3;
-      if (r === 3) return 1;
-      return 0;
+      if (isRelayEvent(eventName)) return r === 1 ? 10 : r === 2 ? 6 : r === 3 ? 2 : 0;
+      return r === 1 ? 5 : r === 2 ? 3 : r === 3 ? 1 : 0;
     }
 
     window.printWithOrientation = function(orient) {
@@ -1247,12 +1227,7 @@
       document.getElementById('womenManagerName').required = showWomen;
       document.getElementById('womenManagerPhone').required = showWomen;
 
-      const cfg = window.meetConfig || {
-        meetName: "3rd Inter-Collegiate Athletics Meet 2027",
-        accName: "Gaurav Singh",
-        upiId: "8765268034@upi",
-        customQrDataUrl: ""
-      };
+      const cfg = window.meetConfig;
       const qrImgEl = document.getElementById('paymentQRImg');
       if (cfg.customQrDataUrl) {
         qrImgEl.src = cfg.customQrDataUrl;
@@ -1302,13 +1277,12 @@
             iRelay = findIdx('relay');
       return lines.slice(1).map((line, idx) => {
         const cols = parseCSVLine(line);
-        let rawG = (iGender >= 0 ? cols[iGender] : defaultGender) || defaultGender;
-        let gender = rawG.toLowerCase().includes('w') ? 'Women' : 'Men';
+        const rawG = (iGender >= 0 ? cols[iGender] : defaultGender) || defaultGender;
         return {
           id: idx + '_' + Date.now(),
           chestNo: iChest >= 0 ? (cols[iChest] || '').trim() : '',
           collegeName: iCollege >= 0 ? (cols[iCollege] || '').trim() : '',
-          gender,
+          gender: rawG.toLowerCase().includes('w') ? 'Women' : 'Men',
           name: iName >= 0 ? (cols[iName] || '').trim() : (cols[0] || '').trim(),
           fatherName: iFather >= 0 ? (cols[iFather] || '').trim() : '',
           aiuId: iAiu >= 0 ? (cols[iAiu] || '').trim() : '',
@@ -1339,11 +1313,11 @@
         if (gender === 'Men') {
           window.resultAthletesMen = list;
           const m = document.getElementById('resMenCsvMsg');
-          m.innerText = `Men's CSV loaded (${list.length} athletes).`; m.classList.remove('hidden');
+          m.innerText = `Offline Men's CSV loaded (${list.length} athletes).`; m.classList.remove('hidden');
         } else {
           window.resultAthletesWomen = list;
           const m = document.getElementById('resWomenCsvMsg');
-          m.innerText = `Women's CSV loaded (${list.length} athletes).`; m.classList.remove('hidden');
+          m.innerText = `Offline Women's CSV loaded (${list.length} athletes).`; m.classList.remove('hidden');
         }
       };
       reader.readAsText(file, 'UTF-8');
@@ -1383,10 +1357,9 @@
       const isField = FIELD_EVENTS.has(ev);
       const participants = window.toolAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev));
       if (!participants.length) return null;
-      const gLabel = g === 'Men' ? 'Men' : 'Women';
-      const meetTitle = (window.meetConfig && window.meetConfig.meetName) ? window.meetConfig.meetName : '3rd Inter-Collegiate Athletics Meet 2027';
+      const meetTitle = window.meetConfig.meetName;
       const nameCell = (a) => `<td style="border:1px solid #475569;padding:6px;text-align:left;font-weight:600;">${a.name}${(showAiu && a.aiuId) ? `<br/><span style="font-size:9.5px;color:#475569;font-weight:normal;">AIU: ${a.aiuId}</span>` : ''}</td>`;
-      const header = `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;"><p style="margin:0;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#334155;">Guru Jambheshwar University, Moradabad</p><h2 style="margin:2px 0;color:#1e3a8a;font-size:18px;">${meetTitle}</h2><div style="display:inline-block;border:1px solid #0f172a;color:#0f172a;font-size:11px;font-weight:bold;padding:2px 12px;margin-top:4px;">SCORE SHEET — ${gLabel} ${ev}</div></div>`;
+      const header = `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;"><p style="margin:0;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#334155;">Guru Jambheshwar University, Moradabad</p><h2 style="margin:2px 0;color:#1e3a8a;font-size:18px;">${meetTitle}</h2><div style="display:inline-block;border:1px solid #0f172a;color:#0f172a;font-size:11px;font-weight:bold;padding:2px 12px;margin-top:4px;">SCORE SHEET — ${g} ${ev}</div></div>`;
       let table = '', sig = '';
       if (isField) {
         const rows = participants.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${a.chestNo||''}</td>${nameCell(a)}<td style="border:1px solid #475569;padding:5px;font-size:11px;">${a.collegeName}</td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td></tr>`).join('');
@@ -1409,8 +1382,7 @@
     };
 
     window.printScoreSheet = function() {
-      const ev = document.getElementById('ssEvent').value;
-      printWithOrientation(FIELD_EVENTS.has(ev) ? 'landscape' : 'portrait');
+      printWithOrientation(FIELD_EVENTS.has(document.getElementById('ssEvent').value) ? 'landscape' : 'portrait');
     };
 
     function collectBulkSheets(mode) {
@@ -1454,19 +1426,12 @@
 
     window.switchResultGenderTab = function(gender) {
       window.currentResultGender = gender;
-      const menBtn = document.getElementById('resGenderTabMen');
-      const womenBtn = document.getElementById('resGenderTabWomen');
-      if (gender === 'Men') {
-        menBtn.className = "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer";
-        womenBtn.className = "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
-        document.getElementById('resTabTitleLabel').innerText = "Men's Category";
-        document.getElementById('savedResFilterLabel').innerText = "Men's Category";
-      } else {
-        womenBtn.className = "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-pink-700 text-white shadow cursor-pointer";
-        menBtn.className = "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
-        document.getElementById('resTabTitleLabel').innerText = "Women's Category";
-        document.getElementById('savedResFilterLabel').innerText = "Women's Category";
-      }
+      const menBtn = document.getElementById('resGenderTabMen'), womenBtn = document.getElementById('resGenderTabWomen');
+      const isMen = gender === 'Men';
+      menBtn.className = isMen ? "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer" : "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
+      womenBtn.className = !isMen ? "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-pink-700 text-white shadow cursor-pointer" : "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
+      document.getElementById('resTabTitleLabel').innerText = isMen ? "Men's Category" : "Women's Category";
+      document.getElementById('savedResFilterLabel').innerText = isMen ? "Men's Category" : "Women's Category";
       populateResultEvents();
       renderSavedResultsList();
     };
@@ -1497,32 +1462,25 @@
     window.addResultRow = function(rankNum, prefill = null) {
       const tbody = document.getElementById('resultRowsBody'), idx = rankNum || (tbody.children.length + 1), tr = document.createElement('tr');
       const ev = document.getElementById('resEvent').value;
-      const pts = getPointsForRank(idx, ev);
-      const chest = prefill ? (prefill.chestNo || '') : '';
-      const name = prefill ? (prefill.name || '') : '';
-      const aiu = prefill ? (prefill.aiuId || '') : '';
-      const father = prefill ? (prefill.fatherName || '') : '';
-      const college = prefill ? (prefill.collegeName || '') : '';
-      const perf = prefill ? (prefill.performance || '') : '';
       tr.innerHTML = `
         <td class="border border-slate-400 p-2 text-center font-bold rank-cell">${idx}</td>
         <td class="border border-slate-400 p-1 text-center">
-          <input type="text" value="${chest}" placeholder="Chest" oninput="lookupResultByChest(this)" class="w-16 px-1.5 py-1 border border-blue-300 rounded text-center font-bold outline-none res-chest" />
+          <input type="text" value="${prefill?.chestNo||''}" placeholder="Chest" oninput="lookupResultByChest(this)" class="w-16 px-1.5 py-1 border border-blue-300 rounded text-center font-bold outline-none res-chest" />
         </td>
         <td class="border border-slate-400 p-1">
-          <input type="text" value="${name}" placeholder="Athlete Name" class="w-full px-1.5 py-1 border border-slate-200 rounded font-semibold outline-none res-name" />
-          <input type="text" value="${aiu}" placeholder="AIU ID (optional)" class="w-full px-1.5 py-0.5 mt-0.5 border border-slate-200 rounded text-[11px] text-slate-600 outline-none res-aiu" />
+          <input type="text" value="${prefill?.name||''}" placeholder="Athlete Name" class="w-full px-1.5 py-1 border border-slate-200 rounded font-semibold outline-none res-name" />
+          <input type="text" value="${prefill?.aiuId||''}" placeholder="AIU ID (optional)" class="w-full px-1.5 py-0.5 mt-0.5 border border-slate-200 rounded text-[11px] text-slate-600 outline-none res-aiu" />
         </td>
         <td class="border border-slate-400 p-1">
-          <input type="text" value="${father}" placeholder="Father's Name" class="w-full px-1.5 py-1 border border-slate-200 rounded outline-none res-father" />
+          <input type="text" value="${prefill?.fatherName||''}" placeholder="Father's Name" class="w-full px-1.5 py-1 border border-slate-200 rounded outline-none res-father" />
         </td>
         <td class="border border-slate-400 p-1">
-          <input type="text" value="${college}" placeholder="College Name" class="w-full px-1.5 py-1 border border-slate-200 rounded outline-none res-college" />
+          <input type="text" value="${prefill?.collegeName||''}" placeholder="College Name" class="w-full px-1.5 py-1 border border-slate-200 rounded outline-none res-college" />
         </td>
         <td class="border border-slate-400 p-1 text-center">
-          <input type="text" value="${perf}" placeholder="Time/Dist" class="w-20 px-1.5 py-1 border border-slate-300 rounded text-center font-bold outline-none res-perf" />
+          <input type="text" value="${prefill?.performance||''}" placeholder="Time/Dist" class="w-20 px-1.5 py-1 border border-slate-300 rounded text-center font-bold outline-none res-perf" />
         </td>
-        <td class="border border-slate-400 p-2 text-center font-extrabold text-blue-900 pts-cell">${pts}</td>
+        <td class="border border-slate-400 p-2 text-center font-extrabold text-blue-900 pts-cell">${getPointsForRank(idx, ev)}</td>
         <td class="border border-slate-400 p-1 text-center no-print">
           <button type="button" onclick="removeResultRow(this)" class="text-red-600 font-bold text-sm cursor-pointer">×</button>
         </td>`;
@@ -1533,19 +1491,17 @@
       btn.closest('tr').remove();
       const ev = document.getElementById('resEvent').value;
       document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => {
-        const rank = i + 1;
-        tr.querySelector('.rank-cell').innerText = rank;
-        tr.querySelector('.pts-cell').innerText = getPointsForRank(rank, ev);
+        tr.querySelector('.rank-cell').innerText = i + 1;
+        tr.querySelector('.pts-cell').innerText = getPointsForRank(i + 1, ev);
       });
     };
 
+    // STRICTLY LOOKS UP ONLY FROM UPLOADED OFFLINE CSV (No Firebase / Live fallback)
     window.lookupResultByChest = function(input) {
-      const chest = input.value.trim();
-      if (!chest) return;
-      const row = input.closest('tr');
-      const g = window.currentResultGender;
-      const genderPool = (g === 'Men') ? window.resultAthletesMen : window.resultAthletesWomen;
-      const pool = genderPool.length ? genderPool : window.toolAthletes.filter(a => a.gender === g);
+      const chest = input.value.trim(); if (!chest) return;
+      const row = input.closest('tr'), g = window.currentResultGender;
+      const pool = g === 'Men' ? window.resultAthletesMen : window.resultAthletesWomen;
+      if (!pool.length) return;
       const found = pool.find(a => a.chestNo && a.chestNo.toString().toLowerCase() === chest.toLowerCase());
       if (found) {
         row.querySelector('.res-name').value = found.name || '';
@@ -1555,6 +1511,7 @@
       }
     };
 
+    // 100% OFFLINE SAVE (Updates LocalStorage & Championship Points Table)
     window.saveCurrentResult = function() {
       const gender = window.currentResultGender, event = document.getElementById('resEvent').value;
       const resultDate = document.getElementById('resDateInput').value.trim() || getTodayFormatted();
@@ -1576,26 +1533,34 @@
       const obj = { key, gender, event, resultDate, aiuNorm, showAiuId, rows, updatedAt: Date.now() };
       const idx = window.savedResults.findIndex(r => r.key === key);
       if (idx >= 0) window.savedResults[idx] = obj; else window.savedResults.push(obj);
-      localStorage.setItem('gju_saved_results_2027', JSON.stringify(window.savedResults));
-      if (typeof window.syncSavedResultsToFirebase === 'function') window.syncSavedResultsToFirebase(obj);
+      localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
       window.editingResultKey = null; document.getElementById('editingResultBadge').classList.add('hidden');
       renderSavedResultsList();
       renderChampionshipPoints();
-      alert(`Result saved for "${event} (${gender})" and Points Table updated.`);
+      alert(`Offline Result saved for "${event} (${gender})" and Championship Points Table updated.`);
+    };
+
+    window.clearAllOfflineResults = function() {
+      if (!window.savedResults.length) return;
+      if (!confirm("Are you sure you want to clear all saved offline results and reset the Championship Points Table?")) return;
+      window.savedResults = [];
+      localStorage.removeItem('gju_offline_results_2027');
+      renderSavedResultsList();
+      renderChampionshipPoints();
     };
 
     window.renderSavedResultsList = function() {
       const c = document.getElementById('savedResultsListContainer');
       const filtered = window.savedResults.filter(r => r.gender === window.currentResultGender);
       document.getElementById('savedResultsCount').innerText = filtered.length;
-      if (!filtered.length) { c.innerHTML = `<p class="text-xs text-slate-500">No saved results in this category yet.</p>`; return; }
+      if (!filtered.length) { c.innerHTML = `<p class="text-xs text-slate-500">No saved offline results in this category yet.</p>`; return; }
       c.innerHTML = filtered.map(r => `<div class="bg-white border border-indigo-200 rounded-lg p-3 shadow-sm flex flex-col justify-between gap-2"><div><div class="text-xs font-extrabold text-blue-950">${r.event} (${r.gender})</div><div class="text-[11px] text-slate-500">Date: ${r.resultDate || '—'} | Norm: ${r.aiuNorm}</div></div><div class="flex gap-2"><button type="button" onclick="editSavedResult('${r.key}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-1.5 rounded cursor-pointer">Edit</button><button type="button" onclick="deleteSavedResult('${r.key}')" class="flex-1 bg-red-100 text-red-700 text-xs font-bold py-1.5 rounded cursor-pointer">Delete</button></div></div>`).join('');
     };
 
     window.editSavedResult = function(key) {
       const r = window.savedResults.find(x => x.key === key); if (!r) return;
       switchResultGenderTab(r.gender);
-      const sel = document.getElementById('resEvent'); sel.value = r.event;
+      document.getElementById('resEvent').value = r.event;
       const dVal = r.resultDate || getTodayFormatted();
       document.getElementById('resDateInput').value = dVal;
       document.getElementById('resHeaderDate').innerText = dVal;
@@ -1609,10 +1574,9 @@
     };
 
     window.deleteSavedResult = function(key) {
-      if (!confirm("Delete this result?")) return;
+      if (!confirm("Delete this offline result?")) return;
       window.savedResults = window.savedResults.filter(x => x.key !== key);
-      localStorage.setItem('gju_saved_results_2027', JSON.stringify(window.savedResults));
-      if (typeof window.deleteSavedResultFromFirebase === 'function') window.deleteSavedResultFromFirebase(key);
+      localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
       renderSavedResultsList();
       renderChampionshipPoints();
     };
@@ -1624,29 +1588,24 @@
       (window.savedResults || []).forEach(res => {
         const g = res.gender, ev = res.event, relay = isRelayEvent(ev);
         (res.rows || []).forEach((row, i) => {
-          const rank = Number(row.rank) || (i + 1);
-          const pts = getPointsForRank(rank, ev);
+          const rank = Number(row.rank) || (i + 1), pts = getPointsForRank(rank, ev);
           if (pts <= 0) return;
           const colName = (row.collegeName || '').trim(), athName = (row.name || '').trim(), chestNo = (row.chestNo || '').trim();
           const colKey = normKey(colName);
 
           if (colName) {
-            const targetColMap = (g === 'Men') ? menCollegesMap : womenCollegesMap;
+            const targetColMap = g === 'Men' ? menCollegesMap : womenCollegesMap;
             if (!targetColMap[colKey]) targetColMap[colKey] = { name: colName, indTotal: 0, relayTotal: 0, allTotal: 0 };
             if (!overallCollegesMap[colKey]) overallCollegesMap[colKey] = { name: colName, menTotal: 0, womenTotal: 0, grandTotal: 0 };
-
-            if (relay) targetColMap[colKey].relayTotal += pts;
-            else targetColMap[colKey].indTotal += pts;
+            if (relay) targetColMap[colKey].relayTotal += pts; else targetColMap[colKey].indTotal += pts;
             targetColMap[colKey].allTotal = targetColMap[colKey].indTotal + targetColMap[colKey].relayTotal;
-
-            if (g === 'Men') overallCollegesMap[colKey].menTotal += pts;
-            else overallCollegesMap[colKey].womenTotal += pts;
+            if (g === 'Men') overallCollegesMap[colKey].menTotal += pts; else overallCollegesMap[colKey].womenTotal += pts;
             overallCollegesMap[colKey].grandTotal = overallCollegesMap[colKey].menTotal + overallCollegesMap[colKey].womenTotal;
           }
 
           if (!relay && (athName || chestNo)) {
             const aKey = chestNo ? `c_${normKey(chestNo)}` : `n_${normKey(athName)}_${colKey}`;
-            const targetAthMap = (g === 'Men') ? menAthletesMap : womenAthletesMap;
+            const targetAthMap = g === 'Men' ? menAthletesMap : womenAthletesMap;
             if (!targetAthMap[aKey]) targetAthMap[aKey] = { chestNo: chestNo || '—', name: athName || '—', collegeName: colName || '—', events: [], total: 0 };
             targetAthMap[aKey].events.push(`${ev} (Rank ${rank}: ${pts})`);
             targetAthMap[aKey].total += pts;
@@ -1685,7 +1644,7 @@
           <div class="text-sm font-extrabold text-pink-950 mt-0.5">${womenCols[0] ? `${womenCols[0].name} (${womenCols[0].allTotal} pts)` : 'No data yet'}</div>
         </div>`;
 
-      const emptyRow = (cols) => `<tr><td colspan="${cols}" class="border border-slate-400 p-3 text-center text-slate-400">No saved results available.</td></tr>`;
+      const emptyRow = (cols) => `<tr><td colspan="${cols}" class="border border-slate-400 p-3 text-center text-slate-400">No saved offline results available.</td></tr>`;
 
       document.getElementById('ptsMenCollegeBody').innerHTML = menCols.length
         ? menCols.map((c, i) => `<tr><td class="border border-slate-400 p-2 text-center font-bold">${i+1}</td><td class="border border-slate-400 p-2 font-semibold">${c.name}</td><td class="border border-slate-400 p-2 text-center">${c.indTotal}</td><td class="border border-slate-400 p-2 text-center">${c.relayTotal}</td><td class="border border-slate-400 p-2 text-center font-extrabold text-blue-950 bg-blue-50">${c.allTotal}</td></tr>`).join('')
@@ -1710,12 +1669,11 @@
 
     function buildAllResultsHTML(scope = 'all') {
       const showAiuGlobal = document.getElementById('resShowAiuId').checked;
-      const meetTitle = (window.meetConfig && window.meetConfig.meetName) ? window.meetConfig.meetName : '3rd Inter-Collegiate Athletics Meet 2027';
+      const meetTitle = window.meetConfig.meetName;
       const list = scope === 'current' ? window.savedResults.filter(r => r.gender === window.currentResultGender) : window.savedResults;
       return list.map((r, idx) => {
         const rowsHtml = (r.rows || []).map((row, i) => {
-          const rank = row.rank || (i + 1);
-          const pts = getPointsForRank(rank, r.event);
+          const rank = row.rank || (i + 1), pts = getPointsForRank(rank, r.event);
           return `<tr><td class="border border-slate-400 p-2 text-center font-bold">${rank}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.chestNo||''}</td><td class="border border-slate-400 p-2 font-semibold">${row.name||'—'}${(showAiuGlobal&&row.aiuId)?`<br/><span style="font-size:10px;color:#475569;font-weight:normal;">AIU: ${row.aiuId}</span>`:''}</td><td class="border border-slate-400 p-2">${row.fatherName||'—'}</td><td class="border border-slate-400 p-2">${row.collegeName||'—'}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.performance||''}</td><td class="border border-slate-400 p-2 text-center font-bold">${pts}</td></tr>`;
         }).join('');
         return `<div class="${idx===list.length-1?'':'page-break-after'} p-6 bg-white"><div class="text-center border-b-2 border-slate-900 pb-3 mb-4"><p class="text-xs font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p><h2 class="text-xl font-extrabold text-blue-950 mt-0.5">${meetTitle}</h2><p class="text-xs font-semibold text-slate-600">Venue: Jagdish Saran Hindu P.G. College, Amroha</p><div class="inline-block border border-blue-950 text-blue-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2">Official Result Sheet</div></div><div class="flex justify-between items-center text-xs font-bold bg-slate-50 px-4 py-2 border border-slate-300 mb-4"><div>Event: <span class="text-blue-950">${r.event} (${r.gender})</span></div><div>Date: <span>${r.resultDate||getTodayFormatted()}</span></div><div>AIU Norm: <span class="text-red-700">${r.aiuNorm||'—'}</span></div></div><table class="w-full border-collapse border border-slate-400 text-xs mb-8"><thead class="bg-slate-900 text-white"><tr><th class="border border-slate-400 p-2 w-12 text-center">Rank</th><th class="border border-slate-400 p-2 w-20 text-center">Chest No.</th><th class="border border-slate-400 p-2 text-left">Athlete Name</th><th class="border border-slate-400 p-2 text-left">Father's Name</th><th class="border border-slate-400 p-2 text-left">College Name</th><th class="border border-slate-400 p-2 w-24 text-center">Performance</th><th class="border border-slate-400 p-2 w-12 text-center">Points</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="flex justify-between items-end pt-8 mt-6 border-t border-slate-300 text-xs font-bold"><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Chief Referee</div></div><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Organizing Secretary</div></div></div></div>`;
@@ -1760,14 +1718,12 @@
     const DEFAULT_ADMIN_PWD = "GJU@2027";
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf6KftO0HidbHkxqcTEOTR_hEOzzW2AFwYvXryUG_WnOGmgQ5uQ37wVZXkYr8DCX11zQ/exec";
 
-    let generatedOtp = null, allRecords = [], allAthletes = [], screenshotBase64 = "", screenshotName = "", currentManagerCollege = null, currentAdminSignature = "";
+    let generatedOtp = null, allRecords = [], allAthletes = [], screenshotBase64 = "", screenshotName = "", currentManagerCollege = null;
 
     function applyMeetConfigToUI() {
       const c = window.meetConfig;
       document.title = `${c.meetName} | GJU Moradabad`;
-      document.querySelectorAll('.dynamic-meet-name').forEach(el => {
-        el.innerText = c.meetName;
-      });
+      document.querySelectorAll('.dynamic-meet-name').forEach(el => { el.innerText = c.meetName; });
 
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
       setTxt('displayAccName', c.accName);
@@ -1786,8 +1742,7 @@
       setVal('cfgIfsc', c.ifsc);
       setVal('cfgUpi', c.upiId);
 
-      const prev = document.getElementById('cfgQrPreview');
-      const clearBtn = document.getElementById('clearQrBtn');
+      const prev = document.getElementById('cfgQrPreview'), clearBtn = document.getElementById('clearQrBtn');
       if (c.customQrDataUrl) {
         if (prev) { prev.src = c.customQrDataUrl; prev.classList.remove('hidden'); }
         if (clearBtn) clearBtn.classList.remove('hidden');
@@ -1795,19 +1750,14 @@
         if (prev) prev.classList.add('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
       }
-
       if (typeof window.updateFee === 'function') window.updateFee();
     }
 
     async function loadMeetConfig() {
       try {
         const snap = await getDoc(doc(db, "settings", "meetConfig"));
-        if (snap.exists()) {
-          window.meetConfig = { ...window.meetConfig, ...snap.data() };
-        }
-      } catch (e) {
-        console.error("Meet config load error:", e);
-      }
+        if (snap.exists()) window.meetConfig = { ...window.meetConfig, ...snap.data() };
+      } catch (e) { console.error("Meet config load error:", e); }
       applyMeetConfigToUI();
     }
 
@@ -1840,13 +1790,8 @@
     };
 
     window.uploadCustomQR = function(input) {
-      const file = input.files[0];
-      if (!file) return;
-      if (file.size > 500 * 1024) {
-        alert("QR image must be under 500 KB.");
-        input.value = "";
-        return;
-      }
+      const file = input.files[0]; if (!file) return;
+      if (file.size > 500 * 1024) { alert("QR image must be under 500 KB."); input.value = ""; return; }
       const reader = new FileReader();
       reader.onload = async (e) => {
         window.meetConfig.customQrDataUrl = e.target.result;
@@ -1865,20 +1810,6 @@
       applyMeetConfigToUI();
     };
 
-    window.syncSavedResultsToFirebase = async (obj) => { try { await setDoc(doc(db, "savedResults", obj.key), obj); } catch (e) {} };
-    window.deleteSavedResultFromFirebase = async (key) => { try { await deleteDoc(doc(db, "savedResults", key)); } catch (e) {} };
-    async function loadSavedResultsFromFirebase() {
-      try {
-        const snap = await getDocs(collection(db, "savedResults"));
-        if (!snap.empty) {
-          const list = []; snap.forEach(d => list.push(d.data()));
-          window.savedResults = list; localStorage.setItem('gju_saved_results_2027', JSON.stringify(list));
-          window.renderSavedResultsList();
-          window.renderChampionshipPoints();
-        }
-      } catch (e) {}
-    }
-
     window.loadLiveAthletesIntoTool = function() {
       if (!allAthletes.length) return alert("Please refresh data or add athletes first.");
       window.toolAthletes = allAthletes.map((a, i) => ({ id: a.id || ('live_' + i), chestNo: a.chestNo || '', gender: a.gender, name: a.name, fatherName: a.fatherName, aiuId: a.aiuId || '', collegeName: a.collegeName, event1: a.event1, event2: a.event2, relay: a.relay }));
@@ -1890,12 +1821,12 @@
     async function loadAdminSignature() {
       try {
         const snap = await getDoc(doc(db, "settings", "adminSignature"));
-        currentAdminSignature = (snap.exists() && snap.data().dataUrl) ? snap.data().dataUrl : "";
+        const sigData = (snap.exists() && snap.data().dataUrl) ? snap.data().dataUrl : "";
         const prev = document.getElementById('adminSigPreview'), clearBtn = document.getElementById('clearSigBtn'), recSig = document.getElementById('receiptAdminSignature');
-        if (currentAdminSignature) {
-          if (prev) { prev.src = currentAdminSignature; prev.classList.remove('hidden'); }
+        if (sigData) {
+          if (prev) { prev.src = sigData; prev.classList.remove('hidden'); }
           if (clearBtn) clearBtn.classList.remove('hidden');
-          if (recSig) { recSig.src = currentAdminSignature; recSig.classList.remove('hidden'); }
+          if (recSig) { recSig.src = sigData; recSig.classList.remove('hidden'); }
         } else {
           if (prev) prev.classList.add('hidden');
           if (clearBtn) clearBtn.classList.add('hidden');
@@ -2002,6 +1933,7 @@
       const data = { id: snap.docs[0].id, ...snap.docs[0].data() };
       if (data.menManagerPhone !== phone && data.womenManagerPhone !== phone) { msgEl.innerText = "Mobile number does not match."; return; }
       if (data.status !== 'approved') { msgEl.innerText = "Payment is not approved yet."; return; }
+      msgEl.classList.add('hidden');
       currentManagerCollege = data; document.getElementById('managerLoginBox').classList.add('hidden'); document.getElementById('managerDashboard').classList.remove('hidden');
       document.getElementById('mgrCollegeTitle').innerText = data.collegeName;
       const gSel = document.getElementById('athGender'); gSel.innerHTML = '';
@@ -2076,7 +2008,9 @@
     window.verifyAdminLogin = async () => {
       if (document.getElementById('adminPasswordInput').value.trim() === await getCurrentAdminPassword()) {
         window.isAdminLoggedIn = true; document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.remove('hidden');
-        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature(); loadMeetConfig(); loadSavedResultsFromFirebase();
+        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature(); loadMeetConfig();
+        window.renderSavedResultsList();
+        window.renderChampionshipPoints();
       } else { document.getElementById('loginError').innerText = "Incorrect password."; document.getElementById('loginError').classList.remove('hidden'); }
     };
     window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
@@ -2099,7 +2033,7 @@
       window.closeAdminEditModal(); await window.loadRegistrations();
     });
 
-    window.allowChangeRequest = async (id, field) => { const r = allRecords.find(x => x.id === id); if (!r || !r.changeRequest) return; await updateDoc(doc(db, "registrations", id), { changeRequest: { ...r.changeRequest, status: 'allowed' } }); await window.loadRegistrations(); };
+    window.allowChangeRequest = async (id) => { const r = allRecords.find(x => x.id === id); if (!r || !r.changeRequest) return; await updateDoc(doc(db, "registrations", id), { changeRequest: { ...r.changeRequest, status: 'allowed' } }); await window.loadRegistrations(); };
 
     window.loadRegistrations = async function() {
       const snap = await getDocs(query(collection(db, "registrations"), orderBy("createdAt", "desc")));
@@ -2128,9 +2062,9 @@
         const label = r.category === 'both' ? 'Both' : (r.category === 'men' ? 'Men' : 'Women');
         const safeName = (r.collegeName || '').replace(/'/g, "\\'");
         const statusBadge = r.status === 'approved' ? `<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs font-bold">Approved</span><br/><button onclick="viewReceiptByAdmin('${r.id}')" class="text-[11px] font-bold text-blue-800 underline">Receipt</button>` : `<button onclick="approvePayment('${r.id}')" class="bg-amber-500 text-white px-2 py-1 rounded text-xs font-bold">Approve</button>`;
-        let sc = [];
+        const sc = [];
         if (r.athletesFinalSubmitted) sc.push(r.editRequested ? `<button onclick="approveEditRequest('${r.id}')" class="bg-purple-600 text-white px-2 py-0.5 rounded text-[11px]">Unlock</button>` : `<span class="text-[11px] font-bold">Locked</span>`);
-        if (r.changeRequest && r.changeRequest.status === 'pending') sc.push(`<div class="mt-1 bg-indigo-50 p-1 rounded text-[10px]">${r.changeRequest.field}: ${r.changeRequest.message}<br/><button onclick="allowChangeRequest('${r.id}','${r.changeRequest.field}')" class="bg-indigo-700 text-white px-1.5 py-0.5 rounded">Allow</button></div>`);
+        if (r.changeRequest && r.changeRequest.status === 'pending') sc.push(`<div class="mt-1 bg-indigo-50 p-1 rounded text-[10px]">${r.changeRequest.field}: ${r.changeRequest.message}<br/><button onclick="allowChangeRequest('${r.id}')" class="bg-indigo-700 text-white px-1.5 py-0.5 rounded">Allow</button></div>`);
         return `<tr class="hover:bg-slate-50"><td class="border p-2 font-mono text-xs">${r.regNo}</td><td class="border p-2 font-semibold">${r.collegeName}</td><td class="border p-2 text-center">${label}<br/>₹${r.fee}</td><td class="border p-2 text-xs">${r.menManagerName||''} ${r.menManagerPhone||''}<br/>${r.womenManagerName||''} ${r.womenManagerPhone||''}</td><td class="border p-2 text-xs">${r.utrNumber}</td><td class="border p-2 text-center">${statusBadge}</td><td class="border p-2 text-center">${sc.join('')}</td><td class="border p-2 text-center space-y-1"><button onclick="openAdminEditModal('${r.id}')" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded block w-full">Edit</button><button onclick="deleteRegistration('${r.id}','${safeName}','${r.regNo}')" class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded block w-full">Delete</button></td></tr>`;
       }).join('');
       document.getElementById('statColleges').innerText = list.length; document.getElementById('statAmount').innerText = `₹${totalFee.toLocaleString('en-IN')}`;
