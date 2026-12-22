@@ -1273,21 +1273,34 @@
       res.push(cur.trim()); return res;
     }
 
+    // FIXED: Priority-based header matching with exclusions so 'College Name' is never picked as 'Athlete Name'
     function parseAthleteCSVText(text, defaultGender = 'Men') {
       const clean = text.replace(/^\uFEFF/, '');
       const lines = clean.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return [];
-      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
-      const findIdx = (...keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
-      const iChest = findIdx('chest', 'bib'),
-            iCollege = findIdx('college', 'institution'),
-            iGender = findIdx('gender', 'category', 'sex'),
-            iName = findIdx('athlete', 'player', 'name'),
-            iFather = findIdx('father'),
-            iAiu = findIdx('aiu'),
-            iE1 = findIdx('event 1', 'event1', 'event'),
-            iE2 = findIdx('event 2', 'event2'),
-            iRelay = findIdx('relay');
+
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+
+      const findIdx = (keys, exclude = []) => {
+        for (const k of keys) {
+          const idx = headers.findIndex(h =>
+            h.includes(k) && !exclude.some(ex => h.includes(ex))
+          );
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
+
+      const iChest   = findIdx(['chest', 'bib']);
+      const iCollege = findIdx(['college', 'institution']);
+      const iGender  = findIdx(['gender', 'category', 'sex']);
+      const iName    = findIdx(['athlete name', 'player name', 'sportsman', 'student name', 'athlete', 'player', 'name'], ['college', 'institution', 'father']);
+      const iFather  = findIdx(['father']);
+      const iAiu     = findIdx(['aiu']);
+      const iE1      = findIdx(['event 1', 'event1', 'event'], ['event 2', 'event2', 'relay']);
+      const iE2      = findIdx(['event 2', 'event2']);
+      const iRelay   = findIdx(['relay']);
+
       return lines.slice(1).map((line, idx) => {
         const cols = parseCSVLine(line);
         const rawG = (iGender >= 0 ? cols[iGender] : defaultGender) || defaultGender;
@@ -1296,7 +1309,7 @@
           chestNo: iChest >= 0 ? (cols[iChest] || '').trim() : '',
           collegeName: iCollege >= 0 ? (cols[iCollege] || '').trim() : '',
           gender: rawG.toLowerCase().includes('w') ? 'Women' : 'Men',
-          name: iName >= 0 ? (cols[iName] || '').trim() : (cols[0] || '').trim(),
+          name: iName >= 0 ? (cols[iName] || '').trim() : '',
           fatherName: iFather >= 0 ? (cols[iFather] || '').trim() : '',
           aiuId: iAiu >= 0 ? (cols[iAiu] || '').trim() : '',
           event1: iE1 >= 0 ? (cols[iE1] || '').trim() : '',
