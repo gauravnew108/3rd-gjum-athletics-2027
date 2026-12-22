@@ -499,7 +499,7 @@
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 no-print">
         <div>
           <h2 class="text-xl font-bold text-blue-950">Admin Dashboard (Live Firebase)</h2>
-          <p class="text-xs text-slate-500">Manage colleges, score sheets, offline CSV results, and championship points.</p>
+          <p class="text-xs text-slate-500">Manage colleges, offline CSV score sheets, offline CSV results, and championship points.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportCollegesCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">Colleges CSV</button>
@@ -516,7 +516,7 @@
           Registrations & Settings
         </button>
         <button type="button" id="adminSubTabScore" onclick="switchAdminSubTab('score')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
-          Score Sheet Generator
+          Score Sheet (Offline CSV)
         </button>
         <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">
           Official Results (Offline CSV)
@@ -646,16 +646,17 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 2: Score Sheet Generator -->
+      <!-- Sub-Tab 2: Score Sheet Generator (Offline CSV Only) -->
       <div id="adminSubScore" class="hidden space-y-5">
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-2.5 text-xs text-emerald-950 font-semibold no-print">
+          🔒 <strong>Offline CSV Mode Active:</strong> स्कोर शीट जनरेटर केवल आपके द्वारा अपलोड की गई ऑफलाइन CSV फ़ाइल से डेटा लेता है।
+        </div>
+
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 no-print space-y-3">
           <h3 class="font-bold text-blue-950 text-base">Generate Official Score Sheets (Track = Portrait | Throw & Jump = Landscape)</h3>
           <div class="flex flex-wrap items-center gap-3">
             <input type="file" id="csvUploadInput" accept=".csv" onchange="handleCSVFileUpload(this)"
               class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white cursor-pointer bg-white p-1 border rounded-lg" />
-            <button type="button" onclick="loadLiveAthletesIntoTool()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
-              Load Live Portal Data
-            </button>
             <button type="button" onclick="exportAthletesWithChestCSV()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg cursor-pointer">
               Download CSV with Chest No.
             </button>
@@ -682,7 +683,7 @@
                 </tr>
               </thead>
               <tbody id="chestEntryTableBody">
-                <tr><td colspan="7" class="text-center p-4 text-slate-400">Upload a CSV file or load live data above.</td></tr>
+                <tr><td colspan="7" class="text-center p-4 text-slate-400">Please upload an offline CSV file above.</td></tr>
               </tbody>
             </table>
           </div>
@@ -747,12 +748,12 @@
 
         <div id="scoreSheetPrintArea" class="bg-white border border-slate-300 rounded-xl p-6 shadow-sm">
           <div id="scoreSheetPreviewContent" class="text-center text-slate-400 text-sm py-8">
-            Select an event to preview the score sheet.
+            Upload a CSV file and select an event to preview the score sheet.
           </div>
         </div>
       </div>
 
-      <!-- Sub-Tab 3: Official Results Generator (100% Offline CSV Based) -->
+      <!-- Sub-Tab 3: Official Results Generator (Offline CSV Based) -->
       <div id="adminSubResult" class="hidden space-y-5">
         <div class="bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-2.5 text-xs text-emerald-950 font-semibold no-print">
           🔒 <strong>Offline CSV Mode Active:</strong> यह सेक्शन पूरी तरह ऑफलाइन है। इसमें डेटाबेस से कोई डेटा नहीं लिया जाता — केवल आपके द्वारा नीचे अपलोड की गई CSV फ़ाइल के आधार पर ही रिजल्ट और चैंपियनशिप पॉइंट्स टेबल तैयार होगी।
@@ -895,7 +896,7 @@
         <div id="allResultsPrintArea" class="hidden bg-white text-slate-900"></div>
       </div>
 
-      <!-- Sub-Tab 4: Points Table (Calculated Strictly from Offline CSV Results) -->
+      <!-- Sub-Tab 4: Points Table (From Offline CSV Results) -->
       <div id="adminSubPoints" class="hidden space-y-5">
         <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 no-print flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div>
@@ -1056,8 +1057,6 @@
     window.isAdminLoggedIn = false;
     window.lastReceiptOrigin = 'athlete';
     window.toolAthletes = [];
-
-    // 100% Offline CSV pools for Results & Championship
     window.resultAthletesMen = [];
     window.resultAthletesWomen = [];
     window.currentResultGender = 'Men';
@@ -1299,7 +1298,7 @@
       reader.onload = function(e) {
         window.toolAthletes = parseAthleteCSVText(e.target.result, 'Men');
         const msg = document.getElementById('csvStatusMsg');
-        msg.innerText = `CSV loaded successfully. Total athletes: ${window.toolAthletes.length}`; msg.classList.remove('hidden');
+        msg.innerText = `Offline CSV loaded successfully. Total athletes: ${window.toolAthletes.length}`; msg.classList.remove('hidden');
         renderChestEntryTable(); populateScoreSheetEvents();
       };
       reader.readAsText(file, 'UTF-8');
@@ -1328,7 +1327,7 @@
       const q = (document.getElementById('chestSearchInput').value || '').toLowerCase();
       document.getElementById('toolAthCount').innerText = window.toolAthletes.length;
       const list = window.toolAthletes.filter(a => (a.name||'').toLowerCase().includes(q) || (a.collegeName||'').toLowerCase().includes(q) || (a.chestNo||'').toLowerCase().includes(q) || (a.aiuId||'').toLowerCase().includes(q));
-      if (!list.length) { tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-slate-400">No athlete data found.</td></tr>`; return; }
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-slate-400">No athlete data found. Please upload an offline CSV file.</td></tr>`; return; }
       tbody.innerHTML = list.map(a => `<tr class="hover:bg-slate-50"><td class="border p-1 text-center"><input type="text" value="${a.chestNo||''}" placeholder="Chest No." onchange="updateAthleteChest('${a.id}', this.value)" class="w-20 px-2 py-1 border border-blue-300 rounded text-center font-bold outline-none" /></td><td class="border p-2 font-bold">${a.gender}</td><td class="border p-2 font-semibold">${a.name}</td><td class="border p-2">${a.fatherName}</td><td class="border p-2 font-mono text-[11px]">${a.aiuId||'—'}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-[11px]">${[a.event1, a.event2, a.relay].filter(x => x && x !== 'None').join(', ')}</td></tr>`).join('');
     };
 
@@ -1339,7 +1338,7 @@
     };
 
     window.exportAthletesWithChestCSV = function() {
-      if (!window.toolAthletes.length) return alert("No data available.");
+      if (!window.toolAthletes.length) return alert("No CSV data available. Please upload a CSV file first.");
       const h = ["Chest No.", "Gender", "Athlete Name", "Father Name", "AIU ID", "College Name", "Event 1", "Event 2", "Relay"];
       const r = window.toolAthletes.map(a => [a.chestNo||'', a.gender, `"${(a.name||'').replace(/"/g,'""')}"`, `"${(a.fatherName||'').replace(/"/g,'""')}"`, a.aiuId||'', `"${(a.collegeName||'').replace(/"/g,'""')}"`, a.event1||'', a.event2||'', a.relay||'']);
       const blob = new Blob(["\uFEFF" + [h.join(","), ...r.map(x => x.join(","))].join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -1378,7 +1377,7 @@
       const box = document.getElementById('scoreSheetPreviewContent');
       if (!ev) return;
       const sheet = buildSingleScoreSheetHTML(g, ev, showAiu);
-      box.innerHTML = sheet ? sheet.html : `<p class="text-slate-500 py-6 text-sm">No athletes found for ${ev} (${g}).</p>`;
+      box.innerHTML = sheet ? sheet.html : `<p class="text-slate-500 py-6 text-sm">No athletes found for ${ev} (${g}) in the uploaded CSV.</p>`;
     };
 
     window.printScoreSheet = function() {
@@ -1400,7 +1399,7 @@
     }
 
     window.printBulkScoreSheets = function(mode) {
-      if (!window.toolAthletes.length) return alert("Please upload CSV or load live data first.");
+      if (!window.toolAthletes.length) return alert("Please upload an offline CSV file first.");
       const sheets = collectBulkSheets(mode);
       if (!sheets.length) return alert("No athletes found in this category.");
       const area = document.getElementById('allScoreSheetsPrintArea');
@@ -1412,7 +1411,7 @@
     };
 
     window.downloadBulkScoreSheetsWord = function(mode) {
-      if (!window.toolAthletes.length) return alert("Please upload CSV or load live data first.");
+      if (!window.toolAthletes.length) return alert("Please upload an offline CSV file first.");
       const sheets = collectBulkSheets(mode);
       if (!sheets.length) return alert("No athletes found in this category.");
       const sectionStyles = sheets.map((s, i) => `@page Sec${i} { size: ${s.isField ? '29.7cm 21cm' : '21cm 29.7cm'}; mso-page-orientation: ${s.isField ? 'landscape' : 'portrait'}; margin: 1cm; } div.Sec${i} { page: Sec${i}; }`).join('\n');
@@ -1496,7 +1495,6 @@
       });
     };
 
-    // STRICTLY LOOKS UP ONLY FROM UPLOADED OFFLINE CSV (No Firebase / Live fallback)
     window.lookupResultByChest = function(input) {
       const chest = input.value.trim(); if (!chest) return;
       const row = input.closest('tr'), g = window.currentResultGender;
@@ -1511,7 +1509,6 @@
       }
     };
 
-    // 100% OFFLINE SAVE (Updates LocalStorage & Championship Points Table)
     window.saveCurrentResult = function() {
       const gender = window.currentResultGender, event = document.getElementById('resEvent').value;
       const resultDate = document.getElementById('resDateInput').value.trim() || getTodayFormatted();
@@ -1808,14 +1805,6 @@
       document.getElementById('cfgQrUpload').value = "";
       await setDoc(doc(db, "settings", "meetConfig"), { customQrDataUrl: "", updatedAt: Date.now() }, { merge: true });
       applyMeetConfigToUI();
-    };
-
-    window.loadLiveAthletesIntoTool = function() {
-      if (!allAthletes.length) return alert("Please refresh data or add athletes first.");
-      window.toolAthletes = allAthletes.map((a, i) => ({ id: a.id || ('live_' + i), chestNo: a.chestNo || '', gender: a.gender, name: a.name, fatherName: a.fatherName, aiuId: a.aiuId || '', collegeName: a.collegeName, event1: a.event1, event2: a.event2, relay: a.relay }));
-      const msg = document.getElementById('csvStatusMsg');
-      msg.innerText = `Loaded ${window.toolAthletes.length} athletes from live portal data.`; msg.classList.remove('hidden');
-      window.renderChestEntryTable(); window.populateScoreSheetEvents();
     };
 
     async function loadAdminSignature() {
