@@ -56,7 +56,7 @@
   <header class="bg-blue-950 text-white shadow-lg no-print">
     <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
       <div>
-        <h1 class="text-xl md:text-2xl font-extrabold tracking-wide text-amber-300">3rd Inter-Collegiate Athletics Meet 2027</h1>
+        <h1 class="text-xl md:text-2xl font-extrabold tracking-wide text-amber-300 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h1>
         <p class="text-xs md:text-sm font-semibold text-blue-100 mt-0.5">Guru Jambheshwar University, Moradabad | Host: Jagdish Saran Hindu P.G. College, Amroha</p>
       </div>
       <div class="bg-blue-900 border border-blue-700 px-4 py-2 rounded-xl text-xs font-bold">
@@ -167,19 +167,19 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm space-y-1.5">
               <div class="font-bold text-blue-950 border-b pb-1 mb-2">Bank Transfer (NEFT / IMPS) Details:</div>
-              <p><span class="text-slate-500">Account Holder:</span> <strong>Gaurav Singh</strong></p>
-              <p><span class="text-slate-500">Bank:</span> <strong>State Bank of India (SBI)</strong></p>
-              <p><span class="text-slate-500">Branch:</span> <strong>SBI JSH Degree College, Amroha</strong></p>
-              <p><span class="text-slate-500">Account Number:</span> <strong>35617820174</strong></p>
-              <p><span class="text-slate-500">IFSC Code:</span> <strong>SBIN0018144</strong></p>
-              <p><span class="text-slate-500">UPI ID:</span> <strong>8765268034@upi</strong></p>
+              <p><span class="text-slate-500">Account Holder:</span> <strong id="displayAccName">Gaurav Singh</strong></p>
+              <p><span class="text-slate-500">Bank:</span> <strong id="displayBank">State Bank of India (SBI)</strong></p>
+              <p><span class="text-slate-500">Branch:</span> <strong id="displayBranch">SBI JSH Degree College, Amroha</strong></p>
+              <p><span class="text-slate-500">Account Number:</span> <strong id="displayAccNo">35617820174</strong></p>
+              <p><span class="text-slate-500">IFSC Code:</span> <strong id="displayIfsc">SBIN0018144</strong></p>
+              <p><span class="text-slate-500">UPI ID:</span> <strong id="displayUpi">8765268034@upi</strong></p>
             </div>
 
             <div class="flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-slate-200">
               <img id="paymentQRImg"
                 src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi%3A%2F%2Fpay%3Fpa%3D8765268034%40upi%26pn%3DGaurav%2520Singh%26am%3D5000%26cu%3DINR%26tn%3D3rd%2520GJUM%2520Athletics%2520Meet%25202027"
                 alt="UPI Payment QR Code"
-                class="w-40 h-40 p-1.5 bg-white border border-slate-300 rounded-lg shadow-sm" />
+                class="w-40 h-40 p-1.5 bg-white border border-slate-300 rounded-lg shadow-sm object-contain" />
               <p class="text-xs font-bold text-blue-900 mt-2" id="qrAmountLabel">Scan to Pay ₹5,000</p>
               <p class="text-[11px] text-slate-500">PhonePe / Google Pay / Paytm</p>
             </div>
@@ -225,7 +225,7 @@
           <div class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">
             REGISTRATION ACKNOWLEDGEMENT SLIP
           </div>
-          <h2 class="text-lg md:text-xl font-extrabold text-blue-950">3rd Inter-Collegiate Athletics Meet 2027</h2>
+          <h2 class="text-lg md:text-xl font-extrabold text-blue-950 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
           <p class="text-xs md:text-sm font-semibold text-slate-600">Guru Jambheshwar University, Moradabad | Host: Jagdish Saran Hindu P.G. College, Amroha</p>
         </div>
 
@@ -269,7 +269,7 @@
       <div id="receiptPrintArea" class="bg-white receipt-border p-6 md:p-10 rounded-lg shadow-xl max-w-3xl mx-auto text-slate-900">
         <div class="text-center border-b-2 border-blue-900 pb-4">
           <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Guru Jambheshwar University, Moradabad</p>
-          <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 mt-0.5">3rd Inter-Collegiate Athletics Meet 2027</h2>
+          <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
           <p class="text-sm font-semibold text-slate-700">Host: Jagdish Saran Hindu P.G. College, Amroha</p>
           <div id="rHeadingBadge" class="inline-block bg-blue-950 text-amber-300 font-bold text-xs px-5 py-1.5 rounded-full mt-3 tracking-wide uppercase">
             Registration Fee Receipt
@@ -566,6 +566,66 @@
           <p id="adminNoticeMsg" class="text-xs mt-2 hidden"></p>
         </div>
 
+        <!-- Dynamic Meet & Payment Settings -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-5 space-y-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-indigo-200 pb-2">
+            <h3 class="text-sm font-extrabold text-indigo-950">Meet Name, Bank Details & QR Code Settings</h3>
+            <span class="text-[11px] font-bold text-indigo-700">Live Firebase Update</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="md:col-span-2 lg:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">Athletic Meet Name</label>
+              <input type="text" id="cfgMeetName" placeholder="3rd Inter-Collegiate Athletics Meet 2027"
+                class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Account Holder Name</label>
+              <input type="text" id="cfgAccName" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Bank Name</label>
+              <input type="text" id="cfgBank" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Branch Name</label>
+              <input type="text" id="cfgBranch" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Account Number</label>
+              <input type="text" id="cfgAccNo" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">IFSC Code</label>
+              <input type="text" id="cfgIfsc" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none uppercase font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UPI ID</label>
+              <input type="text" id="cfgUpi" class="w-full px-3 py-2 rounded-lg border border-indigo-300 bg-white outline-none font-mono" />
+            </div>
+          </div>
+
+          <div class="bg-white border border-indigo-200 rounded-lg p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-indigo-950 mb-1">Custom QR Code Image (Optional, PNG/JPG, Max 500 KB)</label>
+              <input type="file" id="cfgQrUpload" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange="uploadCustomQR(this)"
+                class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-indigo-800 file:text-white cursor-pointer" />
+              <p class="text-[11px] text-slate-500 mt-1">If not uploaded, QR code will auto-generate using the UPI ID above.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <img id="cfgQrPreview" src="" alt="QR Preview" class="h-16 w-16 object-contain border border-slate-300 rounded p-0.5 hidden" />
+              <button type="button" id="clearQrBtn" onclick="clearCustomQR()" class="hidden bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Remove QR</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="saveMeetConfig()" class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg shadow cursor-pointer">
+              Save Meet & Payment Settings
+            </button>
+            <p id="cfgStatusMsg" class="text-xs font-bold hidden"></p>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           <div class="bg-blue-50 p-3 rounded-xl border border-blue-100"><div class="text-xs text-slate-600">Total Colleges</div><div id="statColleges" class="text-xl font-extrabold text-blue-950">0</div></div>
           <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100"><div class="text-xs text-slate-600">Total Fee Collected</div><div id="statAmount" class="text-xl font-extrabold text-emerald-700">₹0</div></div>
@@ -773,7 +833,7 @@
         <div id="resultPrintArea" class="bg-white border-2 border-slate-800 rounded-xl p-6 md:p-8 shadow-sm text-slate-900">
           <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
             <p class="text-xs md:text-sm font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p>
-            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 tracking-tight mt-0.5">3rd Inter-Collegiate Athletics Meet 2027</h2>
+            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 tracking-tight mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
             <p class="text-xs font-semibold text-slate-600 mt-0.5">Venue: Jagdish Saran Hindu P.G. College, Amroha</p>
             <div class="inline-block border border-blue-950 text-blue-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2">
               Official Result Sheet
@@ -857,7 +917,7 @@
         <div id="pointsTablePrintArea" class="bg-white border-2 border-slate-800 rounded-xl p-6 space-y-8 text-slate-900">
           <div class="text-center border-b-2 border-slate-900 pb-3">
             <p class="text-xs font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p>
-            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 mt-0.5">3rd Inter-Collegiate Athletics Meet 2027</h2>
+            <h2 class="text-xl md:text-2xl font-extrabold text-blue-950 mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
             <p class="text-xs font-semibold text-slate-600">Venue: Jagdish Saran Hindu P.G. College, Amroha</p>
             <div class="inline-block border border-blue-950 text-blue-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2">
               Championship Points Table
@@ -1017,6 +1077,17 @@
     window.savedResults = JSON.parse(localStorage.getItem('gju_saved_results_2027') || '[]');
     window.editingResultKey = null;
 
+    window.meetConfig = {
+      meetName: "3rd Inter-Collegiate Athletics Meet 2027",
+      accName: "Gaurav Singh",
+      bank: "State Bank of India (SBI)",
+      branch: "SBI JSH Degree College, Amroha",
+      accNo: "35617820174",
+      ifsc: "SBIN0018144",
+      upiId: "8765268034@upi",
+      customQrDataUrl: ""
+    };
+
     const INDIVIDUAL_EVENTS = [
       "100m", "200m", "400m", "800m", "1500m", "5000m", "10000m",
       "100m Hurdles (Women)", "110m Hurdles (Men)", "400m Hurdles",
@@ -1175,8 +1246,20 @@
       document.getElementById('womenManagerFields').classList.toggle('hidden', !showWomen);
       document.getElementById('womenManagerName').required = showWomen;
       document.getElementById('womenManagerPhone').required = showWomen;
-      const upiData = `upi://pay?pa=8765268034@upi&pn=Gaurav%20Singh&am=${amount}&cu=INR&tn=3rd%20GJUM%20Athletics%20Meet%202027`;
-      document.getElementById('paymentQRImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiData)}`;
+
+      const cfg = window.meetConfig || {
+        meetName: "3rd Inter-Collegiate Athletics Meet 2027",
+        accName: "Gaurav Singh",
+        upiId: "8765268034@upi",
+        customQrDataUrl: ""
+      };
+      const qrImgEl = document.getElementById('paymentQRImg');
+      if (cfg.customQrDataUrl) {
+        qrImgEl.src = cfg.customQrDataUrl;
+      } else {
+        const upiData = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.accName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(cfg.meetName)}`;
+        qrImgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiData)}`;
+      }
     };
 
     window.toggleResetBox = function(showReset) {
@@ -1301,8 +1384,9 @@
       const participants = window.toolAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev));
       if (!participants.length) return null;
       const gLabel = g === 'Men' ? 'Men' : 'Women';
+      const meetTitle = (window.meetConfig && window.meetConfig.meetName) ? window.meetConfig.meetName : '3rd Inter-Collegiate Athletics Meet 2027';
       const nameCell = (a) => `<td style="border:1px solid #475569;padding:6px;text-align:left;font-weight:600;">${a.name}${(showAiu && a.aiuId) ? `<br/><span style="font-size:9.5px;color:#475569;font-weight:normal;">AIU: ${a.aiuId}</span>` : ''}</td>`;
-      const header = `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;"><p style="margin:0;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#334155;">Guru Jambheshwar University, Moradabad</p><h2 style="margin:2px 0;color:#1e3a8a;font-size:18px;">3rd Inter-Collegiate Athletics Meet 2027</h2><div style="display:inline-block;border:1px solid #0f172a;color:#0f172a;font-size:11px;font-weight:bold;padding:2px 12px;margin-top:4px;">SCORE SHEET — ${gLabel} ${ev}</div></div>`;
+      const header = `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;"><p style="margin:0;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#334155;">Guru Jambheshwar University, Moradabad</p><h2 style="margin:2px 0;color:#1e3a8a;font-size:18px;">${meetTitle}</h2><div style="display:inline-block;border:1px solid #0f172a;color:#0f172a;font-size:11px;font-weight:bold;padding:2px 12px;margin-top:4px;">SCORE SHEET — ${gLabel} ${ev}</div></div>`;
       let table = '', sig = '';
       if (isField) {
         const rows = participants.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${a.chestNo||''}</td>${nameCell(a)}<td style="border:1px solid #475569;padding:5px;font-size:11px;">${a.collegeName}</td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td></tr>`).join('');
@@ -1626,6 +1710,7 @@
 
     function buildAllResultsHTML(scope = 'all') {
       const showAiuGlobal = document.getElementById('resShowAiuId').checked;
+      const meetTitle = (window.meetConfig && window.meetConfig.meetName) ? window.meetConfig.meetName : '3rd Inter-Collegiate Athletics Meet 2027';
       const list = scope === 'current' ? window.savedResults.filter(r => r.gender === window.currentResultGender) : window.savedResults;
       return list.map((r, idx) => {
         const rowsHtml = (r.rows || []).map((row, i) => {
@@ -1633,7 +1718,7 @@
           const pts = getPointsForRank(rank, r.event);
           return `<tr><td class="border border-slate-400 p-2 text-center font-bold">${rank}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.chestNo||''}</td><td class="border border-slate-400 p-2 font-semibold">${row.name||'—'}${(showAiuGlobal&&row.aiuId)?`<br/><span style="font-size:10px;color:#475569;font-weight:normal;">AIU: ${row.aiuId}</span>`:''}</td><td class="border border-slate-400 p-2">${row.fatherName||'—'}</td><td class="border border-slate-400 p-2">${row.collegeName||'—'}</td><td class="border border-slate-400 p-2 text-center font-bold">${row.performance||''}</td><td class="border border-slate-400 p-2 text-center font-bold">${pts}</td></tr>`;
         }).join('');
-        return `<div class="${idx===list.length-1?'':'page-break-after'} p-6 bg-white"><div class="text-center border-b-2 border-slate-900 pb-3 mb-4"><p class="text-xs font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p><h2 class="text-xl font-extrabold text-blue-950 mt-0.5">3rd Inter-Collegiate Athletics Meet 2027</h2><p class="text-xs font-semibold text-slate-600">Venue: Jagdish Saran Hindu P.G. College, Amroha</p><div class="inline-block border border-blue-950 text-blue-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2">Official Result Sheet</div></div><div class="flex justify-between items-center text-xs font-bold bg-slate-50 px-4 py-2 border border-slate-300 mb-4"><div>Event: <span class="text-blue-950">${r.event} (${r.gender})</span></div><div>Date: <span>${r.resultDate||getTodayFormatted()}</span></div><div>AIU Norm: <span class="text-red-700">${r.aiuNorm||'—'}</span></div></div><table class="w-full border-collapse border border-slate-400 text-xs mb-8"><thead class="bg-slate-900 text-white"><tr><th class="border border-slate-400 p-2 w-12 text-center">Rank</th><th class="border border-slate-400 p-2 w-20 text-center">Chest No.</th><th class="border border-slate-400 p-2 text-left">Athlete Name</th><th class="border border-slate-400 p-2 text-left">Father's Name</th><th class="border border-slate-400 p-2 text-left">College Name</th><th class="border border-slate-400 p-2 w-24 text-center">Performance</th><th class="border border-slate-400 p-2 w-12 text-center">Points</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="flex justify-between items-end pt-8 mt-6 border-t border-slate-300 text-xs font-bold"><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Chief Referee</div></div><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Organizing Secretary</div></div></div></div>`;
+        return `<div class="${idx===list.length-1?'':'page-break-after'} p-6 bg-white"><div class="text-center border-b-2 border-slate-900 pb-3 mb-4"><p class="text-xs font-bold uppercase tracking-widest text-slate-700">Guru Jambheshwar University, Moradabad</p><h2 class="text-xl font-extrabold text-blue-950 mt-0.5">${meetTitle}</h2><p class="text-xs font-semibold text-slate-600">Venue: Jagdish Saran Hindu P.G. College, Amroha</p><div class="inline-block border border-blue-950 text-blue-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2">Official Result Sheet</div></div><div class="flex justify-between items-center text-xs font-bold bg-slate-50 px-4 py-2 border border-slate-300 mb-4"><div>Event: <span class="text-blue-950">${r.event} (${r.gender})</span></div><div>Date: <span>${r.resultDate||getTodayFormatted()}</span></div><div>AIU Norm: <span class="text-red-700">${r.aiuNorm||'—'}</span></div></div><table class="w-full border-collapse border border-slate-400 text-xs mb-8"><thead class="bg-slate-900 text-white"><tr><th class="border border-slate-400 p-2 w-12 text-center">Rank</th><th class="border border-slate-400 p-2 w-20 text-center">Chest No.</th><th class="border border-slate-400 p-2 text-left">Athlete Name</th><th class="border border-slate-400 p-2 text-left">Father's Name</th><th class="border border-slate-400 p-2 text-left">College Name</th><th class="border border-slate-400 p-2 w-24 text-center">Performance</th><th class="border border-slate-400 p-2 w-12 text-center">Points</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="flex justify-between items-end pt-8 mt-6 border-t border-slate-300 text-xs font-bold"><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Chief Referee</div></div><div class="text-center"><div class="border-t border-slate-700 pt-1 px-6">Organizing Secretary</div></div></div></div>`;
       }).join('');
     }
 
@@ -1676,6 +1761,109 @@
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf6KftO0HidbHkxqcTEOTR_hEOzzW2AFwYvXryUG_WnOGmgQ5uQ37wVZXkYr8DCX11zQ/exec";
 
     let generatedOtp = null, allRecords = [], allAthletes = [], screenshotBase64 = "", screenshotName = "", currentManagerCollege = null, currentAdminSignature = "";
+
+    function applyMeetConfigToUI() {
+      const c = window.meetConfig;
+      document.title = `${c.meetName} | GJU Moradabad`;
+      document.querySelectorAll('.dynamic-meet-name').forEach(el => {
+        el.innerText = c.meetName;
+      });
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('displayAccName', c.accName);
+      setTxt('displayBank', c.bank);
+      setTxt('displayBranch', c.branch);
+      setTxt('displayAccNo', c.accNo);
+      setTxt('displayIfsc', c.ifsc);
+      setTxt('displayUpi', c.upiId);
+
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
+      setVal('cfgMeetName', c.meetName);
+      setVal('cfgAccName', c.accName);
+      setVal('cfgBank', c.bank);
+      setVal('cfgBranch', c.branch);
+      setVal('cfgAccNo', c.accNo);
+      setVal('cfgIfsc', c.ifsc);
+      setVal('cfgUpi', c.upiId);
+
+      const prev = document.getElementById('cfgQrPreview');
+      const clearBtn = document.getElementById('clearQrBtn');
+      if (c.customQrDataUrl) {
+        if (prev) { prev.src = c.customQrDataUrl; prev.classList.remove('hidden'); }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        if (prev) prev.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+
+      if (typeof window.updateFee === 'function') window.updateFee();
+    }
+
+    async function loadMeetConfig() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "meetConfig"));
+        if (snap.exists()) {
+          window.meetConfig = { ...window.meetConfig, ...snap.data() };
+        }
+      } catch (e) {
+        console.error("Meet config load error:", e);
+      }
+      applyMeetConfigToUI();
+    }
+
+    window.saveMeetConfig = async () => {
+      const msg = document.getElementById('cfgStatusMsg');
+      msg.classList.remove('hidden');
+      msg.className = "text-xs font-bold text-blue-800";
+      msg.innerText = "Saving...";
+      try {
+        const updated = {
+          meetName: document.getElementById('cfgMeetName').value.trim() || "3rd Inter-Collegiate Athletics Meet 2027",
+          accName: document.getElementById('cfgAccName').value.trim(),
+          bank: document.getElementById('cfgBank').value.trim(),
+          branch: document.getElementById('cfgBranch').value.trim(),
+          accNo: document.getElementById('cfgAccNo').value.trim(),
+          ifsc: document.getElementById('cfgIfsc').value.trim().toUpperCase(),
+          upiId: document.getElementById('cfgUpi').value.trim(),
+          customQrDataUrl: window.meetConfig.customQrDataUrl || "",
+          updatedAt: Date.now()
+        };
+        await setDoc(doc(db, "settings", "meetConfig"), updated, { merge: true });
+        window.meetConfig = updated;
+        applyMeetConfigToUI();
+        msg.className = "text-xs font-bold text-green-700";
+        msg.innerText = "Settings saved successfully!";
+      } catch (e) {
+        msg.className = "text-xs font-bold text-red-600";
+        msg.innerText = "Error: " + e.message;
+      }
+    };
+
+    window.uploadCustomQR = function(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 500 * 1024) {
+        alert("QR image must be under 500 KB.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        window.meetConfig.customQrDataUrl = e.target.result;
+        await setDoc(doc(db, "settings", "meetConfig"), { customQrDataUrl: e.target.result, updatedAt: Date.now() }, { merge: true });
+        applyMeetConfigToUI();
+        alert("Custom QR uploaded and saved.");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearCustomQR = async () => {
+      if (!confirm("Remove custom QR and switch back to auto-generated UPI QR?")) return;
+      window.meetConfig.customQrDataUrl = "";
+      document.getElementById('cfgQrUpload').value = "";
+      await setDoc(doc(db, "settings", "meetConfig"), { customQrDataUrl: "", updatedAt: Date.now() }, { merge: true });
+      applyMeetConfigToUI();
+    };
 
     window.syncSavedResultsToFirebase = async (obj) => { try { await setDoc(doc(db, "savedResults", obj.key), obj); } catch (e) {} };
     window.deleteSavedResultFromFirebase = async (key) => { try { await deleteDoc(doc(db, "savedResults", key)); } catch (e) {} };
@@ -1888,7 +2076,7 @@
     window.verifyAdminLogin = async () => {
       if (document.getElementById('adminPasswordInput').value.trim() === await getCurrentAdminPassword()) {
         window.isAdminLoggedIn = true; document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.remove('hidden');
-        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature(); loadSavedResultsFromFirebase();
+        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature(); loadMeetConfig(); loadSavedResultsFromFirebase();
       } else { document.getElementById('loginError').innerText = "Incorrect password."; document.getElementById('loginError').classList.remove('hidden'); }
     };
     window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
@@ -1954,7 +2142,9 @@
     window.exportAthletesCSV = () => { if (!allAthletes.length) return; const h = ["Chest No.", "Reg. No.", "College Name", "Gender", "Athlete Name", "Father Name", "Mobile", "AIU ID", "Event 1", "Event 2", "Relay"]; const r = allAthletes.map(a => ['', a.regNo, `"${a.collegeName}"`, a.gender, `"${a.name}"`, `"${a.fatherName}"`, a.phone, a.aiuId, a.event1, a.event2, a.relay]); downloadCSV([h.join(","), ...r.map(e=>e.join(","))].join("\n"), "Athletes_List_2027.csv"); };
     function downloadCSV(c, f) { const b = new Blob(["\uFEFF"+c], {type:"text/csv;charset=utf-8;"}); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href=u; a.download=f; a.click(); }
 
-    loadPublicNotice(); loadAdminSignature();
+    loadPublicNotice();
+    loadAdminSignature();
+    loadMeetConfig();
   </script>
 </body>
 </html>
