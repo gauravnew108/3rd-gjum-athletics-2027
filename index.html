@@ -1065,6 +1065,45 @@
     </div>
   </main>
 
+  <!-- Floating AI Assistant Widget (No-Print) -->
+  <div id="aiWidgetContainer" class="fixed bottom-5 right-5 z-50 no-print flex flex-col items-end gap-3">
+    <div id="aiChatBox" class="hidden w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-blue-200 overflow-hidden flex flex-col" style="height: 430px;">
+      <div class="bg-blue-950 text-white px-4 py-3 flex justify-between items-center">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-300">AI Help Assistant</h3>
+          <p class="text-[10px] text-blue-200">3rd GJUM Athletics Meet 2027</p>
+        </div>
+        <button type="button" onclick="toggleAIChat()" class="text-white hover:text-amber-300 text-lg font-bold cursor-pointer">×</button>
+      </div>
+
+      <div id="aiMessages" class="flex-1 p-3 overflow-y-auto space-y-2 bg-slate-50 text-xs">
+        <div class="bg-blue-100 text-blue-950 p-2.5 rounded-xl rounded-tl-none max-w-[85%] leading-relaxed">
+          नमस्ते! मैं एथलेटिक्स मीट 2027 का AI सहायक हूँ। आप रजिस्ट्रेशन फ़ीस, इवेंट्स, AIU नियमों या पोर्टल के बारे में लिखकर या <strong>माइक (🎤)</strong> दबाकर पूछ सकते हैं।
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+        <button type="button" id="aiMicBtn" onclick="startAIVoiceInput()" title="बोलकर पूछें (Hindi/English)"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-100 text-blue-900 flex items-center justify-center border border-slate-300 shrink-0 cursor-pointer transition">
+          🎤
+        </button>
+        <input type="text" id="aiUserInput" onkeydown="if(event.key==='Enter') sendAIMessage()"
+          placeholder="अपना सवाल यहाँ लिखें..."
+          class="flex-1 px-3 py-2 rounded-full border border-slate-300 text-xs focus:ring-2 focus:ring-blue-600 outline-none" />
+        <button type="button" id="aiSendBtn" onclick="sendAIMessage()"
+          class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shrink-0 cursor-pointer">
+          भेजें
+        </button>
+      </div>
+    </div>
+
+    <button type="button" onclick="toggleAIChat()"
+      class="bg-blue-900 hover:bg-blue-800 text-amber-300 font-extrabold text-sm px-4 py-3 rounded-full shadow-xl border-2 border-amber-300 flex items-center gap-2 cursor-pointer transition">
+      <span>🤖</span>
+      <span>AI सहायक</span>
+    </button>
+  </div>
+
   <script>
     window.isAdminLoggedIn = false;
     window.lastReceiptOrigin = 'athlete';
@@ -1124,6 +1163,42 @@
         "Heptathlon (Women)": "4200 pts", "Half Marathon": "1:28:00 hr",
         "4 x 100m Relay": "49.00 sec", "4 x 400m Relay": "4:00.00 min"
       }
+    };
+
+    window.toggleAIChat = function() {
+      document.getElementById('aiChatBox').classList.toggle('hidden');
+    };
+
+    window.startAIVoiceInput = function() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है। कृपया Google Chrome इस्तेमाल करें।");
+        return;
+      }
+      const micBtn = document.getElementById('aiMicBtn');
+      const input = document.getElementById('aiUserInput');
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      micBtn.classList.add('bg-red-500', 'text-white', 'animate-pulse');
+      micBtn.innerText = '🛑';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        input.value = transcript;
+        window.sendAIMessage();
+      };
+      recognition.onerror = () => {
+        micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+        micBtn.innerText = '🎤';
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
+        micBtn.innerText = '🎤';
+      };
+      recognition.start();
     };
 
     function getTodayFormatted() {
@@ -1273,7 +1348,6 @@
       res.push(cur.trim()); return res;
     }
 
-    // FIXED: Priority-based header matching with exclusions so 'College Name' is never picked as 'Athlete Name'
     function parseAthleteCSVText(text, defaultGender = 'Men') {
       const clean = text.replace(/^\uFEFF/, '');
       const lines = clean.split(/\r?\n/).filter(l => l.trim());
@@ -1735,8 +1809,10 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
@@ -1749,6 +1825,59 @@
     };
 
     const app = initializeApp(firebaseConfig);
+
+    // Initialize Firebase App Check (Fraud Defense / reCAPTCHA Enterprise)
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider("6LfyTVAuAAAAANYcqgDAo2GRtbvCkOugGcHU-EZ4"),
+      isTokenAutoRefreshEnabled: true
+    });
+
+    // Initialize Firebase AI Logic (Gemini Developer API)
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    const aiModel = getGenerativeModel(ai, {
+      model: "gemini-2.5-flash",
+      systemInstruction: `You are the helpful AI assistant for the "3rd Inter-Collegiate Athletics Meet 2027" of Guru Jambheshwar University, Moradabad, hosted by Jagdish Saran Hindu P.G. College, Amroha.
+Organizing Secretary: Dr. Gaurav Singh (Mobile: 8765268034).
+Fees: Men's Team = ₹2,500, Women's Team = ₹2,500, Both Teams = ₹5,000.
+Points System: Individual (1st=5, 2nd=3, 3rd=1), Relay (1st=10, 2nd=6, 3rd=2).
+Answer concisely and clearly in the language the user asks (Hindi or English).`
+    });
+
+    window.sendAIMessage = async function() {
+      const input = document.getElementById('aiUserInput');
+      const messages = document.getElementById('aiMessages');
+      const btn = document.getElementById('aiSendBtn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userDiv = document.createElement('div');
+      userDiv.className = "bg-blue-900 text-white p-2.5 rounded-xl rounded-tr-none max-w-[85%] ml-auto";
+      userDiv.innerText = text;
+      messages.appendChild(userDiv);
+      input.value = "";
+      messages.scrollTop = messages.scrollHeight;
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = "bg-slate-200 text-slate-600 p-2 rounded-xl rounded-tl-none max-w-[80%] italic";
+      loadingDiv.innerText = "सोच रहा हूँ...";
+      messages.appendChild(loadingDiv);
+      messages.scrollTop = messages.scrollHeight;
+      btn.disabled = true;
+
+      try {
+        const result = await aiModel.generateContent(text);
+        const reply = result.response.text();
+        loadingDiv.className = "bg-blue-100 text-blue-950 p-2.5 rounded-xl rounded-tl-none max-w-[85%] leading-relaxed whitespace-pre-wrap";
+        loadingDiv.innerText = reply;
+      } catch (err) {
+        loadingDiv.className = "bg-red-100 text-red-700 p-2.5 rounded-xl rounded-tl-none max-w-[85%]";
+        loadingDiv.innerText = "माफ़ करें, अभी AI से कनेक्ट नहीं हो पा रहा: " + (err.message || err);
+      } finally {
+        btn.disabled = false;
+        messages.scrollTop = messages.scrollHeight;
+      }
+    };
+
     const db = getFirestore(app);
     const DEFAULT_ADMIN_PWD = "GJU@2027";
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf6KftO0HidbHkxqcTEOTR_hEOzzW2AFwYvXryUG_WnOGmgQ5uQ37wVZXkYr8DCX11zQ/exec";
