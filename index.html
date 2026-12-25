@@ -472,7 +472,9 @@
       <div id="loginBox" class="space-y-4">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">Admin Password</label>
-          <input type="password" id="adminPasswordInput" placeholder="Enter password" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
+          <input type="password" id="adminPasswordInput" placeholder="Enter password"
+            onkeydown="if(event.key==='Enter') verifyAdminLogin()"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
         <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login</button>
         <p id="loginError" class="text-xs text-red-600 text-center hidden"></p>
@@ -1826,22 +1828,31 @@
 
     const app = initializeApp(firebaseConfig);
 
-    // Initialize Firebase App Check (Fraud Defense / reCAPTCHA Enterprise)
-    initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider("6LfyTVAuAAAAANYcqgDAo2GRtbvCkOugGcHU-EZ4"),
-      isTokenAutoRefreshEnabled: true
-    });
+    // 1. Initialize Firebase App Check safely so it doesn't block Login / Firestore
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider("6LfyTVAuAAAAANYcqgDAo2GRtbvCkOugGcHU-EZ4"),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (e) {
+      console.warn("App Check warning:", e);
+    }
 
-    // Initialize Firebase AI Logic (Gemini Developer API)
-    const ai = getAI(app, { backend: new GoogleAIBackend() });
-    const aiModel = getGenerativeModel(ai, {
-      model: "gemini-2.5-flash",
-      systemInstruction: `You are the helpful AI assistant for the "3rd Inter-Collegiate Athletics Meet 2027" of Guru Jambheshwar University, Moradabad, hosted by Jagdish Saran Hindu P.G. College, Amroha.
+    // 2. Initialize Firebase AI Logic safely
+    let aiModel = null;
+    try {
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+      aiModel = getGenerativeModel(ai, {
+        model: "gemini-2.5-flash",
+        systemInstruction: `You are the helpful AI assistant for the "3rd Inter-Collegiate Athletics Meet 2027" of Guru Jambheshwar University, Moradabad, hosted by Jagdish Saran Hindu P.G. College, Amroha.
 Organizing Secretary: Dr. Gaurav Singh (Mobile: 8765268034).
 Fees: Men's Team = ₹2,500, Women's Team = ₹2,500, Both Teams = ₹5,000.
 Points System: Individual (1st=5, 2nd=3, 3rd=1), Relay (1st=10, 2nd=6, 3rd=2).
 Answer concisely and clearly in the language the user asks (Hindi or English).`
-    });
+      });
+    } catch (e) {
+      console.warn("AI init warning:", e);
+    }
 
     window.sendAIMessage = async function() {
       const input = document.getElementById('aiUserInput');
@@ -1865,6 +1876,7 @@ Answer concisely and clearly in the language the user asks (Hindi or English).`
       btn.disabled = true;
 
       try {
+        if (!aiModel) throw new Error("AI मॉडल अभी लोड नहीं हुआ है।");
         const result = await aiModel.generateContent(text);
         const reply = result.response.text();
         loadingDiv.className = "bg-blue-100 text-blue-950 p-2.5 rounded-xl rounded-tl-none max-w-[85%] leading-relaxed whitespace-pre-wrap";
@@ -2160,15 +2172,42 @@ Answer concisely and clearly in the language the user asks (Hindi or English).`
     });
     window.deleteAthleteByMgr = async (id) => { if (confirm("Delete athlete?")) { await deleteDoc(doc(db, "athletes", id)); await loadManagerAthletes(); } };
 
-    async function getCurrentAdminPassword() { const s = await getDoc(doc(db, "settings", "adminAuth")); return (s.exists() && s.data().password) ? s.data().password : DEFAULT_ADMIN_PWD; }
+    async function getCurrentAdminPassword() {
+      try {
+        const s = await getDoc(doc(db, "settings", "adminAuth"));
+        return (s.exists() && s.data().password) ? s.data().password : DEFAULT_ADMIN_PWD;
+      } catch (err) {
+        console.error("Password fetch error:", err);
+        return DEFAULT_ADMIN_PWD;
+      }
+    }
+
     window.verifyAdminLogin = async () => {
-      if (document.getElementById('adminPasswordInput').value.trim() === await getCurrentAdminPassword()) {
-        window.isAdminLoggedIn = true; document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.remove('hidden');
-        window.loadRegistrations(); loadPublicNotice(); loadAdminSignature(); loadMeetConfig();
-        window.renderSavedResultsList();
-        window.renderChampionshipPoints();
-      } else { document.getElementById('loginError').innerText = "Incorrect password."; document.getElementById('loginError').classList.remove('hidden'); }
+      const entered = document.getElementById('adminPasswordInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      try {
+        const actual = await getCurrentAdminPassword();
+        if (entered === actual) {
+          window.isAdminLoggedIn = true;
+          document.getElementById('sectionAdminLogin').classList.add('hidden');
+          document.getElementById('sectionAdmin').classList.remove('hidden');
+          window.loadRegistrations();
+          loadPublicNotice();
+          loadAdminSignature();
+          loadMeetConfig();
+          window.renderSavedResultsList();
+          window.renderChampionshipPoints();
+        } else {
+          errEl.innerText = "Incorrect password.";
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.innerText = "Error: " + (err.message || err);
+        errEl.classList.remove('hidden');
+      }
     };
+
     window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
     window.sendOtpToEmail = async () => { generatedOtp = Math.floor(100000 + Math.random() * 900000).toString(); await fetch(OTP_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ type: "otp", otp: generatedOtp }) }); document.getElementById('otpVerifySection').classList.remove('hidden'); };
     window.verifyOtpAndReset = async () => { if (document.getElementById('otpInput').value.trim() === generatedOtp) { await setDoc(doc(db, "settings", "adminAuth"), { password: document.getElementById('newResetPassword').value.trim() }); alert("Password reset successful."); window.toggleResetBox(false); } };
