@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3rd Inter-Collegiate Athletics Meet 2027 | GJU Moradabad</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Bank Statement Reader Libraries (PDF, Excel, Word) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <style id="dynamicPageStyle"></style>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -630,6 +634,25 @@
           <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100"><div class="text-xs text-slate-600">Total Athletes</div><div id="statTotalAthletes" class="text-xl font-extrabold text-indigo-700">0</div></div>
         </div>
 
+        <!-- Auto Bank Statement Verification Box -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 mb-5 space-y-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-950">🏦 Auto Bank Statement Matcher (PDF / Excel / CSV / Word)</h3>
+              <p class="text-xs text-slate-600">अपना बैंक स्टेटमेंट अपलोड करें। सिस्टम UTR नंबर मैच करके ग्रीन टिक (✅) लगा देगा। अंतिम Approval आप स्वयं करेंगे।</p>
+            </div>
+            <button type="button" onclick="clearBankStatementCheck()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+              Reset Check
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <input type="file" id="bankStatementInput" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt"
+              onchange="handleBankStatementUpload(this)"
+              class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white cursor-pointer bg-white p-1.5 border border-emerald-300 rounded-lg" />
+          </div>
+          <p id="bankStmtStatusMsg" class="text-xs font-bold hidden"></p>
+        </div>
+
         <input type="text" id="adminSearch" onkeyup="filterAdminTable()" placeholder="Search college, Reg. No. or UTR..." class="w-full md:w-80 px-4 py-2 border border-slate-300 rounded-lg text-sm mb-4 outline-none" />
 
         <div class="overflow-x-auto">
@@ -638,7 +661,7 @@
               <tr>
                 <th class="border p-2 text-left">Reg. No.</th><th class="border p-2 text-left">College Name</th>
                 <th class="border p-2 text-center">Category / Fee</th><th class="border p-2 text-left">Team Managers</th>
-                <th class="border p-2 text-left">UTR</th><th class="border p-2 text-center">Status / Receipt</th>
+                <th class="border p-2 text-left">UTR / Verification</th><th class="border p-2 text-center">Status / Receipt</th>
                 <th class="border p-2 text-center">Requests</th><th class="border p-2 text-center">Actions</th>
               </tr>
             </thead>
@@ -2102,6 +2125,95 @@
       await window.loadRegistrations();
     };
 
+    // --- Auto Bank Statement Reconciliation System ---
+    window.bankStatementText = "";
+    window.bankStatementLoaded = false;
+
+    function normalizeTextForUTR(str) {
+      return (str || '').toString().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function getBankVerifyBadge(utr) {
+      if (!window.bankStatementLoaded) return '';
+      const cleanUtr = normalizeTextForUTR(utr);
+      if (!cleanUtr || cleanUtr.length < 6) {
+        return `<div class="mt-1 inline-block bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-bold">Invalid UTR</div>`;
+      }
+      if (window.bankStatementText.includes(cleanUtr)) {
+        return `<div class="mt-1 inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-bold">✅ Verified in Statement</div>`;
+      } else {
+        return `<div class="mt-1 inline-block bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded text-[10px] font-bold">❌ Not Found</div>`;
+      }
+    }
+
+    window.handleBankStatementUpload = async function(input) {
+      const file = input.files[0];
+      const msgEl = document.getElementById('bankStmtStatusMsg');
+      if (!file) return;
+
+      msgEl.classList.remove('hidden');
+      msgEl.className = "text-xs font-bold text-blue-800";
+      msgEl.innerText = "Scanning statement, please wait...";
+
+      try {
+        const ext = file.name.split('.').pop().toLowerCase();
+        let extractedText = "";
+
+        if (ext === 'pdf') {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            extractedText += " " + textContent.items.map(item => item.str).join(" ");
+          }
+        } else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+          const arrayBuffer = await file.arrayBuffer();
+          const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            extractedText += " " + XLSX.utils.sheet_to_csv(sheet);
+          });
+        } else if (ext === 'docx') {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+          extractedText = result.value || "";
+        } else if (ext === 'txt') {
+          extractedText = await file.text();
+        } else {
+          throw new Error("Unsupported file format. Please upload PDF, Excel, CSV, Word (.docx), or TXT.");
+        }
+
+        window.bankStatementText = normalizeTextForUTR(extractedText);
+        window.bankStatementLoaded = true;
+
+        let matched = 0, unmatched = 0;
+        allRecords.forEach(r => {
+          const cleanUtr = normalizeTextForUTR(r.utrNumber);
+          if (cleanUtr.length >= 6 && window.bankStatementText.includes(cleanUtr)) matched++;
+          else unmatched++;
+        });
+
+        msgEl.className = "text-xs font-bold text-emerald-800";
+        msgEl.innerText = `✅ Scan Complete: ${matched} Matched (Green Tick) | ${unmatched} Not Found.`;
+        renderAdminTable(allRecords);
+      } catch (err) {
+        msgEl.className = "text-xs font-bold text-red-600";
+        msgEl.innerText = "Error reading file: " + err.message;
+      }
+    };
+
+    window.clearBankStatementCheck = function() {
+      window.bankStatementText = "";
+      window.bankStatementLoaded = false;
+      const inp = document.getElementById('bankStatementInput');
+      if (inp) inp.value = "";
+      const msgEl = document.getElementById('bankStmtStatusMsg');
+      if (msgEl) msgEl.classList.add('hidden');
+      renderAdminTable(allRecords);
+    };
+
     function renderAdminTable(list) {
       let totalFee = 0, approvedCount = 0;
       const tbody = document.getElementById('adminTableBody');
@@ -2113,13 +2225,13 @@
         const sc = [];
         if (r.athletesFinalSubmitted) sc.push(r.editRequested ? `<button onclick="approveEditRequest('${r.id}')" class="bg-purple-600 text-white px-2 py-0.5 rounded text-[11px]">Unlock</button>` : `<span class="text-[11px] font-bold">Locked</span>`);
         if (r.changeRequest && r.changeRequest.status === 'pending') sc.push(`<div class="mt-1 bg-indigo-50 p-1 rounded text-[10px]">${r.changeRequest.field}: ${r.changeRequest.message}<br/><button onclick="allowChangeRequest('${r.id}')" class="bg-indigo-700 text-white px-1.5 py-0.5 rounded">Allow</button></div>`);
-        return `<tr class="hover:bg-slate-50"><td class="border p-2 font-mono text-xs">${r.regNo}</td><td class="border p-2 font-semibold">${r.collegeName}</td><td class="border p-2 text-center">${label}<br/>₹${r.fee}</td><td class="border p-2 text-xs">${r.menManagerName||''} ${r.menManagerPhone||''}<br/>${r.womenManagerName||''} ${r.womenManagerPhone||''}</td><td class="border p-2 text-xs">${r.utrNumber}</td><td class="border p-2 text-center">${statusBadge}</td><td class="border p-2 text-center">${sc.join('')}</td><td class="border p-2 text-center space-y-1"><button onclick="openAdminEditModal('${r.id}')" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded block w-full">Edit</button><button onclick="deleteRegistration('${r.id}','${safeName}','${r.regNo}')" class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded block w-full">Delete</button></td></tr>`;
+        return `<tr class="hover:bg-slate-50"><td class="border p-2 font-mono text-xs">${r.regNo}</td><td class="border p-2 font-semibold">${r.collegeName}</td><td class="border p-2 text-center">${label}<br/>₹${r.fee}</td><td class="border p-2 text-xs">${r.menManagerName||''} ${r.menManagerPhone||''}<br/>${r.womenManagerName||''} ${r.womenManagerPhone||''}</td><td class="border p-2 text-xs font-mono">${r.utrNumber}${getBankVerifyBadge(r.utrNumber)}</td><td class="border p-2 text-center">${statusBadge}</td><td class="border p-2 text-center">${sc.join('')}</td><td class="border p-2 text-center space-y-1"><button onclick="openAdminEditModal('${r.id}')" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded block w-full">Edit</button><button onclick="deleteRegistration('${r.id}','${safeName}','${r.regNo}')" class="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded block w-full">Delete</button></td></tr>`;
       }).join('');
       document.getElementById('statColleges').innerText = list.length; document.getElementById('statAmount').innerText = `₹${totalFee.toLocaleString('en-IN')}`;
       document.getElementById('statApproved').innerText = approvedCount; document.getElementById('statTotalAthletes').innerText = allAthletes.length;
     }
 
-    window.filterAdminTable = () => { const q = document.getElementById('adminSearch').value.toLowerCase(); renderAdminTable(allRecords.filter(r => r.collegeName.toLowerCase().includes(q) || r.regNo.toLowerCase().includes(q))); };
+    window.filterAdminTable = () => { const q = document.getElementById('adminSearch').value.toLowerCase(); renderAdminTable(allRecords.filter(r => r.collegeName.toLowerCase().includes(q) || r.regNo.toLowerCase().includes(q) || (r.utrNumber || '').toLowerCase().includes(q))); };
     window.exportCollegesCSV = () => { if (!allRecords.length) return; const h = ["Reg. No.", "College Name", "Category", "Fee", "Status", "Email", "UTR"]; const r = allRecords.map(x => [x.regNo, `"${x.collegeName}"`, x.category, x.fee, x.status, x.email, x.utrNumber]); downloadCSV([h.join(","), ...r.map(e=>e.join(","))].join("\n"), "Colleges_2027.csv"); };
     window.exportAthletesCSV = () => { if (!allAthletes.length) return; const h = ["Chest No.", "Reg. No.", "College Name", "Gender", "Athlete Name", "Father Name", "Mobile", "AIU ID", "Event 1", "Event 2", "Relay"]; const r = allAthletes.map(a => ['', a.regNo, `"${a.collegeName}"`, a.gender, `"${a.name}"`, `"${a.fatherName}"`, a.phone, a.aiuId, a.event1, a.event2, a.relay]); downloadCSV([h.join(","), ...r.map(e=>e.join(","))].join("\n"), "Athletes_List_2027.csv"); };
     function downloadCSV(c, f) { const b = new Blob(["\uFEFF"+c], {type:"text/csv;charset=utf-8;"}); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href=u; a.download=f; a.click(); }
