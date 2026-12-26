@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3rd Inter-Collegiate Athletics Meet 2027 | GJU Moradabad</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Excel/CSV Reader Library for Bank Statement Auto-Verify -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <style id="dynamicPageStyle">
     @media print { @page { size: A4 portrait; margin: 10mm; } }
   </style>
@@ -33,7 +35,7 @@
         <p class="text-xs text-blue-200">Hosted by: Jagdish Saran Hindu P.G. College, Amroha</p>
       </div>
       <div class="text-xs bg-blue-900 px-3 py-1.5 rounded-lg border border-blue-700 font-semibold">
-        Official Registration, Results & Championship Portal
+        Official Registration, Team Entry & Results Portal
       </div>
     </div>
   </header>
@@ -48,13 +50,16 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Top Navigation Tabs -->
-    <div id="topNavTabs" class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
+    <!-- Top Navigation Tabs (Now 3 Tabs) -->
+    <div id="topNavTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
       <button type="button" id="tabRegister" onclick="switchTab('register')" class="py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer">
         1. College Registration
       </button>
+      <button type="button" id="tabStatus" onclick="switchTab('status')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        2. Team Login & Player Entry
+      </button>
       <button type="button" id="tabAdmin" onclick="switchTab('admin')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        2. Admin Panel
+        3. Admin Panel
       </button>
     </div>
 
@@ -158,7 +163,7 @@
           </div>
 
           <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow text-sm cursor-pointer">
-            Submit Application & Generate Registration Slip
+            Submit Application & Generate Acknowledgement Slip
           </button>
         </form>
 
@@ -197,14 +202,151 @@
         <div><strong>Fee Paid:</strong> ₹<span id="pFee"></span></div>
         <div><strong>UTR / Ref No.:</strong> <span id="pUTR" class="font-mono font-bold"></span></div>
       </div>
-      <p class="text-xs text-slate-600">Please save your <strong>Registration Number</strong> for future reference.</p>
+      <p class="text-xs text-slate-700 bg-blue-50 border border-blue-200 p-3 rounded-lg">
+        कृपया अपना <strong>Registration Number</strong> सुरक्षित रखें। एडमिन द्वारा आपका पेमेंट वेरीफाई (Approve) होने के बाद आप <strong>"2. Team Login & Player Entry"</strong> टैब में अपना रजिस्ट्रेशन नंबर और मोबाइल नंबर डालकर अपनी टीम के खिलाड़ी चुन सकेंगे और फाइनल रसीद डाउनलोड कर सकेंगे।
+      </p>
       <div class="flex flex-wrap gap-3 no-print">
-        <button type="button" onclick="window.print()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print Slip</button>
+        <button type="button" onclick="window.print()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print Acknowledgement Slip</button>
+        <button type="button" onclick="switchTab('status')" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Go to Team Login</button>
         <button type="button" onclick="resetToNewForm()" class="bg-slate-200 text-slate-800 text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">New Registration</button>
       </div>
     </section>
 
-    <!-- SECTION 2A: Admin Login -->
+    <!-- SECTION 2: Team Manager Login & Player Selection -->
+    <section id="sectionStatus" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-8 space-y-6">
+      <div class="border-b pb-3">
+        <h2 class="text-xl font-extrabold text-blue-950">Team Manager Login & Player Selection</h2>
+        <p class="text-xs text-slate-600 mt-0.5">रजिस्ट्रेशन नंबर और मोबाइल नंबर डालें। केवल <b>Approved</b> पेमेंट वाले कॉलेज ही अपनी टीम के खिलाड़ी जोड़ सकते हैं और फाइनल रसीद डाउनलोड कर सकते हैं।</p>
+      </div>
+
+      <div id="teamLoginBox" class="max-w-xl mx-auto bg-slate-50 border-2 border-blue-200 rounded-2xl p-5 space-y-4 no-print">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Registration Number *</label>
+          <input type="text" id="loginRegNo" placeholder="e.g. REG-2027/1234" class="w-full px-3 py-2.5 border rounded-lg text-sm font-mono uppercase outline-none focus:border-blue-600 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Registered Manager Mobile Number (10 digits) *</label>
+          <input type="tel" id="loginMobile" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none focus:border-blue-600 bg-white" />
+        </div>
+        <button type="button" onclick="teamManagerLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">
+          Check Status & Open Team Portal
+        </button>
+        <p id="teamLoginMsg" class="text-xs font-bold text-center hidden"></p>
+      </div>
+
+      <!-- Team Portal (Shown ONLY after Payment is Approved) -->
+      <div id="teamPortalContent" class="hidden space-y-5">
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <span class="bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">✔ Payment Verified & Approved</span>
+            <h3 id="tpCollegeName" class="text-lg font-extrabold text-blue-950 mt-1"></h3>
+            <p class="text-xs text-slate-700">Reg No: <strong id="tpRegNo" class="font-mono"></strong> | Category: <strong id="tpCategory" class="uppercase"></strong> | Fee Paid: <strong>₹<span id="tpFee"></span></strong></p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="openOfficialReceiptFromTeam()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">View / Print Receipt</button>
+            <button type="button" onclick="logoutTeamPortal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Logout</button>
+          </div>
+        </div>
+
+        <!-- Men's Team Entry Block -->
+        <div id="tpMenSection" class="hidden border-2 border-blue-200 rounded-xl overflow-hidden">
+          <div class="bg-blue-900 text-white px-4 py-2.5 flex justify-between items-center">
+            <h4 class="text-sm font-extrabold">Men's Team Player Entry</h4>
+            <button type="button" onclick="addTeamPlayerRow('Men')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded cursor-pointer no-print">+ Add Male Athlete</button>
+          </div>
+          <div class="overflow-x-auto bg-white">
+            <table class="w-full border-collapse text-xs">
+              <thead class="bg-blue-50 text-blue-950">
+                <tr>
+                  <th class="border p-2 w-10">#</th>
+                  <th class="border p-2 text-left">Athlete Name *</th>
+                  <th class="border p-2 text-left">Father's Name *</th>
+                  <th class="border p-2 w-28">AIU ID</th>
+                  <th class="border p-2">Event 1</th>
+                  <th class="border p-2">Event 2</th>
+                  <th class="border p-2">Relay</th>
+                  <th class="border p-2 w-10 no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="tpMenBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Women's Team Entry Block -->
+        <div id="tpWomenSection" class="hidden border-2 border-pink-200 rounded-xl overflow-hidden">
+          <div class="bg-pink-800 text-white px-4 py-2.5 flex justify-between items-center">
+            <h4 class="text-sm font-extrabold">Women's Team Player Entry</h4>
+            <button type="button" onclick="addTeamPlayerRow('Women')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded cursor-pointer no-print">+ Add Female Athlete</button>
+          </div>
+          <div class="overflow-x-auto bg-white">
+            <table class="w-full border-collapse text-xs">
+              <thead class="bg-pink-50 text-pink-950">
+                <tr>
+                  <th class="border p-2 w-10">#</th>
+                  <th class="border p-2 text-left">Athlete Name *</th>
+                  <th class="border p-2 text-left">Father's Name *</th>
+                  <th class="border p-2 w-28">AIU ID</th>
+                  <th class="border p-2">Event 1</th>
+                  <th class="border p-2">Event 2</th>
+                  <th class="border p-2">Relay</th>
+                  <th class="border p-2 w-10 no-print">Del</th>
+                </tr>
+              </thead>
+              <tbody id="tpWomenBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 no-print">
+          <button type="button" onclick="saveTeamAthletes()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow cursor-pointer">
+            Save & Submit Team List
+          </button>
+          <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+            Print Team List
+          </button>
+        </div>
+        <p id="tpSaveMsg" class="text-xs font-bold hidden"></p>
+      </div>
+    </section>
+
+    <!-- Final Approved Payment Receipt Section -->
+    <section id="sectionOfficialReceipt" class="hidden bg-white rounded-2xl shadow-md border-2 border-emerald-600 p-6 md:p-8 space-y-5">
+      <div class="text-center border-b-2 border-slate-900 pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Guru Jambheshwar University, Moradabad</p>
+        <h2 class="text-2xl font-extrabold text-blue-950 mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
+        <p class="text-xs font-semibold text-slate-600">Hosted by: Jagdish Saran Hindu P.G. College, Amroha</p>
+        <div class="inline-block bg-emerald-100 border border-emerald-500 text-emerald-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2 rounded-full">
+          Official Payment Receipt (Verified & Approved)
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-5 rounded-xl border border-slate-300">
+        <div><strong>Receipt / Reg No.:</strong> <span id="recRegNo" class="font-mono text-blue-900 font-bold"></span></div>
+        <div><strong>Date of Approval:</strong> <span id="recApprovedDate" class="font-bold"></span></div>
+        <div class="sm:col-span-2"><strong>College / Institution:</strong> <span id="recCollege" class="font-extrabold text-slate-900"></span></div>
+        <div><strong>Category:</strong> <span id="recCategory" class="uppercase font-bold"></span></div>
+        <div><strong>Entry Fee Received:</strong> <span class="font-extrabold text-emerald-800">₹<span id="recFee"></span></span></div>
+        <div><strong>Payment Mode:</strong> <span id="recMode"></span></div>
+        <div><strong>UTR / Ref No.:</strong> <span id="recUTR" class="font-mono font-bold"></span></div>
+        <div><strong>Men's Manager:</strong> <span id="recMenMgr"></span></div>
+        <div><strong>Women's Manager:</strong> <span id="recWomenMgr"></span></div>
+      </div>
+      <div class="flex justify-between items-end pt-10 px-4">
+        <div class="text-xs font-bold text-slate-600">
+          Status: <span class="text-emerald-700 font-extrabold">✔ PAYMENT VERIFIED</span>
+        </div>
+        <div class="text-center">
+          <img id="recSigImg" alt="Signature" class="hidden h-12 mx-auto mb-1" />
+          <div class="border-t border-slate-800 pt-1 text-xs font-bold px-4">Organizing Secretary</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
+        <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print / Save PDF Receipt</button>
+        <button type="button" onclick="closeOfficialReceipt()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Back</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3A: Admin Login -->
     <section id="sectionAdminLogin" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
       <h2 class="text-lg font-extrabold text-blue-950 text-center">Admin Panel Login</h2>
       <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password" class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none" />
@@ -212,11 +354,15 @@
       <p id="loginError" class="text-xs font-bold text-red-600 text-center hidden"></p>
     </section>
 
-    <!-- SECTION 2B: Admin Dashboard -->
+    <!-- SECTION 3B: Admin Dashboard -->
     <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-6 space-y-5">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3 no-print">
         <h2 class="text-xl font-extrabold text-blue-950">Admin Control Panel</h2>
-        <button type="button" onclick="logoutAdmin()" class="bg-red-100 text-red-700 text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Logout</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportAllSubmittedAthletesCSV('Men')" class="bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Men's CSV</button>
+          <button type="button" onclick="exportAllSubmittedAthletesCSV('Women')" class="bg-pink-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Women's CSV</button>
+          <button type="button" onclick="logoutAdmin()" class="bg-red-100 text-red-700 text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Logout</button>
+        </div>
       </div>
 
       <!-- Admin Sub-Tabs -->
@@ -227,12 +373,25 @@
         <button type="button" id="adminSubTabPoints" onclick="switchAdminSubTab('points')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">Championship Table</button>
       </div>
 
-      <!-- Sub-Tab 1: Main Registrations, Settings & Factory Reset -->
+      <!-- Sub-Tab 1: Main Registrations, Bank Statement Auto-Check, Settings & Factory Reset -->
       <div id="adminSubMain" class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
           <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl"><div class="text-xs font-bold text-blue-800">Total Colleges</div><div id="statColleges" class="text-2xl font-extrabold text-blue-950">0</div></div>
           <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl"><div class="text-xs font-bold text-emerald-800">Approved</div><div id="statApproved" class="text-2xl font-extrabold text-emerald-950">0</div></div>
           <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl"><div class="text-xs font-bold text-amber-800">Total Fee</div><div id="statAmount" class="text-2xl font-extrabold text-amber-950">₹0</div></div>
+        </div>
+
+        <!-- Bank Statement Upload for Auto-Matching UTR -->
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-emerald-950">Auto-Verify Payments (Upload Bank Statement / UPI File)</h3>
+            <p class="text-[11px] text-emerald-800">अपनी बैंक स्टेटमेंट फाइल (<b>CSV, Excel .xlsx/.xls, या TXT</b>) अपलोड करें। जिनका UTR मिल जाएगा उन पर <b>हरा टिक (✔ Matched)</b> लग जाएगा — फाइनल अप्रूवल (Receipt Generate) आप खुद <b>Approve</b> दबाकर करेंगे।</p>
+            <p id="bankStmtMsg" class="text-xs font-extrabold text-blue-900 mt-1 hidden"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" id="bankStatementInput" accept=".csv,.txt,.xlsx,.xls" onchange="handleBankStatementUpload(this)" class="text-xs bg-white p-1.5 border border-emerald-400 rounded-lg cursor-pointer" />
+            <button type="button" onclick="clearBankStatementMatch()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">Clear Check</button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -243,9 +402,10 @@
                 <th class="border p-2 text-left">College Name</th>
                 <th class="border p-2">Cat / Fee</th>
                 <th class="border p-2 text-left">Manager Mobile</th>
-                <th class="border p-2">UTR</th>
-                <th class="border p-2">Status</th>
-                <th class="border p-2">Action</th>
+                <th class="border p-2">UTR / Proof</th>
+                <th class="border p-2">Auto-Check</th>
+                <th class="border p-2">Players</th>
+                <th class="border p-2">Final Status / Action</th>
               </tr>
             </thead>
             <tbody id="adminTableBody"></tbody>
@@ -314,7 +474,7 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 2: Score Sheets (Offline CSV Based) -->
+      <!-- Sub-Tab 2: Score Sheets (Offline CSV Based — Auto Chest Entry Removed) -->
       <div id="adminSubScore" class="hidden space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
           <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
@@ -326,32 +486,6 @@
             <h4 class="font-bold text-pink-950 text-sm">Upload Women's Athlete CSV (Offline)</h4>
             <input type="file" accept=".csv" onchange="handleScoreSheetGenderCSV(this, 'Women')" class="w-full text-xs bg-white p-1 border rounded-lg cursor-pointer" />
             <p id="ssWomenCsvMsg" class="text-xs font-bold text-pink-900 hidden"></p>
-          </div>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 no-print">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-            <h4 class="font-bold text-slate-800 text-sm">Quick Chest Number Entry (<span id="toolAthCount">0</span>)</h4>
-            <div class="flex gap-2">
-              <input type="text" id="chestSearchInput" oninput="renderChestEntryTable()" placeholder="Search athlete..." class="px-3 py-1.5 border rounded-lg text-xs" />
-              <button type="button" onclick="exportAthletesWithChestCSV()" class="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export CSV</button>
-            </div>
-          </div>
-          <div class="max-h-60 overflow-y-auto bg-white border rounded-lg">
-            <table class="w-full border-collapse text-xs">
-              <thead class="bg-slate-800 text-white sticky top-0">
-                <tr>
-                  <th class="border p-2">Chest No.</th>
-                  <th class="border p-2">Gender</th>
-                  <th class="border p-2 text-left">Name</th>
-                  <th class="border p-2 text-left">Father</th>
-                  <th class="border p-2">AIU ID</th>
-                  <th class="border p-2 text-left">College</th>
-                  <th class="border p-2 text-left">Events</th>
-                </tr>
-              </thead>
-              <tbody id="chestEntryTableBody"></tbody>
-            </table>
           </div>
         </div>
 
@@ -580,6 +714,20 @@
     </section>
   </main>
 
+  <!-- Modal for Viewing Payment Screenshot -->
+  <div id="screenshotModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-sm font-extrabold text-blue-950" id="screenshotModalTitle">Payment Screenshot</h3>
+        <button type="button" onclick="closeScreenshotModal()" class="text-red-600 font-extrabold text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="flex justify-center bg-slate-100 rounded-xl p-2 max-h-[70vh] overflow-auto">
+        <img id="screenshotModalImg" src="" alt="Payment Proof" class="max-w-full rounded" />
+      </div>
+      <button type="button" onclick="closeScreenshotModal()" class="w-full bg-slate-800 text-white text-xs font-bold py-2 rounded-lg cursor-pointer">Close</button>
+    </div>
+  </div>
+
   <script>
     window.isAdminLoggedIn = false;
     window.toolAthletesMen = [];
@@ -590,6 +738,10 @@
     window.currentResultGender = 'Men';
     window.savedResults = JSON.parse(localStorage.getItem('gju_offline_results_2027') || '[]');
     window.editingResultKey = null;
+    window.bankStatementText = "";
+    window.adminSignatureDataUrl = "";
+    window.currentTeamRecord = null;
+    window.receiptReturnTo = 'admin';
 
     window.meetConfig = {
       meetName: "3rd Inter-Collegiate Athletics Meet 2027",
@@ -608,14 +760,16 @@
       "3000m Steeplechase", "20km Race Walk",
       "Long Jump", "Triple Jump", "High Jump", "Pole Vault",
       "Shot Put", "Discus Throw", "Javelin Throw", "Hammer Throw",
-      "Decathlon (Men)", "Heptathlon (Women)", "Half Marathon",
-      "4 x 100m Relay", "4 x 400m Relay"
+      "Decathlon (Men)", "Heptathlon (Women)", "Half Marathon"
     ];
+    const RELAY_EVENTS = ["None", "4 x 100m Relay", "4 x 400m Relay", "Both Relays"];
 
     const FIELD_EVENTS = new Set([
       "Long Jump", "Triple Jump", "High Jump", "Pole Vault",
       "Shot Put", "Discus Throw", "Javelin Throw", "Hammer Throw"
     ]);
+
+    const ALL_EVENTS_LIST = [...INDIVIDUAL_EVENTS, "4 x 100m Relay", "4 x 400m Relay"];
 
     const AIU_NORMS = {
       Men: { "100m": "10.80 sec", "200m": "21.90 sec", "400m": "48.50 sec", "800m": "1:54.00 min", "1500m": "3:58.00 min", "5000m": "15:10.00 min", "10000m": "32:00.00 min", "110m Hurdles (Men)": "15.20 sec", "400m Hurdles": "54.50 sec", "3000m Steeplechase": "9:30.00 min", "20km Race Walk": "1:40:00 hr", "Long Jump": "7.10 m", "Triple Jump": "14.80 m", "High Jump": "1.95 m", "Pole Vault": "4.20 m", "Shot Put": "15.00 m", "Discus Throw": "46.00 m", "Javelin Throw": "62.00 m", "Hammer Throw": "52.00 m", "Decathlon (Men)": "5800 pts", "Half Marathon": "1:12:00 hr", "4 x 100m Relay": "42.50 sec", "4 x 400m Relay": "3:18.00 min" },
@@ -625,6 +779,21 @@
     function getTodayFormatted() { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
     function isRelayEvent(evName) { return (evName || '').toLowerCase().includes('relay'); }
     function getPointsForRank(rank, eventName) { const r = Number(rank); return isRelayEvent(eventName) ? (r === 1 ? 10 : r === 2 ? 6 : r === 3 ? 2 : 0) : (r === 1 ? 5 : r === 2 ? 3 : r === 3 ? 1 : 0); }
+
+    window.closeScreenshotModal = () => {
+      document.getElementById('screenshotModal').classList.add('hidden');
+      document.getElementById('screenshotModalImg').src = "";
+    };
+
+    window.closeOfficialReceipt = () => {
+      document.getElementById('sectionOfficialReceipt').classList.add('hidden');
+      document.getElementById('topNavTabs').classList.remove('hidden');
+      if (window.receiptReturnTo === 'team') {
+        document.getElementById('sectionStatus').classList.remove('hidden');
+      } else {
+        document.getElementById('sectionAdmin').classList.remove('hidden');
+      }
+    };
 
     window.computeChampionshipData = function(resultsList) {
       const menAthletesMap = {}, womenAthletesMap = {}, menCollegesMap = {}, womenCollegesMap = {}, overallCollegesMap = {};
@@ -678,15 +847,21 @@
 
     window.switchTab = function(tab) {
       document.getElementById('sectionRegister').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('sectionStatus').classList.toggle('hidden', tab !== 'status');
       document.getElementById('sectionPendingAck').classList.add('hidden');
+      document.getElementById('sectionOfficialReceipt').classList.add('hidden');
       if (tab === 'admin') {
         document.getElementById('sectionAdminLogin').classList.toggle('hidden', window.isAdminLoggedIn);
         document.getElementById('sectionAdmin').classList.toggle('hidden', !window.isAdminLoggedIn);
         if (window.isAdminLoggedIn && typeof window.loadRegistrations === 'function') window.loadRegistrations();
-      } else { document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.add('hidden'); }
+      } else {
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.add('hidden');
+      }
       const active = "py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer";
       const idle = "py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer";
       document.getElementById('tabRegister').className = tab === 'register' ? active : idle;
+      document.getElementById('tabStatus').className = tab === 'status' ? active : idle;
       document.getElementById('tabAdmin').className = tab === 'admin' ? active : idle;
     };
 
@@ -695,7 +870,7 @@
       const active = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer";
       const idle = "py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer";
       ['Main','Score','Result','Points'].forEach(k => document.getElementById('adminSubTab'+k).className = sub === k.toLowerCase() ? active : idle);
-      if (sub === 'score') { populateScoreSheetEvents(); renderChestEntryTable(); }
+      if (sub === 'score') { populateScoreSheetEvents(); }
       if (sub === 'result') { switchResultGenderTab(window.currentResultGender); }
       if (sub === 'points') { renderChampionshipPoints(); }
     };
@@ -712,6 +887,30 @@
       document.getElementById('womenManagerName').required = showWomen; document.getElementById('womenManagerPhone').required = showWomen;
       const cfg = window.meetConfig, qr = document.getElementById('paymentQRImg');
       qr.src = cfg.customQrDataUrl || `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`upi://pay?pa=${cfg.upiId}&pn=${cfg.accName}&am=${amount}&cu=INR`)}`;
+    };
+
+    function getEventOptionsHTML(gender, selectedVal = "") {
+      const list = INDIVIDUAL_EVENTS.filter(ev => !(gender==='Men'&&ev.includes('(Women)')) && !(gender==='Women'&&ev.includes('(Men)')));
+      return `<option value="">-- Select --</option>` + list.map(ev => `<option value="${ev}" ${ev===selectedVal?'selected':''}>${ev}</option>`).join('');
+    }
+    function getRelayOptionsHTML(selectedVal = "None") {
+      return RELAY_EVENTS.map(ev => `<option value="${ev}" ${ev===selectedVal?'selected':''}>${ev}</option>`).join('');
+    }
+
+    window.addTeamPlayerRow = (gender, data = {}) => {
+      const tbody = document.getElementById(gender === 'Men' ? 'tpMenBody' : 'tpWomenBody');
+      const idx = tbody.children.length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="border p-2 text-center font-bold">${idx}</td>
+        <td class="border p-1"><input value="${data.name||''}" placeholder="Full Name" class="w-full px-1.5 py-1 border rounded tp-name" /></td>
+        <td class="border p-1"><input value="${data.fatherName||''}" placeholder="Father's Name" class="w-full px-1.5 py-1 border rounded tp-father" /></td>
+        <td class="border p-1"><input value="${data.aiuId||''}" placeholder="AIU ID" class="w-full px-1.5 py-1 border rounded tp-aiu" /></td>
+        <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev1">${getEventOptionsHTML(gender, data.event1)}</select></td>
+        <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev2">${getEventOptionsHTML(gender, data.event2)}</select></td>
+        <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-relay">${getRelayOptionsHTML(data.relay)}</select></td>
+        <td class="border p-1 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold cursor-pointer">×</button></td>`;
+      tbody.appendChild(tr);
     };
 
     function parseCSVLine(line) {
@@ -744,7 +943,7 @@
         const list = parseAthleteCSVText(e.target.result, g);
         if (g === 'Men') { window.toolAthletesMen = list; const m = document.getElementById('ssMenCsvMsg'); m.innerText = `Loaded ${list.length} Men`; m.classList.remove('hidden'); }
         else { window.toolAthletesWomen = list; const m = document.getElementById('ssWomenCsvMsg'); m.innerText = `Loaded ${list.length} Women`; m.classList.remove('hidden'); }
-        window.toolAthletes = [...window.toolAthletesMen, ...window.toolAthletesWomen]; renderChestEntryTable(); populateScoreSheetEvents();
+        window.toolAthletes = [...window.toolAthletesMen, ...window.toolAthletesWomen]; populateScoreSheetEvents();
       };
       r.readAsText(f, 'UTF-8');
     };
@@ -759,27 +958,19 @@
       r.readAsText(f, 'UTF-8');
     };
 
-    window.renderChestEntryTable = () => {
-      const q = (document.getElementById('chestSearchInput').value || '').toLowerCase();
-      document.getElementById('toolAthCount').innerText = window.toolAthletes.length;
-      const list = window.toolAthletes.filter(a => (a.name+a.collegeName+a.chestNo).toLowerCase().includes(q));
-      document.getElementById('chestEntryTableBody').innerHTML = list.map(a => `<tr><td class="border p-1 text-center"><input value="${a.chestNo}" onchange="updateAthleteChest('${a.id}',this.value)" class="w-16 border text-center font-bold"/></td><td class="border p-2">${a.gender}</td><td class="border p-2 font-semibold">${a.name}</td><td class="border p-2">${a.fatherName}</td><td class="border p-2">${a.aiuId}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-[11px]">${[a.event1,a.event2,a.relay].filter(x=>x&&x!=='None').join(', ')}</td></tr>`).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Upload CSV first.</td></tr>`;
-    };
-    window.updateAthleteChest = (id, v) => { const a = window.toolAthletes.find(x => x.id === id); if (a) a.chestNo = v.trim(); generateScoreSheetPreview(); };
-    window.exportAthletesWithChestCSV = () => { if (!window.toolAthletes.length) return; const h = ["Chest No.","Gender","Athlete Name","Father Name","AIU ID","College Name","Event 1","Event 2","Relay"]; const r = window.toolAthletes.map(a => [a.chestNo, a.gender, `"${a.name}"`, `"${a.fatherName}"`, a.aiuId, `"${a.collegeName}"`, a.event1, a.event2, a.relay]); const b = new Blob(["\uFEFF"+[h.join(","),...r.map(x=>x.join(","))].join("\n")], {type:"text/csv"}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = "Athletes_With_ChestNo_2027.csv"; a.click(); };
-    window.populateScoreSheetEvents = () => { const g = document.getElementById('ssGender').value, s = document.getElementById('ssEvent'); s.innerHTML = ''; INDIVIDUAL_EVENTS.filter(ev => !(g==='Men'&&ev.includes('(Women)')) && !(g==='Women'&&ev.includes('(Men)'))).forEach(ev => s.add(new Option(ev, ev))); generateScoreSheetPreview(); };
+    window.populateScoreSheetEvents = () => { const g = document.getElementById('ssGender').value, s = document.getElementById('ssEvent'); s.innerHTML = ''; ALL_EVENTS_LIST.filter(ev => !(g==='Men'&&ev.includes('(Women)')) && !(g==='Women'&&ev.includes('(Men)'))).forEach(ev => s.add(new Option(ev, ev))); generateScoreSheetPreview(); };
 
     function buildSingleScoreSheetHTML(g, ev, showAiu) {
-      const isField = FIELD_EVENTS.has(ev), p = window.toolAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev));
+      const isField = FIELD_EVENTS.has(ev), p = window.toolAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev || (isRelayEvent(ev) && a.relay === 'Both Relays')));
       if (!p.length) return null;
-      const rows = p.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${a.chestNo}</td><td style="border:1px solid #475569;padding:5px;"><b>${a.name}</b>${showAiu&&a.aiuId?`<br/><span style="font-size:9px;">AIU: ${a.aiuId}</span>`:''}</td><td style="border:1px solid #475569;padding:5px;">${a.collegeName}</td>${isField?'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>':'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>'}</tr>`).join('');
+      const rows = p.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${a.chestNo || ''}</td><td style="border:1px solid #475569;padding:5px;"><b>${a.name}</b>${showAiu&&a.aiuId?`<br/><span style="font-size:9px;">AIU: ${a.aiuId}</span>`:''}</td><td style="border:1px solid #475569;padding:5px;">${a.collegeName}</td>${isField?'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>':'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>'}</tr>`).join('');
       return { isField, html: `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;"><h2>${window.meetConfig.meetName}</h2><b>SCORE SHEET — ${g} ${ev}</b></div><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:5px;">S.No</th><th style="border:1px solid #475569;padding:5px;">Chest</th><th style="border:1px solid #475569;padding:5px;">Athlete</th><th style="border:1px solid #475569;padding:5px;">College</th>${isField?'<th style="border:1px solid #475569;">T1</th><th style="border:1px solid #475569;">T2</th><th style="border:1px solid #475569;">T3</th><th style="border:1px solid #475569;">T4</th><th style="border:1px solid #475569;">T5</th><th style="border:1px solid #475569;">T6</th><th style="border:1px solid #475569;">Best</th><th style="border:1px solid #475569;">Rank</th>':'<th style="border:1px solid #475569;">Lane</th><th style="border:1px solid #475569;">Time</th><th style="border:1px solid #475569;">Rank</th>'}</tr></thead><tbody>${rows}</tbody></table>` };
     }
     window.generateScoreSheetPreview = () => { const s = buildSingleScoreSheetHTML(document.getElementById('ssGender').value, document.getElementById('ssEvent').value, document.getElementById('ssShowAiuId').checked); document.getElementById('scoreSheetPreviewContent').innerHTML = s ? s.html : 'No athletes found for this event.'; };
     window.printScoreSheet = () => printWithOrientation(FIELD_EVENTS.has(document.getElementById('ssEvent').value) ? 'landscape' : 'portrait');
     window.printBulkScoreSheets = (mode) => {
       const gs = mode==='Both'?['Men','Women']:[mode], sheets = [];
-      gs.forEach(g => INDIVIDUAL_EVENTS.forEach(ev => { if ((g==='Men'&&ev.includes('(Women)'))||(g==='Women'&&ev.includes('(Men)'))) return; const s = buildSingleScoreSheetHTML(g, ev, document.getElementById('ssShowAiuId').checked); if (s) sheets.push(s); }));
+      gs.forEach(g => ALL_EVENTS_LIST.forEach(ev => { if ((g==='Men'&&ev.includes('(Women)'))||(g==='Women'&&ev.includes('(Men)'))) return; const s = buildSingleScoreSheetHTML(g, ev, document.getElementById('ssShowAiuId').checked); if (s) sheets.push(s); }));
       if (!sheets.length) return alert('No athletes found.');
       const a = document.getElementById('allScoreSheetsPrintArea');
       a.innerHTML = sheets.map((s,i)=>`<div class="${s.isField?'sheet-landscape':'sheet-portrait'} ${i===sheets.length-1?'sheet-last':''}">${s.html}</div>`).join('');
@@ -788,7 +979,7 @@
     };
     window.downloadBulkScoreSheetsWord = (mode) => {
       const gs = mode==='Both'?['Men','Women']:[mode], sheets = [];
-      gs.forEach(g => INDIVIDUAL_EVENTS.forEach(ev => { const s = buildSingleScoreSheetHTML(g, ev, true); if (s) sheets.push(s); }));
+      gs.forEach(g => ALL_EVENTS_LIST.forEach(ev => { const s = buildSingleScoreSheetHTML(g, ev, true); if (s) sheets.push(s); }));
       if (!sheets.length) return;
       const doc = `<html><body>${sheets.map(s=>`<div>${s.html}</div><br style="page-break-before:always"/>`).join('')}</body></html>`;
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff',doc],{type:'application/msword'})); a.download = `Score_Sheets_${mode}.doc`; a.click();
@@ -799,7 +990,7 @@
       document.getElementById('resTabTitleLabel').innerText = g + "'s Category";
       document.getElementById('savedResFilterLabel').innerText = g + "'s Category";
       const s = document.getElementById('resEvent'); s.innerHTML = '';
-      INDIVIDUAL_EVENTS.filter(ev => !(g==='Men'&&ev.includes('(Women)')) && !(g==='Women'&&ev.includes('(Men)'))).forEach(ev => s.add(new Option(ev, ev)));
+      ALL_EVENTS_LIST.filter(ev => !(g==='Men'&&ev.includes('(Women)')) && !(g==='Women'&&ev.includes('(Men)'))).forEach(ev => s.add(new Option(ev, ev)));
       onResultEventChange(); renderSavedResultsList();
     };
     window.onResultEventChange = () => {
@@ -863,7 +1054,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
@@ -900,7 +1091,15 @@
     window.uploadCustomQR = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { window.meetConfig.customQrDataUrl = e.target.result; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:e.target.result},{merge:true}); applyMeetConfigToUI(); }; r.readAsDataURL(f); };
     window.clearCustomQR = async () => { window.meetConfig.customQrDataUrl = ""; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:""},{merge:true}); applyMeetConfigToUI(); };
 
-    async function loadAdminSignature() { try { const s = await getDoc(doc(db,"settings","adminSignature")), d = s.exists()?s.data().dataUrl:""; const el = document.getElementById('adminSigPreview'); if (el) { if (d) { el.src = d; el.classList.remove('hidden'); } else el.classList.add('hidden'); } } catch(e){} }
+    async function loadAdminSignature() {
+      try {
+        const s = await getDoc(doc(db,"settings","adminSignature"));
+        const d = s.exists() ? s.data().dataUrl : "";
+        window.adminSignatureDataUrl = d;
+        const el = document.getElementById('adminSigPreview');
+        if (el) { if (d) { el.src = d; el.classList.remove('hidden'); } else el.classList.add('hidden'); }
+      } catch(e){}
+    }
     window.uploadAdminSignature = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { await setDoc(doc(db,"settings","adminSignature"), {dataUrl:e.target.result}); loadAdminSignature(); }; r.readAsDataURL(f); };
     window.clearAdminSignature = async () => { await deleteDoc(doc(db,"settings","adminSignature")); loadAdminSignature(); };
 
@@ -937,11 +1136,157 @@
     document.getElementById('registrationForm').addEventListener('submit', async e => {
       e.preventDefault(); if (!screenshotBase64) return alert("Upload screenshot");
       const cat = document.querySelector('input[name="teamCategory"]:checked').value, fee = cat==='both'?5000:2500;
-      const rec = { regNo: `REG-2027/${Math.floor(1000+Math.random()*9000)}`, date: new Date().toLocaleDateString('en-IN'), createdAt: Date.now(), collegeName: document.getElementById('collegeName').value.trim(), category: cat, fee, menManagerName: document.getElementById('menManagerName').value.trim(), menManagerPhone: document.getElementById('menManagerPhone').value.trim(), womenManagerName: document.getElementById('womenManagerName').value.trim(), womenManagerPhone: document.getElementById('womenManagerPhone').value.trim(), email: document.getElementById('email').value.trim(), paymentMode: document.getElementById('paymentMode').value, utrNumber: document.getElementById('utrNumber').value.trim(), screenshotData: screenshotBase64, status: "pending" };
+      const rec = {
+        regNo: `REG-2027/${Math.floor(1000+Math.random()*9000)}`,
+        date: new Date().toLocaleDateString('en-IN'),
+        createdAt: Date.now(),
+        collegeName: document.getElementById('collegeName').value.trim(),
+        category: cat, fee,
+        menManagerName: document.getElementById('menManagerName').value.trim(),
+        menManagerPhone: document.getElementById('menManagerPhone').value.trim(),
+        womenManagerName: document.getElementById('womenManagerName').value.trim(),
+        womenManagerPhone: document.getElementById('womenManagerPhone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        paymentMode: document.getElementById('paymentMode').value,
+        utrNumber: document.getElementById('utrNumber').value.trim(),
+        screenshotData: screenshotBase64,
+        status: "pending",
+        menAthletes: [],
+        womenAthletes: []
+      };
       await addDoc(collection(db,"registrations"), rec);
-      document.getElementById('sectionRegister').classList.add('hidden'); document.getElementById('sectionPendingAck').classList.remove('hidden');
-      document.getElementById('pRegNo').innerText = rec.regNo; document.getElementById('pDate').innerText = rec.date; document.getElementById('pCollege').innerText = rec.collegeName; document.getElementById('pFee').innerText = fee; document.getElementById('pUTR').innerText = rec.utrNumber;
+      document.getElementById('sectionRegister').classList.add('hidden');
+      document.getElementById('sectionPendingAck').classList.remove('hidden');
+      document.getElementById('pRegNo').innerText = rec.regNo;
+      document.getElementById('pDate').innerText = rec.date;
+      document.getElementById('pCollege').innerText = rec.collegeName;
+      document.getElementById('pFee').innerText = fee;
+      document.getElementById('pUTR').innerText = rec.utrNumber;
     });
+
+    // Team Manager Login & Player Submission
+    window.teamManagerLogin = async () => {
+      const regNo = document.getElementById('loginRegNo').value.trim().toUpperCase();
+      const mobile = document.getElementById('loginMobile').value.trim();
+      const msgEl = document.getElementById('teamLoginMsg');
+      msgEl.classList.remove('hidden');
+
+      if (!regNo || mobile.length !== 10) {
+        msgEl.innerText = "कृपया सही Registration Number और 10 अंकों का Mobile Number दर्ज करें।";
+        msgEl.className = "text-xs font-bold text-center text-red-600";
+        return;
+      }
+
+      msgEl.innerText = "Checking status...";
+      msgEl.className = "text-xs font-bold text-center text-blue-900";
+
+      const snap = await getDocs(query(collection(db, "registrations"), where("regNo", "==", regNo)));
+      if (snap.empty) {
+        msgEl.innerText = "यह Registration Number नहीं मिला। कृपया सही नंबर डालें।";
+        msgEl.className = "text-xs font-bold text-center text-red-600";
+        return;
+      }
+
+      const d = snap.docs[0];
+      const rec = { id: d.id, ...d.data() };
+      const phoneMatch = (rec.menManagerPhone === mobile) || (rec.womenManagerPhone === mobile);
+      if (!phoneMatch) {
+        msgEl.innerText = "मोबाइल नंबर इस Registration Number से मेल नहीं खाता।";
+        msgEl.className = "text-xs font-bold text-center text-red-600";
+        return;
+      }
+
+      if (rec.status !== "approved") {
+        msgEl.innerText = `आपका रजिस्ट्रेशन (${rec.regNo}) अभी Pending Verification है। जब एडमिन आपका पेमेंट अप्रूव कर देंगे, तभी आप टीम के खिलाड़ी जोड़ सकेंगे और रसीद डाउनलोड कर सकेंगे।`;
+        msgEl.className = "text-xs font-bold text-center text-amber-800 bg-amber-100 border border-amber-300 p-2 rounded-lg";
+        return;
+      }
+
+      // Approved! Open Team Portal
+      window.currentTeamRecord = rec;
+      msgEl.classList.add('hidden');
+      document.getElementById('teamLoginBox').classList.add('hidden');
+      document.getElementById('teamPortalContent').classList.remove('hidden');
+
+      document.getElementById('tpCollegeName').innerText = rec.collegeName;
+      document.getElementById('tpRegNo').innerText = rec.regNo;
+      document.getElementById('tpCategory').innerText = rec.category;
+      document.getElementById('tpFee').innerText = rec.fee;
+
+      const showMen = rec.category !== 'women';
+      const showWomen = rec.category !== 'men';
+      document.getElementById('tpMenSection').classList.toggle('hidden', !showMen);
+      document.getElementById('tpWomenSection').classList.toggle('hidden', !showWomen);
+
+      document.getElementById('tpMenBody').innerHTML = '';
+      if (showMen) {
+        const list = rec.menAthletes && rec.menAthletes.length ? rec.menAthletes : [{}];
+        list.forEach(a => window.addTeamPlayerRow('Men', a));
+      }
+
+      document.getElementById('tpWomenBody').innerHTML = '';
+      if (showWomen) {
+        const list = rec.womenAthletes && rec.womenAthletes.length ? rec.womenAthletes : [{}];
+        list.forEach(a => window.addTeamPlayerRow('Women', a));
+      }
+    };
+
+    window.logoutTeamPortal = () => {
+      window.currentTeamRecord = null;
+      document.getElementById('teamPortalContent').classList.add('hidden');
+      document.getElementById('teamLoginBox').classList.remove('hidden');
+      document.getElementById('tpSaveMsg').classList.add('hidden');
+    };
+
+    window.saveTeamAthletes = async () => {
+      const rec = window.currentTeamRecord;
+      if (!rec) return;
+      const collect = (tbodyId) => {
+        const arr = [];
+        document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
+          const name = tr.querySelector('.tp-name').value.trim();
+          if (!name) return;
+          arr.push({
+            name,
+            fatherName: tr.querySelector('.tp-father').value.trim(),
+            aiuId: tr.querySelector('.tp-aiu').value.trim(),
+            event1: tr.querySelector('.tp-ev1').value,
+            event2: tr.querySelector('.tp-ev2').value,
+            relay: tr.querySelector('.tp-relay').value
+          });
+        });
+        return arr;
+      };
+      const menAthletes = rec.category !== 'women' ? collect('tpMenBody') : [];
+      const womenAthletes = rec.category !== 'men' ? collect('tpWomenBody') : [];
+      await updateDoc(doc(db, "registrations", rec.id), { menAthletes, womenAthletes });
+      rec.menAthletes = menAthletes;
+      rec.womenAthletes = womenAthletes;
+      const m = document.getElementById('tpSaveMsg');
+      m.innerText = `✔ Team List Saved! (${menAthletes.length} Men, ${womenAthletes.length} Women)`;
+      m.className = "text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 p-2 rounded-lg";
+      m.classList.remove('hidden');
+    };
+
+    window.openOfficialReceiptFromTeam = () => {
+      if (!window.currentTeamRecord) return;
+      window.receiptReturnTo = 'team';
+      fillAndShowReceipt(window.currentTeamRecord, 'sectionStatus');
+    };
+
+    // Export all submitted athletes for Score Sheets
+    window.exportAllSubmittedAthletesCSV = (gender) => {
+      const rows = [["Chest No.", "Gender", "Athlete Name", "Father Name", "AIU ID", "College Name", "Event 1", "Event 2", "Relay"]];
+      allRecords.filter(r => r.status === 'approved').forEach(r => {
+        const list = gender === 'Men' ? (r.menAthletes || []) : (r.womenAthletes || []);
+        list.forEach(a => {
+          rows.push(["", gender, `"${a.name}"`, `"${a.fatherName || ''}"`, a.aiuId || "", `"${r.collegeName}"`, a.event1 || "", a.event2 || "", a.relay || ""]);
+        });
+      });
+      if (rows.length === 1) return alert(`No ${gender} athletes submitted yet.`);
+      const b = new Blob(["\uFEFF" + rows.map(x => x.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `Submitted_${gender}_Athletes_2027.csv`; a.click();
+    };
 
     window.verifyAdminLogin = async () => {
       const s = await getDoc(doc(db,"settings","adminAuth")), pwd = s.exists()&&s.data().password ? s.data().password : DEFAULT_ADMIN_PWD;
@@ -951,15 +1296,161 @@
       } else { const e = document.getElementById('loginError'); e.innerText = "Incorrect password"; e.classList.remove('hidden'); }
     };
     window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
-    window.loadRegistrations = async () => {
-      const snap = await getDocs(query(collection(db,"registrations"), orderBy("createdAt","desc")));
-      allRecords = snap.docs.map(d => ({id:d.id,...d.data()}));
+
+    // Bank Statement Upload & Auto-Match Logic
+    window.handleBankStatementUpload = (inp) => {
+      const f = inp.files[0]; if (!f) return;
+      const ext = f.name.split('.').pop().toLowerCase();
+      const msgEl = document.getElementById('bankStmtMsg');
+      msgEl.innerText = "Checking file..."; msgEl.classList.remove('hidden');
+
+      if (ext === 'xlsx' || ext === 'xls') {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            let combinedText = "";
+            workbook.SheetNames.forEach(name => {
+              const sheet = workbook.Sheets[name];
+              combinedText += " " + XLSX.utils.sheet_to_csv(sheet);
+            });
+            window.bankStatementText = combinedText.replace(/\s+/g, '').toLowerCase();
+            renderAdminTable();
+            updateBankMatchSummary(f.name);
+          } catch (err) {
+            msgEl.innerText = "Excel file read error. Please try CSV or TXT.";
+          }
+        };
+        reader.readAsArrayBuffer(f);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          window.bankStatementText = (e.target.result || "").replace(/\s+/g, '').toLowerCase();
+          renderAdminTable();
+          updateBankMatchSummary(f.name);
+        };
+        reader.readAsText(f);
+      }
+    };
+
+    function updateBankMatchSummary(fileName) {
+      const msgEl = document.getElementById('bankStmtMsg');
+      let matchedCount = 0;
+      allRecords.forEach(r => {
+        const utr = (r.utrNumber || "").replace(/\s+/g, '').toLowerCase();
+        if (utr && utr.length >= 6 && window.bankStatementText.includes(utr)) matchedCount++;
+      });
+      msgEl.innerText = `✔ File "${fileName}" checked! ${matchedCount} out of ${allRecords.length} UTR(s) matched.`;
+      msgEl.classList.remove('hidden');
+    }
+
+    window.clearBankStatementMatch = () => {
+      window.bankStatementText = "";
+      document.getElementById('bankStatementInput').value = "";
+      document.getElementById('bankStmtMsg').classList.add('hidden');
+      renderAdminTable();
+    };
+
+    function renderAdminTable() {
       document.getElementById('statColleges').innerText = allRecords.length;
       document.getElementById('statApproved').innerText = allRecords.filter(r=>r.status==='approved').length;
       document.getElementById('statAmount').innerText = '₹' + allRecords.reduce((s,r)=>s+Number(r.fee||0),0).toLocaleString('en-IN');
-      document.getElementById('adminTableBody').innerHTML = allRecords.map(r => `<tr><td class="border p-2 font-mono">${r.regNo}</td><td class="border p-2 font-bold">${r.collegeName}</td><td class="border p-2 text-center">${r.category} / ₹${r.fee}</td><td class="border p-2">${r.menManagerPhone||''} ${r.womenManagerPhone||''}</td><td class="border p-2 font-mono">${r.utrNumber}</td><td class="border p-2 text-center">${r.status==='approved'?'Approved':`<button type="button" onclick="approvePayment('${r.id}')" class="bg-amber-500 text-white px-2 py-0.5 rounded cursor-pointer">Approve</button>`}</td><td class="border p-2 text-center"><button type="button" onclick="deleteRegistration('${r.id}')" class="text-red-600 font-bold cursor-pointer">Delete</button></td></tr>`).join('');
+
+      document.getElementById('adminTableBody').innerHTML = allRecords.map(r => {
+        const cleanUtr = (r.utrNumber || "").replace(/\s+/g, '').toLowerCase();
+        let matchBadge = `<span class="text-slate-400 text-[10px]">Upload file</span>`;
+        if (window.bankStatementText) {
+          if (cleanUtr && cleanUtr.length >= 6 && window.bankStatementText.includes(cleanUtr)) {
+            matchBadge = `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-400 font-extrabold px-2 py-0.5 rounded-full">✔ Matched</span>`;
+          } else {
+            matchBadge = `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2 py-0.5 rounded-full">✗ Not Found</span>`;
+          }
+        }
+
+        const proofBtn = r.screenshotData
+          ? `<button type="button" onclick="openScreenshot('${r.id}')" class="text-[10px] text-blue-700 underline font-bold block mx-auto cursor-pointer mt-0.5">View Screenshot</button>`
+          : '';
+
+        const mCount = (r.menAthletes || []).length;
+        const wCount = (r.womenAthletes || []).length;
+        const playersCell = `<span class="text-[11px] font-bold">M: ${mCount} | W: ${wCount}</span>`;
+
+        const actionCell = r.status === 'approved'
+          ? `<div class="flex flex-col items-center gap-1">
+               <span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✔ Approved</span>
+               <button type="button" onclick="openOfficialReceipt('${r.id}')" class="bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-bold px-2.5 py-1 rounded cursor-pointer">View Receipt</button>
+             </div>`
+          : `<div class="flex flex-col items-center gap-1">
+               <button type="button" onclick="approveAndGenerateReceipt('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve & Receipt</button>
+               <button type="button" onclick="deleteRegistration('${r.id}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button>
+             </div>`;
+
+        return `<tr>
+          <td class="border p-2 font-mono">${r.regNo}</td>
+          <td class="border p-2 font-bold">${r.collegeName}</td>
+          <td class="border p-2 text-center">${r.category} / ₹${r.fee}</td>
+          <td class="border p-2">${r.menManagerPhone||''} ${r.womenManagerPhone||''}</td>
+          <td class="border p-2 text-center font-mono">${r.utrNumber}${proofBtn}</td>
+          <td class="border p-2 text-center">${matchBadge}</td>
+          <td class="border p-2 text-center">${playersCell}</td>
+          <td class="border p-2 text-center">${actionCell}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.openScreenshot = (id) => {
+      const r = allRecords.find(x => x.id === id);
+      if (!r || !r.screenshotData) return alert("Screenshot not available.");
+      document.getElementById('screenshotModalTitle').innerText = `Payment Proof — ${r.collegeName} (${r.utrNumber})`;
+      document.getElementById('screenshotModalImg').src = r.screenshotData;
+      document.getElementById('screenshotModal').classList.remove('hidden');
     };
-    window.approvePayment = async id => { await updateDoc(doc(db,"registrations",id), {status:"approved"}); window.loadRegistrations(); };
+
+    function fillAndShowReceipt(r, hideSectionId) {
+      document.getElementById('recRegNo').innerText = r.regNo;
+      document.getElementById('recApprovedDate').innerText = r.approvedDate || new Date().toLocaleDateString('en-IN');
+      document.getElementById('recCollege').innerText = r.collegeName;
+      document.getElementById('recCategory').innerText = r.category;
+      document.getElementById('recFee').innerText = r.fee;
+      document.getElementById('recMode').innerText = r.paymentMode || 'Online / UPI';
+      document.getElementById('recUTR').innerText = r.utrNumber;
+      document.getElementById('recMenMgr').innerText = r.menManagerName ? `${r.menManagerName} (${r.menManagerPhone})` : 'N/A';
+      document.getElementById('recWomenMgr').innerText = r.womenManagerName ? `${r.womenManagerName} (${r.womenManagerPhone})` : 'N/A';
+
+      const sigImg = document.getElementById('recSigImg');
+      if (window.adminSignatureDataUrl) {
+        sigImg.src = window.adminSignatureDataUrl;
+        sigImg.classList.remove('hidden');
+      } else {
+        sigImg.classList.add('hidden');
+      }
+
+      document.getElementById(hideSectionId).classList.add('hidden');
+      document.getElementById('topNavTabs').classList.add('hidden');
+      document.getElementById('sectionOfficialReceipt').classList.remove('hidden');
+    }
+
+    window.openOfficialReceipt = (id) => {
+      const r = allRecords.find(x => x.id === id);
+      if (!r) return;
+      window.receiptReturnTo = 'admin';
+      fillAndShowReceipt(r, 'sectionAdmin');
+    };
+
+    window.approveAndGenerateReceipt = async (id) => {
+      if (!confirm("क्या आप इस पेमेंट को फाइनल अप्रूव करके रसीद (Receipt) जनरेट करना चाहते हैं?")) return;
+      const approvedDate = new Date().toLocaleDateString('en-IN');
+      await updateDoc(doc(db,"registrations",id), { status:"approved", approvedDate });
+      await window.loadRegistrations();
+      window.openOfficialReceipt(id);
+    };
+
+    window.loadRegistrations = async () => {
+      const snap = await getDocs(query(collection(db,"registrations"), orderBy("createdAt","desc")));
+      allRecords = snap.docs.map(d => ({id:d.id,...d.data()}));
+      renderAdminTable();
+    };
     window.deleteRegistration = async id => { if (!confirm('Delete?')) return; await deleteDoc(doc(db,"registrations",id)); window.loadRegistrations(); };
 
     window.publicPublishedData = { results: [], visibility: {} };
@@ -999,7 +1490,7 @@
     async function checkAndLoadPublicView() {
       setShare();
       if (new URLSearchParams(window.location.search).get('view') === 'results') {
-        ['sectionRegister','sectionAdminLogin','sectionAdmin','topNavTabs'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        ['sectionRegister','sectionStatus','sectionAdminLogin','sectionAdmin','topNavTabs'].forEach(id => document.getElementById(id).classList.add('hidden'));
         document.getElementById('sectionPublicResults').classList.remove('hidden');
         const snap = await getDoc(doc(db,"publicData","liveResults"));
         if (snap.exists()) window.publicPublishedData = snap.data();
