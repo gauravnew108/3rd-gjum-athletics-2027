@@ -1,272 +1,220 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3rd Inter-Collegiate Athletics Meet 2027 | GJU Moradabad</title>
+  <title>Athletics Meet Portal 2027 - Guru Jambheshwar University, Moradabad</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Excel/CSV Reader Library for Bank Statement Auto-Verify -->
-  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style id="dynamicPageStyle">
-    @media print { @page { size: A4 portrait; margin: 10mm; } }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+    }
   </style>
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
-      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .page-break-after { page-break-after: always; break-after: page; }
-      .sheet-portrait { page: portraitPage; page-break-after: always; break-after: page; }
-      .sheet-landscape { page: landscapePage; page-break-after: always; break-after: page; }
-      .sheet-last { page-break-after: auto; break-after: auto; }
-      @page portraitPage { size: A4 portrait; margin: 10mm; }
-      @page landscapePage { size: A4 landscape; margin: 10mm; }
+      body { background: #ffffff !important; }
+      .sheet-portrait, .sheet-landscape, .page-break-after { page-break-after: always; }
+      .sheet-last { page-break-after: auto; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen font-sans">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- Header -->
-  <header class="bg-blue-950 text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-2 text-center md:text-left">
-      <div>
-        <p class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Guru Jambheshwar University, Moradabad</p>
-        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h1>
-        <p class="text-xs text-blue-200">Hosted by: Jagdish Saran Hindu P.G. College, Amroha</p>
+  <!-- Top Header -->
+  <header class="bg-blue-950 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-2">
+      <div class="text-center md:text-left">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Guru Jambheshwar University, Moradabad</p>
+        <h1 class="text-xl md:text-2xl font-extrabold dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h1>
       </div>
-      <div class="text-xs bg-blue-900 px-3 py-1.5 rounded-lg border border-blue-700 font-semibold">
-        Official Registration, Team Entry & Results Portal
+      <div id="publicNoticeBanner" class="hidden bg-amber-400 text-blue-950 text-xs font-extrabold px-4 py-1.5 rounded-full shadow">
+        📢 <span id="publicNoticeText"></span>
       </div>
     </div>
   </header>
 
-  <!-- Live Public Notice Banner -->
-  <div id="publicNoticeBanner" class="hidden bg-amber-400 text-slate-950 border-b border-amber-500 no-print">
-    <div class="max-w-7xl mx-auto px-4 py-2 text-xs md:text-sm font-bold flex items-center gap-2">
-      <span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full uppercase">Notice</span>
-      <span id="publicNoticeText"></span>
-    </div>
-  </div>
-
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
     <!-- Top Navigation Tabs -->
-    <div id="topNavTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
-      <button type="button" id="tabRegister" onclick="switchTab('register')" class="py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer">
-        1. College Registration
-      </button>
-      <button type="button" id="tabStatus" onclick="switchTab('status')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        2. Team Login & Player Entry
-      </button>
-      <button type="button" id="tabAdmin" onclick="switchTab('admin')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        3. Admin Panel
-      </button>
-    </div>
+    <nav id="topNavTabs" class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
+      <button type="button" id="tabRegister" onclick="switchTab('register')" class="py-2.5 px-4 rounded-lg font-bold text-sm bg-blue-900 text-white transition cursor-pointer">College Registration</button>
+      <button type="button" id="tabStatus" onclick="switchTab('status')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">Team Portal / Receipt</button>
+      <button type="button" id="tabAdmin" onclick="switchTab('admin')" class="py-2.5 px-4 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100 transition cursor-pointer">Admin Panel</button>
+    </nav>
 
-    <!-- Public Live Results & Championship View (?view=results) -->
-    <section id="sectionPublicResults" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-8 space-y-6">
-      <div class="text-center border-b-2 border-slate-900 pb-4">
-        <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Guru Jambheshwar University, Moradabad</p>
-        <h2 class="text-2xl font-extrabold text-blue-950 mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
-        <p class="text-xs font-semibold text-slate-600">Venue: Jagdish Saran Hindu P.G. College, Amroha</p>
-        <div class="inline-block bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2 rounded-full">
-          Live Official Results & Championship Standings
-        </div>
+    <!-- SECTION: Public Live Results View (?view=results) -->
+    <section id="sectionPublicResults" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-5">
+      <div class="text-center border-b pb-3">
+        <p class="text-xs font-bold uppercase text-slate-600">Guru Jambheshwar University, Moradabad</p>
+        <h2 class="text-2xl font-extrabold text-blue-950 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mt-1">LIVE OFFICIAL RESULTS &amp; CHAMPIONSHIP</span>
       </div>
-
       <div class="flex flex-wrap justify-center gap-2 no-print">
-        <button type="button" onclick="renderPublicResultsView('All')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">All (Championship + Results)</button>
-        <button type="button" onclick="renderPublicResultsView('ChampionshipOnly')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Championship Only</button>
-        <button type="button" onclick="renderPublicResultsView('Men')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Men's Results</button>
-        <button type="button" onclick="renderPublicResultsView('Women')" class="bg-pink-700 hover:bg-pink-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Women's Results</button>
-        <button type="button" onclick="window.print()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Print / Save PDF</button>
+        <button type="button" onclick="renderPublicResultsView('All')" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">All</button>
+        <button type="button" onclick="renderPublicResultsView('Men')" class="bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Men's Events</button>
+        <button type="button" onclick="renderPublicResultsView('Women')" class="bg-pink-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Women's Events</button>
+        <button type="button" onclick="renderPublicResultsView('ChampionshipOnly')" class="bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Championship Only</button>
       </div>
-
-      <div id="publicChampionshipContent" class="space-y-6"></div>
-      <div id="publicResultsContent" class="space-y-5"></div>
+      <div id="publicChampionshipContent" class="space-y-4"></div>
+      <div id="publicResultsContent" class="space-y-4"></div>
     </section>
 
     <!-- SECTION 1: College Registration Form -->
-    <section id="sectionRegister" class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-8">
+    <section id="sectionRegister" class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-6">
       <div class="border-b pb-3 mb-5">
-        <h2 class="text-xl font-extrabold text-blue-950">College Team Registration & Fee Submission</h2>
-        <p class="text-xs text-slate-600 mt-0.5">Select your participating category, pay the entry fee, and submit your UTR number with payment screenshot.</p>
+        <h2 class="text-lg font-extrabold text-blue-950">New College Registration</h2>
+        <p class="text-xs text-slate-500">फीस जमा करने के बाद पेमेंट स्क्रीनशॉट और UTR नंबर दर्ज करके फॉर्म सबमिट करें।</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form id="registrationForm" class="lg:col-span-2 space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">College / Institution Name *</label>
-            <input type="text" id="collegeName" required placeholder="Enter full college name" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-600" />
-          </div>
+      <form id="registrationForm" class="space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">College Name *</label>
+          <input type="text" id="collegeName" required placeholder="Enter full college name" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
+        </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Participating Category *</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm font-bold">
-              <label class="flex items-center gap-2 border rounded-lg p-2.5 cursor-pointer hover:bg-blue-50">
-                <input type="radio" name="teamCategory" value="men" onchange="updateFee()" class="accent-blue-900" /> Men Only (₹2,500)
-              </label>
-              <label class="flex items-center gap-2 border rounded-lg p-2.5 cursor-pointer hover:bg-pink-50">
-                <input type="radio" name="teamCategory" value="women" onchange="updateFee()" class="accent-pink-700" /> Women Only (₹2,500)
-              </label>
-              <label class="flex items-center gap-2 border rounded-lg p-2.5 cursor-pointer hover:bg-emerald-50">
-                <input type="radio" name="teamCategory" value="both" checked onchange="updateFee()" class="accent-emerald-700" /> Both (₹5,000)
-              </label>
-            </div>
-          </div>
-
-          <div id="menManagerFields" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-blue-50 p-3 rounded-xl border border-blue-100">
-            <div>
-              <label class="block text-xs font-bold text-blue-950 mb-1">Men's Team Manager Name *</label>
-              <input type="text" id="menManagerName" required class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-blue-950 mb-1">Men's Manager Mobile (10 digits) *</label>
-              <input type="tel" id="menManagerPhone" required maxlength="10" pattern="[0-9]{10}" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none" />
-            </div>
-          </div>
-
-          <div id="womenManagerFields" class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-pink-50 p-3 rounded-xl border border-pink-100">
-            <div>
-              <label class="block text-xs font-bold text-pink-950 mb-1">Women's Team Manager Name *</label>
-              <input type="text" id="womenManagerName" required class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-pink-950 mb-1">Women's Manager Mobile (10 digits) *</label>
-              <input type="tel" id="womenManagerPhone" required maxlength="10" pattern="[0-9]{10}" class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Official Email Address *</label>
-              <input type="email" id="email" required placeholder="college@example.com" class="w-full px-3 py-2 border rounded-lg text-sm outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Mode *</label>
-              <select id="paymentMode" required class="w-full px-3 py-2 border rounded-lg bg-white text-sm outline-none">
-                <option value="UPI / Online Transfer">UPI / PhonePe / GPay / Paytm</option>
-                <option value="Internet Banking (NEFT/IMPS)">Internet Banking (NEFT/IMPS)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">UTR / Transaction Reference No. *</label>
-              <input type="text" id="utrNumber" required minlength="10" placeholder="12-digit UTR / Ref No." class="w-full px-3 py-2 border rounded-lg text-sm font-mono outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Screenshot (Auto-Compressed) *</label>
-              <input type="file" id="paymentScreenshot" accept="image/*" required onchange="compressAndLoadScreenshot(this)" class="w-full text-xs border rounded-lg p-1.5 bg-slate-50 cursor-pointer" />
-              <p id="imgCompressStatus" class="text-[10px] font-bold text-emerald-700 hidden mt-0.5"></p>
-            </div>
-          </div>
-
-          <button type="submit" id="submitRegBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow text-sm cursor-pointer">
-            Submit Application & Generate Acknowledgement Slip
-          </button>
-        </form>
-
-        <!-- Payment Details & QR Card -->
-        <div class="bg-slate-50 border-2 border-blue-200 rounded-2xl p-4 space-y-3 h-fit">
-          <div class="text-center border-b pb-2">
-            <div class="text-xs font-bold text-slate-600 uppercase">Total Payable Entry Fee</div>
-            <div id="feeDisplay" class="text-3xl font-extrabold text-blue-950">₹5,000</div>
-          </div>
-          <div class="flex flex-col items-center">
-            <img id="paymentQRImg" alt="Payment QR" class="w-40 h-40 border-2 border-white shadow rounded-lg bg-white p-1" />
-            <p id="qrAmountLabel" class="text-xs font-extrabold text-blue-900 mt-1.5">Scan to Pay ₹5,000</p>
-          </div>
-          <div class="text-xs space-y-1 bg-white p-3 rounded-lg border border-slate-200">
-            <div><span class="font-bold text-slate-500">Account Name:</span> <span id="displayAccName" class="font-bold">Gaurav Singh</span></div>
-            <div><span class="font-bold text-slate-500">Bank:</span> <span id="displayBank" class="font-bold">State Bank of India (SBI)</span></div>
-            <div><span class="font-bold text-slate-500">Branch:</span> <span id="displayBranch">SBI JSH Degree College, Amroha</span></div>
-            <div><span class="font-bold text-slate-500">A/C No.:</span> <span id="displayAccNo" class="font-mono font-bold">35617820174</span></div>
-            <div><span class="font-bold text-slate-500">IFSC Code:</span> <span id="displayIfsc" class="font-mono font-bold">SBIN0018144</span></div>
-            <div><span class="font-bold text-slate-500">UPI ID:</span> <span id="displayUpi" class="font-mono font-bold text-blue-900">8765268034@upi</span></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">Team Category *</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50">
+              <input type="radio" name="teamCategory" value="men" onchange="updateFee()" class="accent-blue-900" />
+              <span class="text-sm font-bold">Men Only (₹2,500)</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer bg-slate-50 hover:bg-pink-50">
+              <input type="radio" name="teamCategory" value="women" onchange="updateFee()" class="accent-pink-700" />
+              <span class="text-sm font-bold">Women Only (₹2,500)</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer bg-blue-50 border-blue-300">
+              <input type="radio" name="teamCategory" value="both" checked onchange="updateFee()" class="accent-blue-900" />
+              <span class="text-sm font-bold">Both Teams (₹5,000)</span>
+            </label>
           </div>
         </div>
-      </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="menManagerFields" class="bg-blue-50 p-4 rounded-xl border border-blue-200 space-y-3">
+            <h3 class="text-xs font-extrabold text-blue-900 uppercase">Men's Team Manager</h3>
+            <input type="text" id="menManagerName" required placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="tel" id="menManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+          </div>
+          <div id="womenManagerFields" class="bg-pink-50 p-4 rounded-xl border border-pink-200 space-y-3">
+            <h3 class="text-xs font-extrabold text-pink-900 uppercase">Women's Team Manager</h3>
+            <input type="text" id="womenManagerName" required placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="tel" id="womenManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Official Email Address *</label>
+          <input type="email" id="email" required placeholder="college@example.com" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
+        </div>
+
+        <!-- Payment Box -->
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="md:col-span-2 space-y-1 text-xs">
+            <div class="text-base font-extrabold text-emerald-950">Payable Fee: <span id="feeDisplay" class="text-blue-950">₹5,000</span></div>
+            <div><b>Account Name:</b> <span id="displayAccName">Gaurav Singh</span></div>
+            <div><b>Bank:</b> <span id="displayBank">State Bank of India (SBI)</span></div>
+            <div><b>Branch:</b> <span id="displayBranch">SBI JSH Degree College, Amroha</span></div>
+            <div><b>A/C No.:</b> <span id="displayAccNo">35617820174</span> | <b>IFSC:</b> <span id="displayIfsc">SBIN0018144</span></div>
+            <div><b>UPI ID:</b> <span id="displayUpi" class="font-mono font-bold text-blue-900">8765268034@upi</span></div>
+          </div>
+          <div class="text-center bg-white p-2 rounded-xl border border-emerald-200">
+            <img id="paymentQRImg" src="" alt="UPI QR" class="mx-auto w-32 h-32 object-contain" />
+            <div id="qrAmountLabel" class="text-[11px] font-extrabold text-emerald-900 mt-1">Scan to Pay ₹5,000</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Mode *</label>
+            <select id="paymentMode" required class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+              <option value="UPI / QR">UPI / QR</option>
+              <option value="NEFT / RTGS">NEFT / RTGS</option>
+              <option value="IMPS">IMPS</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">UTR / Transaction Reference No. *</label>
+            <input type="text" id="utrNumber" required placeholder="Enter 12-digit UTR No." class="w-full px-3 py-2 border rounded-lg text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Screenshot *</label>
+            <input type="file" id="paymentScreenshot" accept="image/*" required onchange="compressAndLoadScreenshot(this)" class="w-full text-xs bg-white p-1.5 border rounded-lg cursor-pointer" />
+            <p id="imgCompressStatus" class="hidden text-[11px] font-bold text-emerald-700 mt-1"></p>
+          </div>
+        </div>
+
+        <button type="submit" id="submitRegBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer">
+          Submit Application &amp; Generate Acknowledgement Slip
+        </button>
+      </form>
     </section>
 
-    <!-- Pending Acknowledgement Slip -->
-    <section id="sectionPendingAck" class="hidden bg-white rounded-2xl shadow-md border-2 border-amber-400 p-6 md:p-8 space-y-4">
+    <!-- SECTION 1B: Pending Acknowledgement Slip -->
+    <section id="sectionPendingAck" class="hidden bg-white rounded-2xl shadow-md border-2 border-amber-400 p-6 space-y-4">
       <div class="text-center border-b pb-3">
-        <div class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">Registration Submitted — Pending Verification</div>
-        <h2 class="text-xl font-extrabold text-blue-950 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
+        <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">PENDING VERIFICATION</span>
+        <h2 class="text-xl font-extrabold text-blue-950 mt-2">Registration Acknowledgement Slip</h2>
+        <p class="text-xs text-slate-500">आपका आवेदन प्राप्त हो गया है। एडमिन द्वारा पेमेंट वेरिफाई होने के बाद आप टीम लिस्ट और रसीद डाउनलोड कर सकेंगे।</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border">
-        <div><strong>Registration No.:</strong> <span id="pRegNo" class="font-mono text-blue-900 font-bold"></span></div>
-        <div><strong>Date:</strong> <span id="pDate"></span></div>
-        <div class="sm:col-span-2"><strong>College Name:</strong> <span id="pCollege" class="font-bold"></span></div>
-        <div><strong>Fee Paid:</strong> ₹<span id="pFee"></span></div>
-        <div><strong>UTR / Ref No.:</strong> <span id="pUTR" class="font-mono font-bold"></span></div>
+        <div><b>Registration No.:</b> <span id="pRegNo" class="font-mono font-bold text-blue-900"></span></div>
+        <div><b>Submission Date:</b> <span id="pDate"></span></div>
+        <div><b>College Name:</b> <span id="pCollege" class="font-bold"></span></div>
+        <div><b>Fee Paid:</b> ₹<span id="pFee"></span></div>
+        <div class="sm:col-span-2"><b>UTR Number:</b> <span id="pUTR" class="font-mono"></span></div>
       </div>
-      <p class="text-xs text-slate-700 bg-blue-50 border border-blue-200 p-3 rounded-lg">
-        कृपया अपना <strong>Registration Number</strong> सुरक्षित रखें। एडमिन द्वारा आपका पेमेंट वेरीफाई (Approve) होने के बाद आप <strong>"2. Team Login & Player Entry"</strong> टैब में अपना रजिस्ट्रेशन नंबर और मोबाइल नंबर डालकर अपनी टीम के खिलाड़ी चुन सकेंगे और फाइनल रसीद डाउनलोड कर सकेंगे।
-      </p>
-      <div class="flex flex-wrap gap-3 no-print">
-        <button type="button" onclick="window.print()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print Acknowledgement Slip</button>
-        <button type="button" onclick="switchTab('status')" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Go to Team Login</button>
-        <button type="button" onclick="resetToNewForm()" class="bg-slate-200 text-slate-800 text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">New Registration</button>
+      <div class="flex flex-wrap justify-center gap-3 no-print">
+        <button type="button" onclick="window.print()" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print Slip</button>
+        <button type="button" onclick="resetToNewForm()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">New Registration</button>
       </div>
     </section>
 
-    <!-- SECTION 2: Team Manager Login & Player Selection -->
-    <section id="sectionStatus" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-8 space-y-6">
-      <div class="border-b pb-3">
-        <h2 class="text-xl font-extrabold text-blue-950">Team Manager Login & Player Selection</h2>
-        <p class="text-xs text-slate-600 mt-0.5">रजिस्ट्रेशन नंबर और मोबाइल नंबर डालें। केवल <b>Approved</b> पेमेंट वाले कॉलेज ही अपनी टीम के खिलाड़ी जोड़ सकते हैं और फाइनल रसीद डाउनलोड कर सकते हैं।</p>
+    <!-- SECTION 2: Team Manager Portal & Status -->
+    <section id="sectionStatus" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-6 space-y-5">
+      <div id="teamLoginBox" class="max-w-md mx-auto space-y-4 py-4">
+        <div class="text-center">
+          <h2 class="text-lg font-extrabold text-blue-950">Team Manager Login</h2>
+          <p class="text-xs text-slate-500">खिलाड़ियों की एंट्री करने और ऑफिशियल रसीद डाउनलोड करने के लिए लॉगिन करें।</p>
+        </div>
+        <input type="text" id="loginRegNo" placeholder="Registration No. (e.g., REG-2027/12345)" class="w-full px-3 py-2 border rounded-lg text-sm uppercase font-mono" />
+        <input type="tel" id="loginMobile" maxlength="10" placeholder="Registered 10-Digit Mobile No." class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <button type="button" onclick="teamManagerLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login to Team Portal</button>
+        <p id="teamLoginMsg" class="hidden text-xs font-bold text-center"></p>
       </div>
 
-      <div id="teamLoginBox" class="max-w-xl mx-auto bg-slate-50 border-2 border-blue-200 rounded-2xl p-5 space-y-4 no-print">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Registration Number *</label>
-          <input type="text" id="loginRegNo" placeholder="e.g. REG-2027/1234" class="w-full px-3 py-2.5 border rounded-lg text-sm font-mono uppercase outline-none focus:border-blue-600 bg-white" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Registered Manager Mobile Number (10 digits) *</label>
-          <input type="tel" id="loginMobile" maxlength="10" placeholder="10-digit mobile number" class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none focus:border-blue-600 bg-white" />
-        </div>
-        <button type="button" onclick="teamManagerLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">
-          Check Status & Open Team Portal
-        </button>
-        <p id="teamLoginMsg" class="text-xs font-bold text-center hidden"></p>
-      </div>
-
-      <!-- Team Portal (Shown ONLY after Payment is Approved) -->
       <div id="teamPortalContent" class="hidden space-y-5">
-        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
           <div>
-            <span class="bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">✔ Payment Verified & Approved</span>
-            <h3 id="tpCollegeName" class="text-lg font-extrabold text-blue-950 mt-1"></h3>
-            <p class="text-xs text-slate-700">Reg No: <strong id="tpRegNo" class="font-mono"></strong> | Category: <strong id="tpCategory" class="uppercase"></strong> | Fee Paid: <strong>₹<span id="tpFee"></span></strong></p>
+            <h2 class="text-lg font-extrabold text-blue-950" id="tpCollegeName"></h2>
+            <p class="text-xs text-slate-600">Reg No.: <b id="tpRegNo" class="font-mono"></b> | Category: <b id="tpCategory" class="uppercase"></b> | Fee: <b>₹<span id="tpFee"></span></b></p>
           </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <button type="button" onclick="openOfficialReceiptFromTeam()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">View / Print Receipt</button>
-            <button type="button" onclick="logoutTeamPortal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Logout</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openOfficialReceiptFromTeam()" class="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">View / Print Official Receipt</button>
+            <button type="button" onclick="logoutTeamPortal()" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Logout</button>
           </div>
         </div>
 
-        <!-- Men's Team Entry Block -->
-        <div id="tpMenSection" class="hidden border-2 border-blue-200 rounded-xl overflow-hidden">
-          <div class="bg-blue-900 text-white px-4 py-2.5 flex justify-between items-center">
-            <h4 class="text-sm font-extrabold">Men's Team Player Entry</h4>
-            <button type="button" onclick="addTeamPlayerRow('Men')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded cursor-pointer no-print">+ Add Male Athlete</button>
+        <div id="tpMenSection" class="space-y-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-blue-950">Men's Team Athletes</h3>
+            <button type="button" onclick="addTeamPlayerRow('Men')" class="bg-blue-900 text-white text-xs font-bold px-3 py-1 rounded cursor-pointer">+ Add Male Player</button>
           </div>
-          <div class="overflow-x-auto bg-white">
-            <table class="w-full border-collapse text-xs">
-              <thead class="bg-blue-50 text-blue-950">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead class="bg-blue-950 text-white">
                 <tr>
-                  <th class="border p-2 w-10">#</th>
-                  <th class="border p-2 text-left">Athlete Name *</th>
-                  <th class="border p-2 text-left">Father's Name *</th>
-                  <th class="border p-2 w-28">AIU ID</th>
+                  <th class="border p-2 w-8">#</th>
+                  <th class="border p-2">Athlete Name</th>
+                  <th class="border p-2">Father's Name</th>
+                  <th class="border p-2">AIU ID</th>
                   <th class="border p-2">Event 1</th>
                   <th class="border p-2">Event 2</th>
                   <th class="border p-2">Relay</th>
-                  <th class="border p-2 w-10 no-print">Del</th>
+                  <th class="border p-2 w-8 no-print">Del</th>
                 </tr>
               </thead>
               <tbody id="tpMenBody"></tbody>
@@ -274,24 +222,23 @@
           </div>
         </div>
 
-        <!-- Women's Team Entry Block -->
-        <div id="tpWomenSection" class="hidden border-2 border-pink-200 rounded-xl overflow-hidden">
-          <div class="bg-pink-800 text-white px-4 py-2.5 flex justify-between items-center">
-            <h4 class="text-sm font-extrabold">Women's Team Player Entry</h4>
-            <button type="button" onclick="addTeamPlayerRow('Women')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3 py-1 rounded cursor-pointer no-print">+ Add Female Athlete</button>
+        <div id="tpWomenSection" class="space-y-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-pink-950">Women's Team Athletes</h3>
+            <button type="button" onclick="addTeamPlayerRow('Women')" class="bg-pink-700 text-white text-xs font-bold px-3 py-1 rounded cursor-pointer">+ Add Female Player</button>
           </div>
-          <div class="overflow-x-auto bg-white">
-            <table class="w-full border-collapse text-xs">
-              <thead class="bg-pink-50 text-pink-950">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead class="bg-pink-800 text-white">
                 <tr>
-                  <th class="border p-2 w-10">#</th>
-                  <th class="border p-2 text-left">Athlete Name *</th>
-                  <th class="border p-2 text-left">Father's Name *</th>
-                  <th class="border p-2 w-28">AIU ID</th>
+                  <th class="border p-2 w-8">#</th>
+                  <th class="border p-2">Athlete Name</th>
+                  <th class="border p-2">Father's Name</th>
+                  <th class="border p-2">AIU ID</th>
                   <th class="border p-2">Event 1</th>
                   <th class="border p-2">Event 2</th>
                   <th class="border p-2">Relay</th>
-                  <th class="border p-2 w-10 no-print">Del</th>
+                  <th class="border p-2 w-8 no-print">Del</th>
                 </tr>
               </thead>
               <tbody id="tpWomenBody"></tbody>
@@ -299,68 +246,60 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-3 no-print">
-          <button type="button" onclick="saveTeamAthletes()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow cursor-pointer">
-            Save & Submit Team List
-          </button>
-          <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
-            Print Team List
-          </button>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <button type="button" onclick="saveTeamAthletes()" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm cursor-pointer">Save Team List</button>
+          <p id="tpSaveMsg" class="hidden text-xs font-bold"></p>
         </div>
-        <p id="tpSaveMsg" class="text-xs font-bold hidden"></p>
       </div>
     </section>
 
-    <!-- Final Approved Payment Receipt Section -->
-    <section id="sectionOfficialReceipt" class="hidden bg-white rounded-2xl shadow-md border-2 border-emerald-600 p-6 md:p-8 space-y-5">
-      <div class="text-center border-b-2 border-slate-900 pb-4">
-        <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Guru Jambheshwar University, Moradabad</p>
-        <h2 class="text-2xl font-extrabold text-blue-950 mt-0.5 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
-        <p class="text-xs font-semibold text-slate-600">Hosted by: Jagdish Saran Hindu P.G. College, Amroha</p>
-        <div class="inline-block bg-emerald-100 border border-emerald-500 text-emerald-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1 mt-2 rounded-full">
-          Official Payment Receipt (Verified & Approved)
-        </div>
+    <!-- SECTION: Official Approved Receipt -->
+    <section id="sectionOfficialReceipt" class="hidden bg-white rounded-2xl shadow-lg border-2 border-slate-900 p-6 space-y-5">
+      <div class="text-center border-b-2 border-slate-900 pb-3">
+        <p class="text-xs font-bold uppercase text-slate-700">Guru Jambheshwar University, Moradabad</p>
+        <h2 class="text-2xl font-extrabold text-blue-950 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
+        <div class="inline-block bg-emerald-700 text-white text-xs font-extrabold px-4 py-1 rounded-full mt-2">OFFICIAL PAYMENT RECEIPT (APPROVED)</div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-5 rounded-xl border border-slate-300">
-        <div><strong>Receipt / Reg No.:</strong> <span id="recRegNo" class="font-mono text-blue-900 font-bold"></span></div>
-        <div><strong>Date of Approval:</strong> <span id="recApprovedDate" class="font-bold"></span></div>
-        <div class="sm:col-span-2"><strong>College / Institution:</strong> <span id="recCollege" class="font-extrabold text-slate-900"></span></div>
-        <div><strong>Category:</strong> <span id="recCategory" class="uppercase font-bold"></span></div>
-        <div><strong>Entry Fee Received:</strong> <span class="font-extrabold text-emerald-800">₹<span id="recFee"></span></span></div>
-        <div><strong>Payment Mode:</strong> <span id="recMode"></span></div>
-        <div><strong>UTR / Ref No.:</strong> <span id="recUTR" class="font-mono font-bold"></span></div>
-        <div><strong>Men's Manager:</strong> <span id="recMenMgr"></span></div>
-        <div><strong>Women's Manager:</strong> <span id="recWomenMgr"></span></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border border-slate-300">
+        <div><b>Receipt / Reg No.:</b> <span id="recRegNo" class="font-mono font-bold text-blue-950"></span></div>
+        <div><b>Approved Date:</b> <span id="recApprovedDate"></span></div>
+        <div class="sm:col-span-2"><b>College Name:</b> <span id="recCollege" class="font-bold text-base"></span></div>
+        <div><b>Category:</b> <span id="recCategory" class="uppercase font-bold"></span></div>
+        <div><b>Amount Received:</b> ₹<span id="recFee" class="font-bold text-emerald-800"></span></div>
+        <div><b>Payment Mode:</b> <span id="recMode"></span></div>
+        <div><b>UTR / Ref No.:</b> <span id="recUTR" class="font-mono"></span></div>
+        <div><b>Men's Manager:</b> <span id="recMenMgr"></span></div>
+        <div><b>Women's Manager:</b> <span id="recWomenMgr"></span></div>
       </div>
-      <div class="flex justify-between items-end pt-10 px-4">
-        <div class="text-xs font-bold text-slate-600">
-          Status: <span class="text-emerald-700 font-extrabold">✔ PAYMENT VERIFIED</span>
-        </div>
+      <div class="flex justify-end pt-6">
         <div class="text-center">
-          <img id="recSigImg" alt="Signature" class="hidden h-12 mx-auto mb-1" />
-          <div class="border-t border-slate-800 pt-1 text-xs font-bold px-4">Organizing Secretary</div>
+          <img id="recSigImg" src="" alt="Signature" class="hidden h-12 mx-auto mb-1" />
+          <div class="border-t border-slate-800 px-6 pt-1 text-xs font-bold">Organizing Secretary</div>
         </div>
       </div>
-      <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
-        <button type="button" onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print / Save PDF Receipt</button>
-        <button type="button" onclick="closeOfficialReceipt()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Back</button>
+      <div class="flex justify-center gap-3 pt-4 no-print">
+        <button type="button" onclick="window.print()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print / Save PDF</button>
+        <button type="button" onclick="closeOfficialReceipt()" class="bg-slate-200 text-slate-800 text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Back</button>
       </div>
     </section>
 
     <!-- SECTION 3A: Admin Login -->
-    <section id="sectionAdminLogin" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
-      <h2 class="text-lg font-extrabold text-blue-950 text-center">Admin Panel Login</h2>
-      <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password" class="w-full px-3 py-2.5 border rounded-lg text-sm outline-none" />
-      <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm cursor-pointer">Login</button>
-      <p id="loginError" class="text-xs font-bold text-red-600 text-center hidden"></p>
+    <section id="sectionAdminLogin" class="hidden max-w-sm mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+      <div class="text-center">
+        <h2 class="text-lg font-extrabold text-blue-950">Admin Login</h2>
+        <p class="text-xs text-slate-500">केवल आयोजकों के लिए। (Default: GJU@2027)</p>
+      </div>
+      <input type="password" id="adminPasswordInput" onkeypress="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login</button>
+      <p id="loginError" class="hidden text-xs font-bold text-red-600 text-center"></p>
     </section>
 
-    <!-- SECTION 3B: Admin Dashboard -->
-    <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 md:p-6 space-y-5">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3 no-print">
-        <h2 class="text-xl font-extrabold text-blue-950">Admin Control Panel</h2>
+    <!-- SECTION 3B: Admin Panel -->
+    <section id="sectionAdmin" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-5">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3 no-print">
+        <h2 class="text-lg font-extrabold text-blue-950">Admin Dashboard</h2>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="exportAllSubmittedAthletesCSV('Men')" class="bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Men's CSV</button>
+          <button type="button" onclick="exportAllSubmittedAthletesCSV('Men')" class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Men's CSV</button>
           <button type="button" onclick="exportAllSubmittedAthletesCSV('Women')" class="bg-pink-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Women's CSV</button>
           <button type="button" onclick="logoutAdmin()" class="bg-red-100 text-red-700 text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Logout</button>
         </div>
@@ -368,13 +307,13 @@
 
       <!-- Admin Sub-Tabs -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-200 p-1.5 rounded-xl no-print">
-        <button type="button" id="adminSubTabMain" onclick="switchAdminSubTab('main')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer">Registrations & Settings</button>
+        <button type="button" id="adminSubTabMain" onclick="switchAdminSubTab('main')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold bg-blue-900 text-white cursor-pointer">Registrations &amp; Settings</button>
         <button type="button" id="adminSubTabScore" onclick="switchAdminSubTab('score')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">Score Sheets (CSV)</button>
-        <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">Results & Live Link</button>
+        <button type="button" id="adminSubTabResult" onclick="switchAdminSubTab('result')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">Results &amp; Live Link</button>
         <button type="button" id="adminSubTabPoints" onclick="switchAdminSubTab('points')" class="py-2 px-3 rounded-lg text-xs md:text-sm font-bold text-slate-700 hover:bg-white cursor-pointer">Championship Table</button>
       </div>
 
-      <!-- Sub-Tab 1: Main Registrations, Bank Statement Auto-Check, Settings & Factory Reset -->
+      <!-- Sub-Tab 1: Main Registrations -->
       <div id="adminSubMain" class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
           <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl"><div class="text-xs font-bold text-blue-800">Total Colleges</div><div id="statColleges" class="text-2xl font-extrabold text-blue-950">0</div></div>
@@ -382,17 +321,27 @@
           <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl"><div class="text-xs font-bold text-amber-800">Total Fee</div><div id="statAmount" class="text-2xl font-extrabold text-amber-950">₹0</div></div>
         </div>
 
-        <!-- Bank Statement Upload for Auto-Matching UTR -->
+        <!-- Bank Statement Upload -->
         <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div>
             <h3 class="text-sm font-extrabold text-emerald-950">Auto-Verify Payments (Upload Bank Statement / UPI File)</h3>
-            <p class="text-[11px] text-emerald-800">अपनी बैंक स्टेटमेंट फाइल (<b>CSV, Excel .xlsx/.xls, या TXT</b>) अपलोड करें। केवल 10 या अधिक अंकों वाले मैच हुए UTR पर <b>हरा टिक (✔ Matched)</b> लगेगा — फाइनल अप्रूवल (Receipt Generate) आप खुद <b>Approve</b> दबाकर करेंगे।</p>
+            <p class="text-[11px] text-emerald-800">अपनी बैंक स्टेटमेंट फाइल (<b>CSV, Excel .xlsx/.xls, या TXT</b>) अपलोड करें। केवल 10 या अधिक अंकों वाले मैच हुए UTR पर <b>हरा टिक (✔ Matched)</b> लगेगा और डुप्लीकेट UTR लाल रंग से दिखेगा।</p>
             <p id="bankStmtMsg" class="text-xs font-extrabold text-blue-900 mt-1 hidden"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="file" id="bankStatementInput" accept=".csv,.txt,.xlsx,.xls" onchange="handleBankStatementUpload(this)" class="text-xs bg-white p-1.5 border border-emerald-400 rounded-lg cursor-pointer" />
             <button type="button" onclick="clearBankStatementMatch()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">Clear Check</button>
           </div>
+        </div>
+
+        <!-- Live Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search by College Name, Reg No., or UTR..." class="flex-1 px-3 py-2 border rounded-lg text-xs outline-none focus:border-blue-600 bg-white" />
+          <select id="adminStatusFilter" onchange="renderAdminTable()" class="px-3 py-2 border rounded-lg text-xs font-bold bg-white outline-none">
+            <option value="all">All Status</option>
+            <option value="pending">Pending Only</option>
+            <option value="approved">Approved Only</option>
+          </select>
         </div>
 
         <div class="overflow-x-auto">
@@ -416,7 +365,7 @@
         <!-- Meet Config & Notice -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-            <h3 class="text-sm font-extrabold text-blue-950">Meet & Bank Settings</h3>
+            <h3 class="text-sm font-extrabold text-blue-950">Meet &amp; Bank Settings</h3>
             <input type="text" id="cfgMeetName" placeholder="Meet Name" class="w-full px-3 py-1.5 border rounded text-xs" />
             <div class="grid grid-cols-2 gap-2">
               <input type="text" id="cfgAccName" placeholder="Account Name" class="px-3 py-1.5 border rounded text-xs" />
@@ -457,15 +406,15 @@
         <!-- Selective Delete & Factory Data Reset -->
         <div class="bg-red-50 border-2 border-red-300 rounded-xl p-4 space-y-3">
           <div class="border-b border-red-200 pb-2">
-            <h3 class="text-sm font-extrabold text-red-900">Data Management: Selective Delete & Factory Reset</h3>
+            <h3 class="text-sm font-extrabold text-red-900">Data Management: Selective Delete &amp; Factory Reset</h3>
             <p class="text-[11px] text-red-800">जिस भी कैटेगरी का डेटा डिलीट करना हो उसे चुनें (Checkbox), या पूरा पोर्टल नए सिरे से शुरू करने के लिए Factory Reset करें।</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs font-bold text-slate-800">
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delRegistrations" class="accent-red-600" /> College Registrations</label>
-            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delOfflineResults" class="accent-red-600" /> Offline Results & Points Table</label>
+            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delOfflineResults" class="accent-red-600" /> Offline Results &amp; Points Table</label>
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delPublicLive" class="accent-red-600" /> Live Public Results Link Data</label>
-            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delNoticeSig" class="accent-red-600" /> Public Notice & Signature</label>
-            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delMeetConfig" class="accent-red-600" /> Meet Name, Bank & QR Config</label>
+            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delNoticeSig" class="accent-red-600" /> Public Notice &amp; Signature</label>
+            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delMeetConfig" class="accent-red-600" /> Meet Name, Bank &amp; QR Config</label>
           </div>
           <div class="flex flex-wrap gap-3 pt-1">
             <button type="button" onclick="performSelectiveDelete()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Delete Selected Data</button>
@@ -475,7 +424,7 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 2: Score Sheets (Offline CSV Based — Single Upload Shared With Results) -->
+      <!-- Sub-Tab 2: Score Sheets -->
       <div id="adminSubScore" class="hidden space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
           <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
@@ -519,7 +468,7 @@
         </div>
 
         <div class="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4 no-print space-y-3">
-          <h4 class="font-bold text-indigo-950 text-sm">Bulk Download All Score Sheets (Running = Portrait | Jump & Throw = Landscape)</h4>
+          <h4 class="font-bold text-indigo-950 text-sm">Bulk Download All Score Sheets (Running = Portrait | Jump &amp; Throw = Landscape)</h4>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="bg-white p-3 rounded-lg border border-blue-200 space-y-2">
               <div class="text-xs font-extrabold text-blue-950 text-center">Men's Events Only</div>
@@ -536,7 +485,7 @@
               </div>
             </div>
             <div class="bg-white p-3 rounded-lg border border-emerald-200 space-y-2">
-              <div class="text-xs font-extrabold text-emerald-950 text-center">Both (Men & Women)</div>
+              <div class="text-xs font-extrabold text-emerald-950 text-center">Both (Men &amp; Women)</div>
               <div class="flex gap-2">
                 <button type="button" onclick="printBulkScoreSheets('Both')" class="flex-1 bg-emerald-700 text-white text-xs font-bold py-2 rounded cursor-pointer">PDF</button>
                 <button type="button" onclick="downloadBulkScoreSheetsWord('Both')" class="flex-1 bg-sky-700 text-white text-xs font-bold py-2 rounded cursor-pointer">Word</button>
@@ -551,15 +500,15 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 3: Official Results Generator & Public Link Controls -->
+      <!-- Sub-Tab 3: Results & Public Live Link -->
       <div id="adminSubResult" class="hidden space-y-5">
         <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-4 no-print space-y-3">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-blue-200 pb-2">
             <div>
-              <h3 class="text-sm font-extrabold text-blue-950">Public Live Results & Championship Link Controls</h3>
+              <h3 class="text-sm font-extrabold text-blue-950">Public Live Results &amp; Championship Link Controls</h3>
               <p class="text-[11px] text-slate-600">चुनें कि पब्लिक लिंक खोलने वालों को कौन-कौन से रिजल्ट और चैंपियनशिप टेबल दिखाई दें, फिर <b>Publish</b> दबाएँ।</p>
             </div>
-            <button type="button" onclick="publishResultsToPublic()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Publish Results & Championship</button>
+            <button type="button" onclick="publishResultsToPublic()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Publish Results &amp; Championship</button>
           </div>
 
           <div class="text-[11px] font-extrabold text-blue-900 uppercase">A. Event Result Columns Visibility</div>
@@ -572,7 +521,7 @@
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border cursor-pointer"><input type="checkbox" id="pubShowPoints" checked class="accent-blue-900" /> Points</label>
           </div>
 
-          <div class="text-[11px] font-extrabold text-emerald-900 uppercase pt-1">B. Championship & Best Athlete Visibility</div>
+          <div class="text-[11px] font-extrabold text-emerald-900 uppercase pt-1">B. Championship &amp; Best Athlete Visibility</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs font-bold text-slate-800">
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-emerald-200 cursor-pointer"><input type="checkbox" id="pubShowSummaryCards" checked class="accent-emerald-700" /> Summary Cards (Champions)</label>
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-emerald-200 cursor-pointer"><input type="checkbox" id="pubShowMenTeamTable" checked class="accent-emerald-700" /> Men's Team Championship</label>
@@ -603,8 +552,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 bg-slate-200 p-1.5 rounded-xl no-print">
-          <button type="button" onclick="switchResultGenderTab('Men')" class="py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer">Men's Results</button>
-          <button type="button" onclick="switchResultGenderTab('Women')" class="py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer">Women's Results</button>
+          <button type="button" id="resGenderBtnMen" onclick="switchResultGenderTab('Men')" class="py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer">Men's Results</button>
+          <button type="button" id="resGenderBtnWomen" onclick="switchResultGenderTab('Women')" class="py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer">Women's Results</button>
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 no-print space-y-3">
@@ -619,7 +568,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="addResultRow()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">+ Add Rank Row</button>
-            <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Save Offline Result & Update Points</button>
+            <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Save Offline Result &amp; Update Points</button>
             <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Print / PDF</button>
             <button type="button" onclick="downloadResultWord()" class="bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Download Word</button>
           </div>
@@ -662,7 +611,12 @@
         <div class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-5 no-print space-y-4">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
             <h3 class="font-bold text-indigo-950 text-sm">Saved Offline Results — <span id="savedResFilterLabel">Men's Category</span> (<span id="savedResultsCount">0</span>)</h3>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 items-center">
+              <button type="button" onclick="backupOfflineResultsJSON()" class="bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Backup (.json)</button>
+              <label class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                Restore (.json)
+                <input type="file" accept=".json" onchange="restoreOfflineResultsJSON(this)" class="hidden" />
+              </label>
               <button type="button" onclick="printAllSavedResults('current')" class="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Print Category PDF</button>
               <button type="button" onclick="printAllSavedResults('all')" class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Print All PDF</button>
               <button type="button" onclick="clearAllOfflineResults()" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Clear All</button>
@@ -677,7 +631,7 @@
       <div id="adminSubPoints" class="hidden space-y-5">
         <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 no-print flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div>
-            <h3 class="font-bold text-emerald-950 text-base">Championship Points Table & Standings</h3>
+            <h3 class="font-bold text-emerald-950 text-base">Championship Points Table &amp; Standings</h3>
             <p class="text-xs text-slate-700">Individual (1st=5, 2nd=3, 3rd=1) | Relay (1st=10, 2nd=6, 3rd=2)</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -766,12 +720,10 @@
       "Decathlon (Men)", "Heptathlon (Women)", "Half Marathon"
     ];
     const RELAY_EVENTS = ["None", "4 x 100m Relay", "4 x 400m Relay", "Both Relays"];
-
     const FIELD_EVENTS = new Set([
       "Long Jump", "Triple Jump", "High Jump", "Pole Vault",
       "Shot Put", "Discus Throw", "Javelin Throw", "Hammer Throw"
     ]);
-
     const ALL_EVENTS_LIST = [...INDIVIDUAL_EVENTS, "4 x 100m Relay", "4 x 400m Relay"];
 
     const AIU_NORMS = {
@@ -834,7 +786,11 @@
       };
     };
 
-    window.printWithOrientation = (orient) => { document.getElementById('dynamicPageStyle').innerHTML = `@media print { @page { size: A4 ${orient}; margin: 10mm; } }`; window.print(); };
+    window.printWithOrientation = (orient) => {
+      document.getElementById('dynamicPageStyle').innerHTML = `@media print { @page { size: A4 ${orient}; margin: 10mm; } }`;
+      window.print();
+    };
+
     window.downloadAsWord = function(elementId, filename, orientation = 'portrait') {
       const sourceEl = document.getElementById(elementId); if (!sourceEl) return;
       const clone = sourceEl.cloneNode(true); clone.querySelectorAll('.no-print').forEach(el => el.remove());
@@ -940,7 +896,6 @@
       }).filter(a => a.name);
     }
 
-    // Single Shared CSV Upload for both Score Sheets AND Results
     window.handleSharedGenderCSV = (inp, g) => {
       const f = inp.files[0]; if (!f) return; const r = new FileReader();
       r.onload = e => {
@@ -990,6 +945,11 @@
       window.currentResultGender = g;
       document.getElementById('resTabTitleLabel').innerText = g + "'s Category";
       document.getElementById('savedResFilterLabel').innerText = g + "'s Category";
+      const btnM = document.getElementById('resGenderBtnMen'), btnW = document.getElementById('resGenderBtnWomen');
+      if (btnM && btnW) {
+        btnM.className = g==='Men' ? "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow cursor-pointer" : "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
+        btnW.className = g==='Women' ? "py-2.5 px-4 rounded-lg text-sm font-extrabold bg-pink-700 text-white shadow cursor-pointer" : "py-2.5 px-4 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white cursor-pointer";
+      }
       const s = document.getElementById('resEvent'); s.innerHTML = '';
       ALL_EVENTS_LIST.filter(ev => !(g==='Men'&&ev.includes('(Women)')) && !(g==='Women'&&ev.includes('(Men)'))).forEach(ev => s.add(new Option(ev, ev)));
       onResultEventChange(); renderSavedResultsList();
@@ -1025,11 +985,48 @@
     window.renderSavedResultsList = () => {
       const list = window.savedResults.filter(r => r.gender === window.currentResultGender);
       document.getElementById('savedResultsCount').innerText = list.length;
-      document.getElementById('savedResultsListContainer').innerHTML = list.map(r => `<div class="bg-white border rounded-lg p-3 space-y-2"><div class="text-xs font-extrabold text-blue-950">${r.event} (${r.gender})</div><div class="flex gap-2"><button type="button" onclick="editSavedResult('${r.key}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-1 rounded cursor-pointer">Edit</button><button type="button" onclick="deleteSavedResult('${r.key}')" class="flex-1 bg-red-100 text-red-700 text-xs font-bold py-1 rounded cursor-pointer">Delete</button></div></div>`).join('') || '<p class="text-xs text-slate-500">No saved results yet.</p>';
+      document.getElementById('savedResultsListContainer').innerHTML = list.map(r => `<div class="bg-white border rounded-lg p-3 space-y-2"><div class="text-xs font-extrabold text-blue-950">${r.event} (${r.gender})</div><div class="text-[10px] text-slate-500">Date: ${r.resultDate || '—'}</div><div class="flex gap-2"><button type="button" onclick="editSavedResult('${r.key}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-1 rounded cursor-pointer">Edit</button><button type="button" onclick="deleteSavedResult('${r.key}')" class="flex-1 bg-red-100 text-red-700 text-xs font-bold py-1 rounded cursor-pointer">Delete</button></div></div>`).join('') || '<p class="text-xs text-slate-500">No saved results yet.</p>';
     };
-    window.editSavedResult = (key) => { const r = window.savedResults.find(x => x.key === key); if (!r) return; switchResultGenderTab(r.gender); document.getElementById('resEvent').value = r.event; document.getElementById('resultRowsBody').innerHTML = ''; r.rows.forEach((row, i) => addResultRow(i+1, row)); window.editingResultKey = r.key; document.getElementById('editingResultBadge').classList.remove('hidden'); };
+    window.editSavedResult = (key) => {
+      const r = window.savedResults.find(x => x.key === key); if (!r) return;
+      switchResultGenderTab(r.gender);
+      document.getElementById('resEvent').value = r.event;
+      document.getElementById('resHeaderTitle').innerText = `${r.event} (${r.gender})`;
+      const dt = r.resultDate || getTodayFormatted();
+      const nm = r.aiuNorm || AIU_NORMS[r.gender]?.[r.event] || 'N/A';
+      document.getElementById('resDateInput').value = dt; document.getElementById('resHeaderDate').innerText = dt;
+      document.getElementById('resAiuNormInput').value = nm; document.getElementById('resHeaderNorm').innerText = nm;
+      document.getElementById('resultRowsBody').innerHTML = '';
+      r.rows.forEach((row, i) => addResultRow(i+1, row));
+      window.editingResultKey = r.key;
+      document.getElementById('editingResultBadge').classList.remove('hidden');
+    };
     window.deleteSavedResult = (key) => { if (!confirm('Delete?')) return; window.savedResults = window.savedResults.filter(x => x.key !== key); localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults)); renderSavedResultsList(); renderChampionshipPoints(); };
     window.clearAllOfflineResults = () => { if (!confirm('Clear all?')) return; window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); renderSavedResultsList(); renderChampionshipPoints(); };
+
+    window.backupOfflineResultsJSON = () => {
+      if (!window.savedResults.length) return alert('बैकअप के लिए कोई रिजल्ट उपलब्ध नहीं है।');
+      const blob = new Blob([JSON.stringify(window.savedResults, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `GJU_Athletics_Results_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+    };
+    window.restoreOfflineResultsJSON = (inp) => {
+      const f = inp.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
+          window.savedResults = parsed;
+          localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
+          renderSavedResultsList(); renderChampionshipPoints();
+          alert(`✔ ${parsed.length} रिजल्ट सफलतापूर्वक रीस्टोर हो गए!`);
+        } catch (err) {
+          alert('गलत JSON फाइल! कृपया सही बैकअप फाइल चुनें।');
+        }
+        inp.value = '';
+      };
+      r.readAsText(f);
+    };
 
     window.renderChampionshipPoints = () => {
       const { menCols, womenCols, overallCols, menAths, womenAths } = window.computeChampionshipData(window.savedResults);
@@ -1132,7 +1129,6 @@
       alert("Full Factory Reset Complete!");
     };
 
-    // Auto-Compress Screenshot via Canvas to keep Firestore docs way under 1 MB limit
     window.compressAndLoadScreenshot = inp => {
       const f = inp.files[0];
       const st = document.getElementById('imgCompressStatus');
@@ -1162,6 +1158,9 @@
       document.getElementById('registrationForm').reset();
       screenshotBase64 = "";
       document.getElementById('imgCompressStatus').classList.add('hidden');
+      const btn = document.getElementById('submitRegBtn');
+      btn.disabled = false;
+      btn.innerText = "Submit Application & Generate Acknowledgement Slip";
       window.switchTab('register');
       window.updateFee();
     };
@@ -1169,39 +1168,47 @@
     document.getElementById('registrationForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!screenshotBase64) return alert("Please wait for the payment screenshot to load/compress.");
-      const cat = document.querySelector('input[name="teamCategory"]:checked').value;
-      const fee = cat === 'both' ? 5000 : 2500;
-      // More collision-resistant Registration Number
-      const uniqueCode = `${String(Date.now()).slice(-3)}${Math.floor(10 + Math.random() * 90)}`;
-      const rec = {
-        regNo: `REG-2027/${uniqueCode}`,
-        date: new Date().toLocaleDateString('en-IN'),
-        createdAt: Date.now(),
-        collegeName: document.getElementById('collegeName').value.trim(),
-        category: cat, fee,
-        menManagerName: document.getElementById('menManagerName').value.trim(),
-        menManagerPhone: document.getElementById('menManagerPhone').value.trim(),
-        womenManagerName: document.getElementById('womenManagerName').value.trim(),
-        womenManagerPhone: document.getElementById('womenManagerPhone').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        paymentMode: document.getElementById('paymentMode').value,
-        utrNumber: document.getElementById('utrNumber').value.trim(),
-        screenshotData: screenshotBase64,
-        status: "pending",
-        menAthletes: [],
-        womenAthletes: []
-      };
-      await addDoc(collection(db,"registrations"), rec);
-      document.getElementById('sectionRegister').classList.add('hidden');
-      document.getElementById('sectionPendingAck').classList.remove('hidden');
-      document.getElementById('pRegNo').innerText = rec.regNo;
-      document.getElementById('pDate').innerText = rec.date;
-      document.getElementById('pCollege').innerText = rec.collegeName;
-      document.getElementById('pFee').innerText = fee;
-      document.getElementById('pUTR').innerText = rec.utrNumber;
+      const btn = document.getElementById('submitRegBtn');
+      btn.disabled = true;
+      btn.innerText = "Submitting... Please wait";
+      try {
+        const cat = document.querySelector('input[name="teamCategory"]:checked').value;
+        const fee = cat === 'both' ? 5000 : 2500;
+        const uniqueCode = `${String(Date.now()).slice(-3)}${Math.floor(10 + Math.random() * 90)}`;
+        const rec = {
+          regNo: `REG-2027/${uniqueCode}`,
+          date: new Date().toLocaleDateString('en-IN'),
+          createdAt: Date.now(),
+          collegeName: document.getElementById('collegeName').value.trim(),
+          category: cat, fee,
+          menManagerName: document.getElementById('menManagerName').value.trim(),
+          menManagerPhone: document.getElementById('menManagerPhone').value.trim(),
+          womenManagerName: document.getElementById('womenManagerName').value.trim(),
+          womenManagerPhone: document.getElementById('womenManagerPhone').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          paymentMode: document.getElementById('paymentMode').value,
+          utrNumber: document.getElementById('utrNumber').value.trim(),
+          screenshotData: screenshotBase64,
+          status: "pending",
+          menAthletes: [],
+          womenAthletes: []
+        };
+        await addDoc(collection(db,"registrations"), rec);
+        document.getElementById('sectionRegister').classList.add('hidden');
+        document.getElementById('sectionPendingAck').classList.remove('hidden');
+        document.getElementById('pRegNo').innerText = rec.regNo;
+        document.getElementById('pDate').innerText = rec.date;
+        document.getElementById('pCollege').innerText = rec.collegeName;
+        document.getElementById('pFee').innerText = fee;
+        document.getElementById('pUTR').innerText = rec.utrNumber;
+      } catch (err) {
+        alert("Submission failed. Please check internet connection and try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Application & Generate Acknowledgement Slip";
+      }
     });
 
-    // Team Manager Login & Player Submission
     window.teamManagerLogin = async () => {
       const regNo = document.getElementById('loginRegNo').value.trim().toUpperCase();
       const mobile = document.getElementById('loginMobile').value.trim();
@@ -1310,7 +1317,6 @@
       fillAndShowReceipt(window.currentTeamRecord, 'sectionStatus');
     };
 
-    // Export all submitted athletes (Chest No. column stays empty for manual allotment)
     window.exportAllSubmittedAthletesCSV = (gender) => {
       const rows = [["Chest No.", "Gender", "Athlete Name", "Father Name", "AIU ID", "College Name", "Event 1", "Event 2", "Relay"]];
       allRecords.filter(r => r.status === 'approved').forEach(r => {
@@ -1325,15 +1331,25 @@
     };
 
     window.verifyAdminLogin = async () => {
-      const s = await getDoc(doc(db,"settings","adminAuth")), pwd = s.exists()&&s.data().password ? s.data().password : DEFAULT_ADMIN_PWD;
+      let pwd = DEFAULT_ADMIN_PWD;
+      try {
+        const s = await getDoc(doc(db, "settings", "adminAuth"));
+        if (s.exists() && s.data().password) pwd = s.data().password;
+      } catch (e) { /* fallback to default if offline or rules pending */ }
       if (document.getElementById('adminPasswordInput').value.trim() === pwd) {
-        window.isAdminLoggedIn = true; document.getElementById('sectionAdminLogin').classList.add('hidden'); document.getElementById('sectionAdmin').classList.remove('hidden');
+        window.isAdminLoggedIn = true;
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.remove('hidden');
+        document.getElementById('loginError').classList.add('hidden');
         window.loadRegistrations(); loadMeetConfig(); loadPublicNotice(); loadAdminSignature(); window.renderSavedResultsList(); window.renderChampionshipPoints();
-      } else { const e = document.getElementById('loginError'); e.innerText = "Incorrect password"; e.classList.remove('hidden'); }
+      } else {
+        const e = document.getElementById('loginError');
+        e.innerText = "Incorrect password";
+        e.classList.remove('hidden');
+      }
     };
     window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
 
-    // Bank Statement Upload & Stricter Auto-Match Logic (10+ char UTR required)
     window.handleBankStatementUpload = (inp) => {
       const f = inp.files[0]; if (!f) return;
       const ext = f.name.split('.').pop().toLowerCase();
@@ -1352,7 +1368,7 @@
               combinedText += " " + XLSX.utils.sheet_to_csv(sheet);
             });
             window.bankStatementText = combinedText.replace(/\s+/g, '').toLowerCase();
-            renderAdminTable();
+            window.renderAdminTable();
             updateBankMatchSummary(f.name);
           } catch (err) {
             msgEl.innerText = "Excel file read error. Please try CSV or TXT.";
@@ -1363,7 +1379,7 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           window.bankStatementText = (e.target.result || "").replace(/\s+/g, '').toLowerCase();
-          renderAdminTable();
+          window.renderAdminTable();
           updateBankMatchSummary(f.name);
         };
         reader.readAsText(f);
@@ -1385,16 +1401,38 @@
       window.bankStatementText = "";
       document.getElementById('bankStatementInput').value = "";
       document.getElementById('bankStmtMsg').classList.add('hidden');
-      renderAdminTable();
+      window.renderAdminTable();
     };
 
-    function renderAdminTable() {
+    window.renderAdminTable = () => {
       document.getElementById('statColleges').innerText = allRecords.length;
       document.getElementById('statApproved').innerText = allRecords.filter(r=>r.status==='approved').length;
       document.getElementById('statAmount').innerText = '₹' + allRecords.reduce((s,r)=>s+Number(r.fee||0),0).toLocaleString('en-IN');
 
-      document.getElementById('adminTableBody').innerHTML = allRecords.map(r => {
+      const utrCounts = {};
+      allRecords.forEach(r => {
+        const u = (r.utrNumber || "").replace(/\s+/g, '').toLowerCase();
+        if (u) utrCounts[u] = (utrCounts[u] || 0) + 1;
+      });
+
+      const q = (document.getElementById('adminSearchInput')?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById('adminStatusFilter')?.value || "all";
+
+      const filtered = allRecords.filter(r => {
+        if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+        if (!q) return true;
+        return (r.collegeName || '').toLowerCase().includes(q) ||
+               (r.regNo || '').toLowerCase().includes(q) ||
+               (r.utrNumber || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('adminTableBody').innerHTML = filtered.map(r => {
         const cleanUtr = (r.utrNumber || "").replace(/\s+/g, '').toLowerCase();
+        const isDuplicate = cleanUtr && utrCounts[cleanUtr] > 1;
+        const dupBadge = isDuplicate
+          ? `<span class="inline-block bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded mt-0.5">⚠ Duplicate UTR</span>`
+          : '';
+
         let matchBadge = `<span class="text-slate-400 text-[10px]">Upload file</span>`;
         if (window.bankStatementText) {
           if (cleanUtr.length < 10) {
@@ -1423,22 +1461,22 @@
                </div>
              </div>`
           : `<div class="flex flex-col items-center gap-1">
-               <button type="button" onclick="approveAndGenerateReceipt('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve & Receipt</button>
+               <button type="button" onclick="approveAndGenerateReceipt('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve &amp; Receipt</button>
                <button type="button" onclick="deleteRegistration('${r.id}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button>
              </div>`;
 
-        return `<tr>
+        return `<tr class="${isDuplicate ? 'bg-red-50' : ''}">
           <td class="border p-2 font-mono">${r.regNo}</td>
           <td class="border p-2 font-bold">${r.collegeName}</td>
           <td class="border p-2 text-center">${r.category} / ₹${r.fee}</td>
           <td class="border p-2">${r.menManagerPhone||''} ${r.womenManagerPhone||''}</td>
-          <td class="border p-2 text-center font-mono">${r.utrNumber}${proofBtn}</td>
+          <td class="border p-2 text-center font-mono">${r.utrNumber}${dupBadge}${proofBtn}</td>
           <td class="border p-2 text-center">${matchBadge}</td>
           <td class="border p-2 text-center">${playersCell}</td>
           <td class="border p-2 text-center">${actionCell}</td>
         </tr>`;
-      }).join('');
-    }
+      }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching registrations found.</td></tr>`;
+    };
 
     window.openScreenshot = (id) => {
       const r = allRecords.find(x => x.id === id);
@@ -1490,7 +1528,7 @@
     window.loadRegistrations = async () => {
       const snap = await getDocs(query(collection(db,"registrations"), orderBy("createdAt","desc")));
       allRecords = snap.docs.map(d => ({id:d.id,...d.data()}));
-      renderAdminTable();
+      window.renderAdminTable();
     };
     window.deleteRegistration = async id => { if (!confirm('Delete this registration permanently?')) return; await deleteDoc(doc(db,"registrations",id)); window.loadRegistrations(); };
 
