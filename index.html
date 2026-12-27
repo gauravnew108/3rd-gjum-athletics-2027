@@ -160,7 +160,7 @@
       <div class="text-center border-b pb-3">
         <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">PENDING VERIFICATION</span>
         <h2 class="text-xl font-extrabold text-blue-950 mt-2">Registration Acknowledgement Slip</h2>
-        <p class="text-xs text-slate-500">आपका आवेदन प्राप्त हो गया है। एडमिन द्वारा पेमेंट वेरिफाई होने के बाद आपको रसीद प्राप्त होगी।</p>
+        <p class="text-xs text-slate-600 mt-1">कृपया अपना <b>Registration No. (REG-2027/xxxxx)</b> सुरक्षित नोट कर लें। पेमेंट वेरिफाई होने के बाद इसी नंबर और मोबाइल नंबर से आप <b>Team Portal</b> में लॉगिन कर सकेंगे।</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border">
         <div><b>Registration No.:</b> <span id="pRegNo" class="font-mono font-bold text-blue-900"></span></div>
@@ -170,7 +170,7 @@
         <div class="sm:col-span-2"><b>UTR Number:</b> <span id="pUTR" class="font-mono"></span></div>
       </div>
       <div class="flex flex-wrap justify-center gap-3 no-print">
-        <button type="button" onclick="window.print()" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print Slip</button>
+        <button type="button" onclick="window.print()" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">Print / Save Slip</button>
         <button type="button" onclick="resetToNewForm()" class="bg-blue-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg cursor-pointer">New Registration</button>
       </div>
     </section>
@@ -184,7 +184,7 @@
         </div>
         <input type="text" id="loginRegNo" placeholder="Registration No. (e.g., REG-2027/12345)" class="w-full px-3 py-2 border rounded-lg text-sm uppercase font-mono" />
         <input type="tel" id="loginMobile" maxlength="10" placeholder="Registered 10-Digit Mobile No." class="w-full px-3 py-2 border rounded-lg text-sm" />
-        <button type="button" onclick="teamManagerLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login to Team Portal</button>
+        <button type="button" id="teamLoginBtn" onclick="teamManagerLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login to Team Portal</button>
         <p id="teamLoginMsg" class="hidden text-xs font-bold text-center"></p>
       </div>
 
@@ -249,7 +249,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row items-center gap-3">
-          <button type="button" onclick="saveTeamAthletes()" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm cursor-pointer">Save Team List</button>
+          <button type="button" id="tpSaveBtn" onclick="saveTeamAthletes()" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm cursor-pointer">Save Team List</button>
           <p id="tpSaveMsg" class="hidden text-xs font-bold"></p>
         </div>
       </div>
@@ -293,7 +293,7 @@
       </div>
       <input type="email" id="adminEmailInput" placeholder="Admin Email Address" class="w-full px-3 py-2 border rounded-lg text-sm" />
       <input type="password" id="adminPasswordInput" onkeypress="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-3 py-2 border rounded-lg text-sm" />
-      <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Secure Login</button>
+      <button type="button" id="adminLoginBtn" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Secure Login</button>
       <p id="loginError" class="hidden text-xs font-bold text-red-600 text-center"></p>
     </section>
 
@@ -402,7 +402,7 @@
               <input type="file" id="cfgQrUpload" accept="image/*" onchange="uploadCustomQR(this)" class="text-[11px]" />
               <button type="button" onclick="clearCustomQR()" class="text-[11px] text-red-600 font-bold underline cursor-pointer">Reset QR</button>
             </div>
-            <button type="button" onclick="saveMeetConfig()" class="bg-blue-900 text-white text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Save Meet Settings</button>
+            <button type="button" id="saveMeetCfgBtn" onclick="saveMeetConfig()" class="bg-blue-900 text-white text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Save Meet Settings</button>
             <span id="cfgStatusMsg" class="text-xs font-bold text-emerald-700 hidden ml-2"></span>
           </div>
 
@@ -513,7 +513,7 @@
               <h3 class="text-sm font-extrabold text-blue-950">Public Live Results &amp; Championship Link Controls</h3>
               <p class="text-[11px] text-slate-600">चुनें कि पब्लिक लिंक पर कौन-से रिजल्ट दिखें, फिर <b>Publish</b> दबाएँ।</p>
             </div>
-            <button type="button" onclick="publishResultsToPublic()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Publish Results &amp; Championship</button>
+            <button type="button" id="publishBtn" onclick="publishResultsToPublic()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Publish Results &amp; Championship</button>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold text-slate-800">
@@ -1086,7 +1086,7 @@
           results: window.savedResults || [],
           updatedAt: Date.now()
         });
-      } catch (e) {}
+      } catch (e) { console.error("Cloud sync error:", e); }
     };
 
     async function loadResultsFromCloud() {
@@ -1098,7 +1098,7 @@
             localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
           }
         }
-      } catch (e) {}
+      } catch (e) { console.error("Load results error:", e); }
     }
 
     window.saveCurrentResult = async () => {
@@ -1141,12 +1141,21 @@
     }
     async function loadMeetConfig() { try { const s = await getDoc(doc(db,"settings","meetConfig")); if (s.exists()) window.meetConfig = {...window.meetConfig,...s.data()}; } catch(e){} applyMeetConfigToUI(); }
     window.saveMeetConfig = async () => {
-      const u = { meetName: document.getElementById('cfgMeetName').value.trim(), accName: document.getElementById('cfgAccName').value.trim(), bank: document.getElementById('cfgBank').value.trim(), branch: document.getElementById('cfgBranch').value.trim(), accNo: document.getElementById('cfgAccNo').value.trim(), ifsc: document.getElementById('cfgIfsc').value.trim().toUpperCase(), upiId: document.getElementById('cfgUpi').value.trim(), customQrDataUrl: window.meetConfig.customQrDataUrl||"" };
-      await setDoc(doc(db,"settings","meetConfig"), u, {merge:true}); window.meetConfig = u; applyMeetConfigToUI();
-      const m = document.getElementById('cfgStatusMsg'); m.innerText = 'Saved!'; m.classList.remove('hidden');
+      const btn = document.getElementById('saveMeetCfgBtn');
+      const m = document.getElementById('cfgStatusMsg');
+      btn.disabled = true; btn.innerText = 'Saving...';
+      try {
+        const u = { meetName: document.getElementById('cfgMeetName').value.trim(), accName: document.getElementById('cfgAccName').value.trim(), bank: document.getElementById('cfgBank').value.trim(), branch: document.getElementById('cfgBranch').value.trim(), accNo: document.getElementById('cfgAccNo').value.trim(), ifsc: document.getElementById('cfgIfsc').value.trim().toUpperCase(), upiId: document.getElementById('cfgUpi').value.trim(), customQrDataUrl: window.meetConfig.customQrDataUrl||"" };
+        await setDoc(doc(db,"settings","meetConfig"), u, {merge:true}); window.meetConfig = u; applyMeetConfigToUI();
+        m.innerText = 'Saved!'; m.className = 'text-xs font-bold text-emerald-700 ml-2'; m.classList.remove('hidden');
+      } catch (err) {
+        alert('सेटिंग्स सेव नहीं हो सकीं। कृपया इंटरनेट और एडमिन लॉगिन जाँचें।');
+      } finally {
+        btn.disabled = false; btn.innerText = 'Save Meet Settings';
+      }
     };
-    window.uploadCustomQR = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { window.meetConfig.customQrDataUrl = e.target.result; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:e.target.result},{merge:true}); applyMeetConfigToUI(); }; r.readAsDataURL(f); };
-    window.clearCustomQR = async () => { window.meetConfig.customQrDataUrl = ""; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:""},{merge:true}); applyMeetConfigToUI(); };
+    window.uploadCustomQR = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { try { window.meetConfig.customQrDataUrl = e.target.result; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:e.target.result},{merge:true}); applyMeetConfigToUI(); } catch(err) { alert('QR अपलोड करने में त्रुटि आई।'); } }; r.readAsDataURL(f); };
+    window.clearCustomQR = async () => { try { window.meetConfig.customQrDataUrl = ""; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:""},{merge:true}); applyMeetConfigToUI(); } catch(err) { alert('QR हटाने में त्रुटि आई।'); } };
 
     async function loadAdminSignature() {
       try {
@@ -1157,12 +1166,12 @@
         if (el) { if (d) { el.src = d; el.classList.remove('hidden'); } else el.classList.add('hidden'); }
       } catch(e){}
     }
-    window.uploadAdminSignature = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { await setDoc(doc(db,"settings","adminSignature"), {dataUrl:e.target.result}); loadAdminSignature(); }; r.readAsDataURL(f); };
-    window.clearAdminSignature = async () => { await deleteDoc(doc(db,"settings","adminSignature")); loadAdminSignature(); };
+    window.uploadAdminSignature = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { try { await setDoc(doc(db,"settings","adminSignature"), {dataUrl:e.target.result}); loadAdminSignature(); } catch(err) { alert('सिग्नेचर अपलोड करने में त्रुटि आई।'); } }; r.readAsDataURL(f); };
+    window.clearAdminSignature = async () => { try { await deleteDoc(doc(db,"settings","adminSignature")); loadAdminSignature(); } catch(err) { alert('सिग्नेचर हटाने में त्रुटि आई।'); } };
 
     async function loadPublicNotice() { try { const s = await getDoc(doc(db,"settings","publicNotice")), b = document.getElementById('publicNoticeBanner'); if (s.exists()&&s.data().active&&s.data().message) { document.getElementById('publicNoticeText').innerText = s.data().message; b.classList.remove('hidden'); } else b.classList.add('hidden'); } catch(e){} }
-    window.savePublicNotice = async () => { const m = document.getElementById('adminNoticeInput').value.trim(); if (m) { await setDoc(doc(db,"settings","publicNotice"), {message:m,active:true}); loadPublicNotice(); } };
-    window.clearPublicNotice = async () => { await setDoc(doc(db,"settings","publicNotice"), {message:"",active:false}); loadPublicNotice(); };
+    window.savePublicNotice = async () => { const m = document.getElementById('adminNoticeInput').value.trim(); if (m) { try { await setDoc(doc(db,"settings","publicNotice"), {message:m,active:true}); loadPublicNotice(); } catch(err) { alert('नोटिस पब्लिश नहीं हो सका।'); } } };
+    window.clearPublicNotice = async () => { try { await setDoc(doc(db,"settings","publicNotice"), {message:"",active:false}); loadPublicNotice(); } catch(err) { alert('नोटिस हट नहीं सका।'); } };
 
     async function deleteCollectionDocs(colName) { const snap = await getDocs(collection(db, colName)); await Promise.all(snap.docs.map(d => deleteDoc(doc(db, colName, d.id)))); }
     window.performSelectiveDelete = async () => {
@@ -1170,25 +1179,33 @@
       const f = { reg: document.getElementById('delRegistrations').checked, off: document.getElementById('delOfflineResults').checked, pub: document.getElementById('delPublicLive').checked, ns: document.getElementById('delNoticeSig').checked, cfg: document.getElementById('delMeetConfig').checked };
       if (!Object.values(f).some(Boolean)) return alert("कम से कम एक विकल्प चुनें।");
       if (!confirm("चुना हुआ डेटा स्थायी रूप से डिलीट करें?")) return;
-      if (f.reg) { await deleteCollectionDocs("registrations"); await deleteCollectionDocs("screenshots"); }
-      if (f.off) { window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); await deleteDoc(doc(db, "adminData", "savedResultsBackup")); window.renderSavedResultsList(); window.renderChampionshipPoints(); }
-      if (f.pub) await deleteDoc(doc(db, "publicData", "liveResults"));
-      if (f.ns) { await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); loadPublicNotice(); loadAdminSignature(); }
-      if (f.cfg) { await deleteDoc(doc(db,"settings","meetConfig")); window.meetConfig.customQrDataUrl = ""; applyMeetConfigToUI(); }
-      if (f.reg) await window.loadRegistrations();
-      m.innerText = "Selected data deleted successfully."; m.className = "text-xs font-bold text-emerald-800"; m.classList.remove('hidden');
+      try {
+        if (f.reg) { await deleteCollectionDocs("registrations"); await deleteCollectionDocs("screenshots"); }
+        if (f.off) { window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); await deleteDoc(doc(db, "adminData", "savedResultsBackup")); window.renderSavedResultsList(); window.renderChampionshipPoints(); }
+        if (f.pub) await deleteDoc(doc(db, "publicData", "liveResults"));
+        if (f.ns) { await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); loadPublicNotice(); loadAdminSignature(); }
+        if (f.cfg) { await deleteDoc(doc(db,"settings","meetConfig")); window.meetConfig.customQrDataUrl = ""; applyMeetConfigToUI(); }
+        if (f.reg) await window.loadRegistrations();
+        m.innerText = "Selected data deleted successfully."; m.className = "text-xs font-bold text-emerald-800"; m.classList.remove('hidden');
+      } catch (err) {
+        alert("डेटा डिलीट करते समय त्रुटि आई: " + err.message);
+      }
     };
     window.performFullFactoryReset = async () => {
       if (prompt("सभी डेटा मिटाने के लिए RESET लिखें:") !== "RESET") return;
-      await deleteCollectionDocs("registrations"); await deleteCollectionDocs("screenshots");
-      await deleteDoc(doc(db,"publicData","liveResults")); await deleteDoc(doc(db,"adminData","savedResultsBackup"));
-      await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); await deleteDoc(doc(db,"settings","meetConfig"));
-      window.savedResults = []; localStorage.removeItem('gju_offline_results_2027');
-      window.renderSavedResultsList(); window.renderChampionshipPoints(); await window.loadRegistrations(); loadPublicNotice(); loadAdminSignature();
-      alert("Full Factory Reset Complete!");
+      try {
+        await deleteCollectionDocs("registrations"); await deleteCollectionDocs("screenshots");
+        await deleteDoc(doc(db,"publicData","liveResults")); await deleteDoc(doc(db,"adminData","savedResultsBackup"));
+        await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); await deleteDoc(doc(db,"settings","meetConfig"));
+        window.savedResults = []; localStorage.removeItem('gju_offline_results_2027');
+        window.renderSavedResultsList(); window.renderChampionshipPoints(); await window.loadRegistrations(); loadPublicNotice(); loadAdminSignature();
+        alert("Full Factory Reset Complete!");
+      } catch (err) {
+        alert("Factory Reset में त्रुटि आई: " + err.message);
+      }
     };
 
-    // Updated: Max 5 MB upload limit & 650px / 0.5 quality compression (~50-80 KB)
+    // Max 5 MB upload limit & 650px / 0.5 quality compression (~50-80 KB)
     window.compressAndLoadScreenshot = inp => {
       const f = inp.files[0];
       const st = document.getElementById('imgCompressStatus');
@@ -1285,28 +1302,37 @@
       const regNo = document.getElementById('loginRegNo').value.trim().toUpperCase();
       const mobile = document.getElementById('loginMobile').value.trim();
       const msgEl = document.getElementById('teamLoginMsg');
-      msgEl.classList.remove('hidden');
-      msgEl.innerText = "Note: Admin-only security rules active. If locked, contact Organizing Secretary.";
-      msgEl.className = "text-xs font-bold text-center text-amber-800 bg-amber-100 border border-amber-300 p-2 rounded-lg";
+      const btn = document.getElementById('teamLoginBtn');
+      if (!regNo || !mobile) {
+        msgEl.innerText = "कृपया Registration No. और 10-अंकों का Mobile No. दोनों भरें।";
+        msgEl.className = "text-xs font-bold text-center text-red-600";
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true; btn.innerText = "Checking...";
+      msgEl.classList.add('hidden');
       try {
         const snap = await getDocs(query(collection(db, "registrations"), where("regNo", "==", regNo)));
         if (snap.empty) {
           msgEl.innerText = "यह Registration Number नहीं मिला।";
           msgEl.className = "text-xs font-bold text-center text-red-600";
+          msgEl.classList.remove('hidden');
           return;
         }
         const d = snap.docs[0], rec = { id: d.id, ...d.data() };
         if (rec.menManagerPhone !== mobile && rec.womenManagerPhone !== mobile) {
           msgEl.innerText = "मोबाइल नंबर मेल नहीं खाता।";
           msgEl.className = "text-xs font-bold text-center text-red-600";
+          msgEl.classList.remove('hidden');
           return;
         }
         if (rec.status !== "approved") {
-          msgEl.innerText = `आपका रजिस्ट्रेशन (${rec.regNo}) अभी Pending Verification है।`;
+          msgEl.innerText = `आपका रजिस्ट्रेशन (${rec.regNo}) अभी Pending Verification है। पेमेंट अप्रूव होने के बाद यहाँ खिलाड़ी जोड़े जा सकेंगे।`;
+          msgEl.className = "text-xs font-bold text-center text-amber-800 bg-amber-100 border border-amber-300 p-2 rounded-lg";
+          msgEl.classList.remove('hidden');
           return;
         }
         window.currentTeamRecord = rec;
-        msgEl.classList.add('hidden');
         document.getElementById('teamLoginBox').classList.add('hidden');
         document.getElementById('teamPortalContent').classList.remove('hidden');
         document.getElementById('tpCollegeName').innerText = rec.collegeName;
@@ -1320,7 +1346,13 @@
         if (showMen) (rec.menAthletes && rec.menAthletes.length ? rec.menAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Men', a));
         document.getElementById('tpWomenBody').innerHTML = '';
         if (showWomen) (rec.womenAthletes && rec.womenAthletes.length ? rec.womenAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Women', a));
-      } catch (e) {}
+      } catch (err) {
+        msgEl.innerText = "लॉगिन नहीं हो सका। कृपया इंटरनेट या Firebase Rules जाँचें।";
+        msgEl.className = "text-xs font-bold text-center text-red-600";
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.innerText = "Login to Team Portal";
+      }
     };
 
     window.logoutTeamPortal = () => {
@@ -1346,12 +1378,20 @@
       const menAthletes = rec.category !== 'women' ? collect('tpMenBody') : [];
       const womenAthletes = rec.category !== 'men' ? collect('tpWomenBody') : [];
       if (duplicateEventFound) return alert(`त्रुटि: खिलाड़ी ${duplicateEventFound} के लिए Event 1 और Event 2 दोनों एक ही चुने गए हैं।`);
-      await updateDoc(doc(db, "registrations", rec.id), { menAthletes, womenAthletes });
-      rec.menAthletes = menAthletes; rec.womenAthletes = womenAthletes;
+      const btn = document.getElementById('tpSaveBtn');
       const m = document.getElementById('tpSaveMsg');
-      m.innerText = `✔ Team List Saved! (${menAthletes.length} Men, ${womenAthletes.length} Women)`;
-      m.className = "text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 p-2 rounded-lg";
-      m.classList.remove('hidden');
+      btn.disabled = true; btn.innerText = "Saving...";
+      try {
+        await updateDoc(doc(db, "registrations", rec.id), { menAthletes, womenAthletes });
+        rec.menAthletes = menAthletes; rec.womenAthletes = womenAthletes;
+        m.innerText = `✔ Team List Saved! (${menAthletes.length} Men, ${womenAthletes.length} Women)`;
+        m.className = "text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 p-2 rounded-lg";
+        m.classList.remove('hidden');
+      } catch (err) {
+        alert("टीम लिस्ट सेव नहीं हो सकी। कृपया दोबारा प्रयास करें।");
+      } finally {
+        btn.disabled = false; btn.innerText = "Save Team List";
+      }
     };
 
     window.openOfficialReceiptFromTeam = () => {
@@ -1382,17 +1422,21 @@
       const email = document.getElementById('adminEmailInput').value.trim();
       const pwd = document.getElementById('adminPasswordInput').value;
       const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('adminLoginBtn');
       errEl.classList.add('hidden');
       if (!email || !pwd) {
         errEl.innerText = "Please enter both Admin Email and Password.";
         errEl.classList.remove('hidden');
         return;
       }
+      btn.disabled = true; btn.innerText = "Logging in...";
       try {
         await signInWithEmailAndPassword(auth, email, pwd);
       } catch (err) {
         errEl.innerText = "Login failed: Invalid email or password.";
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.innerText = "Secure Login";
       }
     };
     window.logoutAdmin = async () => {
@@ -1468,12 +1512,12 @@
           else if (window.bankStatementText.includes(cleanUtr)) matchBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-400 font-extrabold px-2 py-0.5 rounded-full">✔ Matched</span>`;
           else matchBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2 py-0.5 rounded-full">✗ Not Found</span>`;
         }
-        const proofBtn = (r.hasScreenshot || r.screenshotData)
+        const proofBtn = r.hasScreenshot
           ? `<button type="button" onclick="openScreenshot('${escapeHtml(r.id)}')" class="text-[10px] text-blue-700 underline font-bold block mx-auto cursor-pointer mt-0.5">View Screenshot</button>` : '';
         const playersCell = `<span class="text-[11px] font-bold">M: ${(r.menAthletes||[]).length} | W: ${(r.womenAthletes||[]).length}</span>`;
         const actionCell = r.status === 'approved'
           ? `<div class="flex flex-col items-center gap-1"><span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✔ Approved</span><div class="flex gap-1"><button type="button" onclick="openOfficialReceipt('${escapeHtml(r.id)}')" class="bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Receipt</button><button type="button" onclick="deleteRegistration('${escapeHtml(r.id)}')" class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Del</button></div></div>`
-          : `<div class="flex flex-col items-center gap-1"><button type="button" onclick="approveAndGenerateReceipt('${escapeHtml(r.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve &amp; Receipt</button><button type="button" onclick="deleteRegistration('${escapeHtml(r.id)}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button></div>`;
+          : `<div class="flex flex-col items-center gap-1"><button type="button" onclick="approveAndGenerateReceipt('${escapeHtml(r.id)}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve &amp; Receipt</button><button type="button" onclick="deleteRegistration('${escapeHtml(r.id)}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button></div>`;
         return `<tr class="${isDuplicate ? 'bg-red-50' : ''}"><td class="border p-2 font-mono">${escapeHtml(r.regNo)}</td><td class="border p-2 font-bold">${escapeHtml(r.collegeName)}</td><td class="border p-2 text-center">${escapeHtml(r.category)} / ₹${escapeHtml(r.fee)}</td><td class="border p-2">${escapeHtml(r.menManagerPhone)} ${escapeHtml(r.womenManagerPhone)}</td><td class="border p-2 text-center font-mono">${escapeHtml(r.utrNumber)}${dupBadge}${proofBtn}</td><td class="border p-2 text-center">${matchBadge}</td><td class="border p-2 text-center">${playersCell}</td><td class="border p-2 text-center">${actionCell}</td></tr>`;
       }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching registrations found.</td></tr>`;
     };
@@ -1487,13 +1531,11 @@
       document.getElementById('screenshotModalTitle').innerText = `Payment Proof — ${r.collegeName} (${r.utrNumber})`;
       img.classList.add('hidden'); loader.classList.remove('hidden'); modal.classList.remove('hidden');
 
-      let src = r.screenshotData || "";
-      if (!src) {
-        try {
-          const snap = await getDoc(doc(db, "screenshots", id));
-          if (snap.exists() && snap.data().dataUrl) src = snap.data().dataUrl;
-        } catch (e) {}
-      }
+      let src = "";
+      try {
+        const snap = await getDoc(doc(db, "screenshots", id));
+        if (snap.exists() && snap.data().dataUrl) src = snap.data().dataUrl;
+      } catch (e) {}
       loader.classList.add('hidden');
       if (!src) { alert("Screenshot not found."); modal.classList.add('hidden'); return; }
       img.src = src; img.classList.remove('hidden');
@@ -1522,23 +1564,37 @@
       fillAndShowReceipt(r, 'sectionAdmin');
     };
 
-    window.approveAndGenerateReceipt = async (id) => {
+    window.approveAndGenerateReceipt = async (id, btnEl) => {
       if (!confirm("क्या आप इस पेमेंट को फाइनल अप्रूव करके रसीद (Receipt) जनरेट करना चाहते हैं?")) return;
-      await updateDoc(doc(db,"registrations",id), { status:"approved", approvedDate: new Date().toLocaleDateString('en-IN') });
-      await window.loadRegistrations();
-      window.openOfficialReceipt(id);
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Processing..."; }
+      try {
+        await updateDoc(doc(db,"registrations",id), { status:"approved", approvedDate: new Date().toLocaleDateString('en-IN') });
+        await window.loadRegistrations();
+        window.openOfficialReceipt(id);
+      } catch (err) {
+        alert("अप्रूव करते समय त्रुटि आई। कृपया इंटरनेट और एडमिन लॉगिन जाँचें।");
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = "Final Approve & Receipt"; }
+      }
     };
 
     window.loadRegistrations = async () => {
-      const snap = await getDocs(query(collection(db,"registrations"), orderBy("createdAt","desc")));
-      allRecords = snap.docs.map(d => ({id:d.id,...d.data()}));
-      window.renderAdminTable();
+      try {
+        const snap = await getDocs(query(collection(db,"registrations"), orderBy("createdAt","desc")));
+        allRecords = snap.docs.map(d => ({id:d.id,...d.data()}));
+        window.renderAdminTable();
+      } catch (err) {
+        alert("रजिस्ट्रेशन डेटा लोड नहीं हो सका। कृपया अपना इंटरनेट कनेक्शन जाँचें।");
+      }
     };
     window.deleteRegistration = async id => {
       if (!confirm('Delete this registration permanently?')) return;
-      await deleteDoc(doc(db,"registrations",id));
-      try { await deleteDoc(doc(db,"screenshots",id)); } catch(e){}
-      window.loadRegistrations();
+      try {
+        await deleteDoc(doc(db,"registrations",id));
+        try { await deleteDoc(doc(db,"screenshots",id)); } catch(e){}
+        await window.loadRegistrations();
+      } catch (err) {
+        alert("रजिस्ट्रेशन डिलीट करते समय त्रुटि आई।");
+      }
     };
 
     window.publicPublishedData = { results: [], visibility: {} };
@@ -1547,20 +1603,29 @@
     window.copyPublicResultsLink = () => { const inp = document.getElementById('publicResultsShareLink'); inp.select(); navigator.clipboard.writeText(inp.value); alert('Public Link Copied!'); };
 
     window.publishResultsToPublic = async () => {
-      const visibility = {
-        showEvents: document.getElementById('pubShowEvents').checked, showChest: document.getElementById('pubShowChest').checked,
-        showCollege: document.getElementById('pubShowCollege').checked, showAiuId: document.getElementById('pubShowAiuId').checked,
-        showPerf: document.getElementById('pubShowPerf').checked, showPoints: document.getElementById('pubShowPoints').checked,
-        showSummaryCards: document.getElementById('pubShowSummaryCards').checked, showMenTeamTable: document.getElementById('pubShowMenTeamTable').checked,
-        showWomenTeamTable: document.getElementById('pubShowWomenTeamTable').checked, showOverallTable: document.getElementById('pubShowOverallTable').checked,
-        showBestMaleTable: document.getElementById('pubShowBestMaleTable').checked, showBestFemaleTable: document.getElementById('pubShowBestFemaleTable').checked
-      };
-      const lightResults = (window.savedResults || []).map(r => ({
-        key: r.key, gender: r.gender, event: r.event,
-        rows: (r.rows || []).map(x => ({ rank: x.rank, chestNo: x.chestNo, name: x.name, aiuId: x.aiuId, collegeName: x.collegeName, performance: x.performance, points: x.points }))
-      }));
-      await setDoc(doc(db,"publicData","liveResults"), { results: lightResults, visibility, updatedAt: Date.now() });
-      const m = document.getElementById('pubPublishMsg'); m.innerText = 'Published Live Successfully (Lightweight Payload)!'; m.className = 'text-xs font-bold text-emerald-800'; m.classList.remove('hidden');
+      const btn = document.getElementById('publishBtn');
+      const m = document.getElementById('pubPublishMsg');
+      btn.disabled = true; btn.innerText = "Publishing...";
+      try {
+        const visibility = {
+          showEvents: document.getElementById('pubShowEvents').checked, showChest: document.getElementById('pubShowChest').checked,
+          showCollege: document.getElementById('pubShowCollege').checked, showAiuId: document.getElementById('pubShowAiuId').checked,
+          showPerf: document.getElementById('pubShowPerf').checked, showPoints: document.getElementById('pubShowPoints').checked,
+          showSummaryCards: document.getElementById('pubShowSummaryCards').checked, showMenTeamTable: document.getElementById('pubShowMenTeamTable').checked,
+          showWomenTeamTable: document.getElementById('pubShowWomenTeamTable').checked, showOverallTable: document.getElementById('pubShowOverallTable').checked,
+          showBestMaleTable: document.getElementById('pubShowBestMaleTable').checked, showBestFemaleTable: document.getElementById('pubShowBestFemaleTable').checked
+        };
+        const lightResults = (window.savedResults || []).map(r => ({
+          key: r.key, gender: r.gender, event: r.event,
+          rows: (r.rows || []).map(x => ({ rank: x.rank, chestNo: x.chestNo, name: x.name, aiuId: x.aiuId, collegeName: x.collegeName, performance: x.performance, points: x.points }))
+        }));
+        await setDoc(doc(db,"publicData","liveResults"), { results: lightResults, visibility, updatedAt: Date.now() });
+        m.innerText = 'Published Live Successfully (Lightweight Payload)!'; m.className = 'text-xs font-bold text-emerald-800'; m.classList.remove('hidden');
+      } catch (err) {
+        alert("रिजल्ट पब्लिश नहीं हो सके। कृपया इंटरनेट और एडमिन लॉगिन जाँचें।");
+      } finally {
+        btn.disabled = false; btn.innerText = "Publish Results & Championship";
+      }
     };
 
     window.renderPublicResultsView = (filterMode = window.currentPublicFilter || 'All') => {
