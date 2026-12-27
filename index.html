@@ -862,8 +862,10 @@
 
     window.closeScreenshotModal = () => {
       document.getElementById('screenshotModal').classList.add('hidden');
-      document.getElementById('screenshotModalImg').src = "";
-      document.getElementById('screenshotModalImg').classList.add('hidden');
+      const img = document.getElementById('screenshotModalImg');
+      img.onerror = null;
+      img.src = "";
+      img.classList.add('hidden');
     };
 
     window.closeOfficialReceipt = () => {
@@ -1725,6 +1727,7 @@
       const img = document.getElementById('screenshotModalImg');
       const loader = document.getElementById('screenshotModalLoading');
       document.getElementById('screenshotModalTitle').innerText = `Payment Proof — ${r.collegeName} (${r.utrNumber})`;
+      img.onerror = null;
       img.classList.add('hidden');
       loader.classList.remove('hidden');
       modal.classList.remove('hidden');
@@ -1755,9 +1758,12 @@
         return;
       }
 
+      img.onerror = null;
       img.onerror = () => {
-        alert("इमेज फ़ाइल खराब (corrupted) है या लोड नहीं हो सकी।");
-        modal.classList.add('hidden');
+        if (img.src && img.src.startsWith('data:image')) {
+          alert("इमेज फ़ाइल खराब (corrupted) है या लोड नहीं हो सकी।");
+          modal.classList.add('hidden');
+        }
       };
       img.src = src;
       img.classList.remove('hidden');
