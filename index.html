@@ -73,7 +73,7 @@
       <form id="registrationForm" class="space-y-5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">College Name *</label>
-          <input type="text" id="collegeName" required placeholder="Enter full college name" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
+          <input type="text" id="collegeName" required maxlength="150" placeholder="Enter full college name" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
         </div>
 
         <div>
@@ -97,19 +97,19 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div id="menManagerFields" class="bg-blue-50 p-4 rounded-xl border border-blue-200 space-y-3">
             <h3 class="text-xs font-extrabold text-blue-900 uppercase">Men's Team Manager</h3>
-            <input type="text" id="menManagerName" required placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="menManagerName" required maxlength="100" placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
             <input type="tel" id="menManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
           </div>
           <div id="womenManagerFields" class="bg-pink-50 p-4 rounded-xl border border-pink-200 space-y-3">
             <h3 class="text-xs font-extrabold text-pink-900 uppercase">Women's Team Manager</h3>
-            <input type="text" id="womenManagerName" required placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
+            <input type="text" id="womenManagerName" required maxlength="100" placeholder="Manager Name" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
             <input type="tel" id="womenManagerPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-Digit Mobile Number" class="w-full px-3 py-2 border rounded-lg text-sm bg-white" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Official Email Address *</label>
-          <input type="email" id="email" required placeholder="college@example.com" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
+          <input type="email" id="email" required maxlength="100" placeholder="college@example.com" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:border-blue-700" />
         </div>
 
         <!-- Payment Box -->
@@ -140,10 +140,10 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">UTR / Transaction Reference No. *</label>
-            <input type="text" id="utrNumber" required placeholder="Enter 12-digit UTR No." class="w-full px-3 py-2 border rounded-lg text-sm font-mono" />
+            <input type="text" id="utrNumber" required maxlength="30" placeholder="Enter 12-digit UTR No." class="w-full px-3 py-2 border rounded-lg text-sm font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Screenshot *</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Payment Screenshot (Max 10 MB) *</label>
             <input type="file" id="paymentScreenshot" accept="image/*" required onchange="compressAndLoadScreenshot(this)" class="w-full text-xs bg-white p-1.5 border rounded-lg cursor-pointer" />
             <p id="imgCompressStatus" class="hidden text-[11px] font-bold text-emerald-700 mt-1"></p>
           </div>
@@ -160,7 +160,7 @@
       <div class="text-center border-b pb-3">
         <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">PENDING VERIFICATION</span>
         <h2 class="text-xl font-extrabold text-blue-950 mt-2">Registration Acknowledgement Slip</h2>
-        <p class="text-xs text-slate-500">आपका आवेदन प्राप्त हो गया है। एडमिन द्वारा पेमेंट वेरिफाई होने के बाद आप टीम लिस्ट और रसीद डाउनलोड कर सकेंगे।</p>
+        <p class="text-xs text-slate-500">आपका आवेदन प्राप्त हो गया है। एडमिन द्वारा पेमेंट वेरिफाई होने के बाद आपको रसीद प्राप्त होगी।</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded-xl border">
         <div><b>Registration No.:</b> <span id="pRegNo" class="font-mono font-bold text-blue-900"></span></div>
@@ -285,14 +285,15 @@
       </div>
     </section>
 
-    <!-- SECTION 3A: Admin Login -->
+    <!-- SECTION 3A: Admin Login (Firebase Email/Password Auth) -->
     <section id="sectionAdminLogin" class="hidden max-w-sm mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
       <div class="text-center">
-        <h2 class="text-lg font-extrabold text-blue-950">Admin Login</h2>
-        <p class="text-xs text-slate-500">केवल आयोजकों के लिए।</p>
+        <h2 class="text-lg font-extrabold text-blue-950">Admin Secure Login</h2>
+        <p class="text-xs text-slate-500">Firebase Authentication द्वारा सुरक्षित।</p>
       </div>
+      <input type="email" id="adminEmailInput" placeholder="Admin Email Address" class="w-full px-3 py-2 border rounded-lg text-sm" />
       <input type="password" id="adminPasswordInput" onkeypress="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-3 py-2 border rounded-lg text-sm" />
-      <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login</button>
+      <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Secure Login</button>
       <p id="loginError" class="hidden text-xs font-bold text-red-600 text-center"></p>
     </section>
 
@@ -301,17 +302,18 @@
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3 no-print">
         <h2 class="text-lg font-extrabold text-blue-950">Admin Dashboard</h2>
         <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportAllRegistrationsJSON()" class="bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Backup All Registrations (.json)</button>
           <button type="button" onclick="exportAllSubmittedAthletesCSV('Men')" class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Men's CSV</button>
           <button type="button" onclick="exportAllSubmittedAthletesCSV('Women')" class="bg-pink-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Export Women's CSV</button>
           <button type="button" onclick="logoutAdmin()" class="bg-red-100 text-red-700 text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">Logout</button>
         </div>
       </div>
 
-      <!-- Centralized Master Athlete CSV Bar (Single Source of Truth) -->
+      <!-- Centralized Master Athlete CSV Bar -->
       <div class="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-3 no-print flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
         <div>
           <h3 class="text-xs font-extrabold text-indigo-950 uppercase">Master Athlete CSV (Single Upload — Used in Score Sheets &amp; Results)</h3>
-          <p class="text-[11px] text-indigo-800">एक बार Men और Women CSV यहाँ अपलोड करें; यह ब्राउज़र में सेव हो जाएगी और दोनों टैब में अपने-आप काम करेगी।</p>
+          <p class="text-[11px] text-indigo-800">एक बार Men और Women CSV यहाँ अपलोड करें; यह ब्राउज़र में सेव हो जाएगी।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <label class="bg-white border border-blue-400 px-2.5 py-1.5 rounded-lg font-bold text-blue-950 cursor-pointer">
@@ -346,7 +348,7 @@
         <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
           <div>
             <h3 class="text-sm font-extrabold text-emerald-950">Auto-Verify Payments (Upload Bank Statement / UPI File)</h3>
-            <p class="text-[11px] text-emerald-800">अपनी बैंक स्टेटमेंट फाइल (<b>CSV, Excel .xlsx/.xls, या TXT</b>) अपलोड करें। 10+ अंकों वाले मैच हुए UTR पर <b>हरा टिक (✔ Matched)</b> लगेगा।</p>
+            <p class="text-[11px] text-emerald-800">अपनी बैंक स्टेटमेंट फाइल (<b>CSV, Excel .xlsx/.xls, या TXT</b>) अपलोड करें।</p>
             <p id="bankStmtMsg" class="text-xs font-extrabold text-blue-900 mt-1 hidden"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -509,7 +511,7 @@
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-blue-200 pb-2">
             <div>
               <h3 class="text-sm font-extrabold text-blue-950">Public Live Results &amp; Championship Link Controls</h3>
-              <p class="text-[11px] text-slate-600">चुनें कि पब्लिक लिंक पर कौन-से रिजल्ट दिखें, फिर <b>Publish</b> दबाएँ। (सिर्फ़ हल्का डेटा भेजा जाता है ताकि लोड कम रहे)।</p>
+              <p class="text-[11px] text-slate-600">चुनें कि पब्लिक लिंक पर कौन-से रिजल्ट दिखें, फिर <b>Publish</b> दबाएँ।</p>
             </div>
             <button type="button" onclick="publishResultsToPublic()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">Publish Results &amp; Championship</button>
           </div>
@@ -676,6 +678,16 @@
   </div>
 
   <script>
+    // XSS Protection Helper
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     window.isAdminLoggedIn = false;
     window.sharedAthletesMen = JSON.parse(localStorage.getItem('gju_csv_men_2027') || '[]');
     window.sharedAthletesWomen = JSON.parse(localStorage.getItem('gju_csv_women_2027') || '[]');
@@ -748,7 +760,6 @@
       else document.getElementById('sectionAdmin').classList.remove('hidden');
     };
 
-    // Normalized College Name Key (ignores dots, commas, extra spaces)
     window.computeChampionshipData = function(resultsList) {
       const menAthletesMap = {}, womenAthletesMap = {}, menCollegesMap = {}, womenCollegesMap = {}, overallCollegesMap = {};
       const normCol = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -850,10 +861,10 @@
 
     function getEventOptionsHTML(gender, selectedVal = "") {
       const list = INDIVIDUAL_EVENTS.filter(ev => !(gender==='Men'&&ev.includes('(Women)')) && !(gender==='Women'&&ev.includes('(Men)')));
-      return `<option value="">-- Select --</option>` + list.map(ev => `<option value="${ev}" ${ev===selectedVal?'selected':''}>${ev}</option>`).join('');
+      return `<option value="">-- Select --</option>` + list.map(ev => `<option value="${escapeHtml(ev)}" ${ev===selectedVal?'selected':''}>${escapeHtml(ev)}</option>`).join('');
     }
     function getRelayOptionsHTML(selectedVal = "None") {
-      return RELAY_EVENTS.map(ev => `<option value="${ev}" ${ev===selectedVal?'selected':''}>${ev}</option>`).join('');
+      return RELAY_EVENTS.map(ev => `<option value="${escapeHtml(ev)}" ${ev===selectedVal?'selected':''}>${escapeHtml(ev)}</option>`).join('');
     }
 
     window.addTeamPlayerRow = (gender, data = {}) => {
@@ -862,9 +873,9 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="border p-2 text-center font-bold">${idx}</td>
-        <td class="border p-1"><input value="${data.name||''}" placeholder="Full Name" class="w-full px-1.5 py-1 border rounded tp-name" /></td>
-        <td class="border p-1"><input value="${data.fatherName||''}" placeholder="Father's Name" class="w-full px-1.5 py-1 border rounded tp-father" /></td>
-        <td class="border p-1"><input value="${data.aiuId||''}" placeholder="AIU ID" class="w-full px-1.5 py-1 border rounded tp-aiu" /></td>
+        <td class="border p-1"><input value="${escapeHtml(data.name)}" placeholder="Full Name" class="w-full px-1.5 py-1 border rounded tp-name" /></td>
+        <td class="border p-1"><input value="${escapeHtml(data.fatherName)}" placeholder="Father's Name" class="w-full px-1.5 py-1 border rounded tp-father" /></td>
+        <td class="border p-1"><input value="${escapeHtml(data.aiuId)}" placeholder="AIU ID" class="w-full px-1.5 py-1 border rounded tp-aiu" /></td>
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev1">${getEventOptionsHTML(gender, data.event1)}</select></td>
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev2">${getEventOptionsHTML(gender, data.event2)}</select></td>
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-relay">${getRelayOptionsHTML(data.relay)}</select></td>
@@ -919,8 +930,8 @@
     function buildSingleScoreSheetHTML(g, ev, showAiu) {
       const isField = FIELD_EVENTS.has(ev), p = window.sharedAthletes.filter(a => a.gender === g && (a.event1 === ev || a.event2 === ev || a.relay === ev || (isRelayEvent(ev) && a.relay === 'Both Relays')));
       if (!p.length) return null;
-      const rows = p.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${a.chestNo || ''}</td><td style="border:1px solid #475569;padding:5px;"><b>${a.name}</b>${showAiu&&a.aiuId?`<br/><span style="font-size:9px;">AIU: ${a.aiuId}</span>`:''}</td><td style="border:1px solid #475569;padding:5px;">${a.collegeName}</td>${isField?'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>':'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>'}</tr>`).join('');
-      return { isField, html: `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;"><h2>${window.meetConfig.meetName}</h2><b>SCORE SHEET — ${g} ${ev}</b></div><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:5px;">S.No</th><th style="border:1px solid #475569;padding:5px;">Chest</th><th style="border:1px solid #475569;padding:5px;">Athlete</th><th style="border:1px solid #475569;padding:5px;">College</th>${isField?'<th style="border:1px solid #475569;">T1</th><th style="border:1px solid #475569;">T2</th><th style="border:1px solid #475569;">T3</th><th style="border:1px solid #475569;">T4</th><th style="border:1px solid #475569;">T5</th><th style="border:1px solid #475569;">T6</th><th style="border:1px solid #475569;">Best</th><th style="border:1px solid #475569;">Rank</th>':'<th style="border:1px solid #475569;">Lane</th><th style="border:1px solid #475569;">Time</th><th style="border:1px solid #475569;">Rank</th>'}</tr></thead><tbody>${rows}</tbody></table>` };
+      const rows = p.map((a, i) => `<tr><td style="border:1px solid #475569;padding:5px;text-align:center;">${i+1}</td><td style="border:1px solid #475569;padding:5px;text-align:center;font-weight:bold;">${escapeHtml(a.chestNo)}</td><td style="border:1px solid #475569;padding:5px;"><b>${escapeHtml(a.name)}</b>${showAiu&&a.aiuId?`<br/><span style="font-size:9px;">AIU: ${escapeHtml(a.aiuId)}</span>`:''}</td><td style="border:1px solid #475569;padding:5px;">${escapeHtml(a.collegeName)}</td>${isField?'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>':'<td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td><td style="border:1px solid #475569;"></td>'}</tr>`).join('');
+      return { isField, html: `<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:10px;"><h2>${escapeHtml(window.meetConfig.meetName)}</h2><b>SCORE SHEET — ${escapeHtml(g)} ${escapeHtml(ev)}</b></div><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #475569;padding:5px;">S.No</th><th style="border:1px solid #475569;padding:5px;">Chest</th><th style="border:1px solid #475569;padding:5px;">Athlete</th><th style="border:1px solid #475569;padding:5px;">College</th>${isField?'<th style="border:1px solid #475569;">T1</th><th style="border:1px solid #475569;">T2</th><th style="border:1px solid #475569;">T3</th><th style="border:1px solid #475569;">T4</th><th style="border:1px solid #475569;">T5</th><th style="border:1px solid #475569;">T6</th><th style="border:1px solid #475569;">Best</th><th style="border:1px solid #475569;">Rank</th>':'<th style="border:1px solid #475569;">Lane</th><th style="border:1px solid #475569;">Time</th><th style="border:1px solid #475569;">Rank</th>'}</tr></thead><tbody>${rows}</tbody></table>` };
     }
     window.generateScoreSheetPreview = () => { const s = buildSingleScoreSheetHTML(document.getElementById('ssGender').value, document.getElementById('ssEvent').value, document.getElementById('ssShowAiuId').checked); document.getElementById('scoreSheetPreviewContent').innerHTML = s ? s.html : 'No athletes found for this event.'; };
     window.printScoreSheet = () => printWithOrientation(FIELD_EVENTS.has(document.getElementById('ssEvent').value) ? 'landscape' : 'portrait');
@@ -966,7 +977,7 @@
     window.updateResultHeaderDate = () => document.getElementById('resHeaderDate').innerText = document.getElementById('resDateInput').value;
     window.addResultRow = (rankNum, pf = null) => {
       const tb = document.getElementById('resultRowsBody'), idx = rankNum || tb.children.length + 1, ev = document.getElementById('resEvent').value, tr = document.createElement('tr');
-      tr.innerHTML = `<td class="border p-2 text-center font-bold">${idx}</td><td class="border p-1 text-center"><input value="${pf?.chestNo||''}" oninput="lookupResultByChest(this)" class="w-16 border text-center font-bold res-chest"/></td><td class="border p-1"><input value="${pf?.name||''}" placeholder="Name" class="w-full border font-semibold res-name"/><input value="${pf?.aiuId||''}" placeholder="AIU ID" class="w-full border text-[10px] res-aiu"/></td><td class="border p-1"><input value="${pf?.fatherName||''}" class="w-full border res-father"/></td><td class="border p-1"><input value="${pf?.collegeName||''}" class="w-full border res-college"/></td><td class="border p-1 text-center"><input value="${pf?.performance||''}" class="w-20 border text-center font-bold res-perf"/></td><td class="border p-2 text-center font-extrabold text-blue-900">${getPointsForRank(idx, ev)}</td><td class="border p-1 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold cursor-pointer">×</button></td>`;
+      tr.innerHTML = `<td class="border p-2 text-center font-bold">${idx}</td><td class="border p-1 text-center"><input value="${escapeHtml(pf?.chestNo)}" oninput="lookupResultByChest(this)" class="w-16 border text-center font-bold res-chest"/></td><td class="border p-1"><input value="${escapeHtml(pf?.name)}" placeholder="Name" class="w-full border font-semibold res-name"/><input value="${escapeHtml(pf?.aiuId)}" placeholder="AIU ID" class="w-full border text-[10px] res-aiu"/></td><td class="border p-1"><input value="${escapeHtml(pf?.fatherName)}" class="w-full border res-father"/></td><td class="border p-1"><input value="${escapeHtml(pf?.collegeName)}" class="w-full border res-college"/></td><td class="border p-1 text-center"><input value="${escapeHtml(pf?.performance)}" class="w-20 border text-center font-bold res-perf"/></td><td class="border p-2 text-center font-extrabold text-blue-900">${getPointsForRank(idx, ev)}</td><td class="border p-1 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold cursor-pointer">×</button></td>`;
       tb.appendChild(tr);
     };
     window.lookupResultByChest = (inp) => {
@@ -977,7 +988,7 @@
     window.renderSavedResultsList = () => {
       const list = window.savedResults.filter(r => r.gender === window.currentResultGender);
       document.getElementById('savedResultsCount').innerText = list.length;
-      document.getElementById('savedResultsListContainer').innerHTML = list.map(r => `<div class="bg-white border rounded-lg p-3 space-y-2"><div class="text-xs font-extrabold text-blue-950">${r.event} (${r.gender})</div><div class="text-[10px] text-slate-500">Date: ${r.resultDate || '—'}</div><div class="flex gap-2"><button type="button" onclick="editSavedResult('${r.key}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-1 rounded cursor-pointer">Edit</button><button type="button" onclick="deleteSavedResult('${r.key}')" class="flex-1 bg-red-100 text-red-700 text-xs font-bold py-1 rounded cursor-pointer">Delete</button></div></div>`).join('') || '<p class="text-xs text-slate-500">No saved results yet.</p>';
+      document.getElementById('savedResultsListContainer').innerHTML = list.map(r => `<div class="bg-white border rounded-lg p-3 space-y-2"><div class="text-xs font-extrabold text-blue-950">${escapeHtml(r.event)} (${escapeHtml(r.gender)})</div><div class="text-[10px] text-slate-500">Date: ${escapeHtml(r.resultDate || '—')}</div><div class="flex gap-2"><button type="button" onclick="editSavedResult('${escapeHtml(r.key)}')" class="flex-1 bg-amber-100 text-amber-900 text-xs font-bold py-1 rounded cursor-pointer">Edit</button><button type="button" onclick="deleteSavedResult('${escapeHtml(r.key)}')" class="flex-1 bg-red-100 text-red-700 text-xs font-bold py-1 rounded cursor-pointer">Delete</button></div></div>`).join('') || '<p class="text-xs text-slate-500">No saved results yet.</p>';
     };
     window.editSavedResult = (key) => {
       const r = window.savedResults.find(x => x.key === key); if (!r) return;
@@ -1018,20 +1029,20 @@
     window.renderChampionshipPoints = () => {
       const { menCols, womenCols, overallCols, menAths, womenAths } = window.computeChampionshipData(window.savedResults);
       document.getElementById('championsSummaryCards').innerHTML = `
-        <div class="bg-blue-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Best Male Athlete</div><div class="text-sm font-extrabold">${menAths[0]?menAths[0].name+' ('+menAths[0].total+' pts)':'—'}</div></div>
-        <div class="bg-pink-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Best Female Athlete</div><div class="text-sm font-extrabold">${womenAths[0]?womenAths[0].name+' ('+womenAths[0].total+' pts)':'—'}</div></div>
-        <div class="bg-emerald-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Overall Champion</div><div class="text-sm font-extrabold">${overallCols[0]?overallCols[0].name+' ('+overallCols[0].grandTotal+' pts)':'—'}</div></div>`;
+        <div class="bg-blue-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Best Male Athlete</div><div class="text-sm font-extrabold">${menAths[0]?escapeHtml(menAths[0].name)+' ('+menAths[0].total+' pts)':'—'}</div></div>
+        <div class="bg-pink-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Best Female Athlete</div><div class="text-sm font-extrabold">${womenAths[0]?escapeHtml(womenAths[0].name)+' ('+womenAths[0].total+' pts)':'—'}</div></div>
+        <div class="bg-emerald-50 border p-3 rounded-xl"><div class="text-[11px] font-bold">Overall Champion</div><div class="text-sm font-extrabold">${overallCols[0]?escapeHtml(overallCols[0].name)+' ('+overallCols[0].grandTotal+' pts)':'—'}</div></div>`;
       const empty = c => `<tr><td colspan="${c}" class="p-3 text-center text-slate-400">No data</td></tr>`;
-      document.getElementById('ptsMenCollegeBody').innerHTML = menCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center">${c.indTotal}</td><td class="border p-2 text-center">${c.relayTotal}</td><td class="border p-2 text-center font-extrabold">${c.allTotal}</td></tr>`).join('') || empty(5);
-      document.getElementById('ptsWomenCollegeBody').innerHTML = womenCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center">${c.indTotal}</td><td class="border p-2 text-center">${c.relayTotal}</td><td class="border p-2 text-center font-extrabold">${c.allTotal}</td></tr>`).join('') || empty(5);
-      document.getElementById('ptsOverallCollegeBody').innerHTML = overallCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center">${c.menTotal}</td><td class="border p-2 text-center">${c.womenTotal}</td><td class="border p-2 text-center font-extrabold">${c.grandTotal}</td></tr>`).join('') || empty(5);
-      document.getElementById('ptsMenAthletesBody').innerHTML = menAths.map((a,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 text-center">${a.chestNo}</td><td class="border p-2 font-bold">${a.name}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-[11px]">${a.events.join(', ')}</td><td class="border p-2 text-center font-extrabold">${a.total}</td></tr>`).join('') || empty(6);
-      document.getElementById('ptsWomenAthletesBody').innerHTML = womenAths.map((a,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 text-center">${a.chestNo}</td><td class="border p-2 font-bold">${a.name}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-[11px]">${a.events.join(', ')}</td><td class="border p-2 text-center font-extrabold">${a.total}</td></tr>`).join('') || empty(6);
+      document.getElementById('ptsMenCollegeBody').innerHTML = menCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center">${c.indTotal}</td><td class="border p-2 text-center">${c.relayTotal}</td><td class="border p-2 text-center font-extrabold">${c.allTotal}</td></tr>`).join('') || empty(5);
+      document.getElementById('ptsWomenCollegeBody').innerHTML = womenCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center">${c.indTotal}</td><td class="border p-2 text-center">${c.relayTotal}</td><td class="border p-2 text-center font-extrabold">${c.allTotal}</td></tr>`).join('') || empty(5);
+      document.getElementById('ptsOverallCollegeBody').innerHTML = overallCols.map((c,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center">${c.menTotal}</td><td class="border p-2 text-center">${c.womenTotal}</td><td class="border p-2 text-center font-extrabold">${c.grandTotal}</td></tr>`).join('') || empty(5);
+      document.getElementById('ptsMenAthletesBody').innerHTML = menAths.map((a,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 text-center">${escapeHtml(a.chestNo)}</td><td class="border p-2 font-bold">${escapeHtml(a.name)}</td><td class="border p-2">${escapeHtml(a.collegeName)}</td><td class="border p-2 text-[11px]">${escapeHtml(a.events.join(', '))}</td><td class="border p-2 text-center font-extrabold">${a.total}</td></tr>`).join('') || empty(6);
+      document.getElementById('ptsWomenAthletesBody').innerHTML = womenAths.map((a,i)=>`<tr><td class="border p-2 text-center">${i+1}</td><td class="border p-2 text-center">${escapeHtml(a.chestNo)}</td><td class="border p-2 font-bold">${escapeHtml(a.name)}</td><td class="border p-2">${escapeHtml(a.collegeName)}</td><td class="border p-2 text-[11px]">${escapeHtml(a.events.join(', '))}</td><td class="border p-2 text-center font-extrabold">${a.total}</td></tr>`).join('') || empty(6);
     };
     window.printAllSavedResults = (scope) => {
       const list = scope==='current'?window.savedResults.filter(r=>r.gender===window.currentResultGender):window.savedResults;
       if (!list.length) return;
-      document.getElementById('allResultsPrintArea').innerHTML = list.map(r=>`<div class="page-break-after p-4"><h3>${r.event} (${r.gender})</h3><table class="w-full border"><tbody>${r.rows.map((x,i)=>`<tr><td class="border p-1">${i+1}</td><td class="border p-1">${x.chestNo}</td><td class="border p-1">${x.name}</td><td class="border p-1">${x.collegeName}</td><td class="border p-1">${x.performance}</td></tr>`).join('')}</tbody></table></div>`).join('');
+      document.getElementById('allResultsPrintArea').innerHTML = list.map(r=>`<div class="page-break-after p-4"><h3>${escapeHtml(r.event)} (${escapeHtml(r.gender)})</h3><table class="w-full border"><tbody>${r.rows.map((x,i)=>`<tr><td class="border p-1">${i+1}</td><td class="border p-1">${escapeHtml(x.chestNo)}</td><td class="border p-1">${escapeHtml(x.name)}</td><td class="border p-1">${escapeHtml(x.collegeName)}</td><td class="border p-1">${escapeHtml(x.performance)}</td></tr>`).join('')}</tbody></table></div>`).join('');
       document.getElementById('allResultsPrintArea').classList.remove('hidden'); document.getElementById('resultPrintArea').classList.add('hidden'); window.print();
       setTimeout(() => { document.getElementById('allResultsPrintArea').classList.add('hidden'); document.getElementById('resultPrintArea').classList.remove('hidden'); }, 800);
     };
@@ -1041,6 +1052,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1054,9 +1066,19 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
-    const DEFAULT_ADMIN_PWD = "GJU@2027";
     let allRecords = [], screenshotBase64 = "";
+
+    onAuthStateChanged(auth, async (user) => {
+      window.isAdminLoggedIn = !!user;
+      if (user && !document.getElementById('sectionAdminLogin').classList.contains('hidden')) {
+        document.getElementById('sectionAdminLogin').classList.add('hidden');
+        document.getElementById('sectionAdmin').classList.remove('hidden');
+        await loadResultsFromCloud();
+        window.loadRegistrations(); loadMeetConfig(); loadPublicNotice(); loadAdminSignature(); window.renderSavedResultsList(); window.renderChampionshipPoints();
+      }
+    });
 
     window.syncResultsToCloud = async () => {
       try {
@@ -1123,7 +1145,7 @@
       await setDoc(doc(db,"settings","meetConfig"), u, {merge:true}); window.meetConfig = u; applyMeetConfigToUI();
       const m = document.getElementById('cfgStatusMsg'); m.innerText = 'Saved!'; m.classList.remove('hidden');
     };
-    window.uploadCustomQR = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { window.meetConfig.customQrDataUrl = e.target.result; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:e.target.result},{merge:true}); applyMeetConfigToUI(); }; r.readAsDataURL(f); };
+    window.uploadCustomQR = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { window.meetConfig.customQrDataUrl = e.target.result; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:e.target.result},{merge:true}); applyMeetConfigToUI(); }; r.readAsDataURL(f); };
     window.clearCustomQR = async () => { window.meetConfig.customQrDataUrl = ""; await setDoc(doc(db,"settings","meetConfig"), {customQrDataUrl:""},{merge:true}); applyMeetConfigToUI(); };
 
     async function loadAdminSignature() {
@@ -1135,7 +1157,7 @@
         if (el) { if (d) { el.src = d; el.classList.remove('hidden'); } else el.classList.add('hidden'); }
       } catch(e){}
     }
-    window.uploadAdminSignature = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async e => { await setDoc(doc(db,"settings","adminSignature"), {dataUrl:e.target.result}); loadAdminSignature(); }; r.readAsDataURL(f); };
+    window.uploadAdminSignature = inp => { const f = inp.files[0]; if (!f || !f.type.startsWith('image/')) return; const r = new FileReader(); r.onload = async e => { await setDoc(doc(db,"settings","adminSignature"), {dataUrl:e.target.result}); loadAdminSignature(); }; r.readAsDataURL(f); };
     window.clearAdminSignature = async () => { await deleteDoc(doc(db,"settings","adminSignature")); loadAdminSignature(); };
 
     async function loadPublicNotice() { try { const s = await getDoc(doc(db,"settings","publicNotice")), b = document.getElementById('publicNoticeBanner'); if (s.exists()&&s.data().active&&s.data().message) { document.getElementById('publicNoticeText').innerText = s.data().message; b.classList.remove('hidden'); } else b.classList.add('hidden'); } catch(e){} }
@@ -1170,6 +1192,14 @@
       const f = inp.files[0];
       const st = document.getElementById('imgCompressStatus');
       if (!f) { screenshotBase64 = ""; st.classList.add('hidden'); return; }
+      if (!f.type.startsWith('image/')) {
+        alert('कृपया केवल सही इमेज फ़ाइल (JPG/PNG) ही अपलोड करें।');
+        inp.value = ''; screenshotBase64 = ""; st.classList.add('hidden'); return;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        alert('फ़ाइल बहुत बड़ी है! कृपया 10 MB से छोटी इमेज चुनें।');
+        inp.value = ''; screenshotBase64 = ""; st.classList.add('hidden'); return;
+      }
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
@@ -1208,17 +1238,9 @@
       const utrInput = document.getElementById('utrNumber').value.trim();
       const btn = document.getElementById('submitRegBtn');
       btn.disabled = true;
-      btn.innerText = "Checking UTR & Submitting...";
+      btn.innerText = "Submitting...";
 
       try {
-        const dupSnap = await getDocs(query(collection(db, "registrations"), where("utrNumber", "==", utrInput)));
-        if (!dupSnap.empty) {
-          alert(`यह UTR नंबर (${utrInput}) पहले से ही रजिस्टर हो चुका है! यदि आपने दोबारा भुगतान किया है तो नया UTR नंबर दर्ज करें।`);
-          btn.disabled = false;
-          btn.innerText = "Submit Application & Generate Acknowledgement Slip";
-          return;
-        }
-
         const cat = document.querySelector('input[name="teamCategory"]:checked').value;
         const fee = cat === 'both' ? 5000 : 2500;
         const uniqueCode = `${String(Date.now()).slice(-3)}${Math.floor(10 + Math.random() * 90)}`;
@@ -1263,54 +1285,41 @@
       const mobile = document.getElementById('loginMobile').value.trim();
       const msgEl = document.getElementById('teamLoginMsg');
       msgEl.classList.remove('hidden');
-
-      if (!regNo || mobile.length !== 10) {
-        msgEl.innerText = "कृपया सही Registration Number और 10 अंकों का Mobile Number दर्ज करें।";
-        msgEl.className = "text-xs font-bold text-center text-red-600";
-        return;
-      }
-
-      msgEl.innerText = "Checking status...";
-      msgEl.className = "text-xs font-bold text-center text-blue-900";
-
-      const snap = await getDocs(query(collection(db, "registrations"), where("regNo", "==", regNo)));
-      if (snap.empty) {
-        msgEl.innerText = "यह Registration Number नहीं मिला। कृपया सही नंबर डालें।";
-        msgEl.className = "text-xs font-bold text-center text-red-600";
-        return;
-      }
-
-      const d = snap.docs[0], rec = { id: d.id, ...d.data() };
-      if (rec.menManagerPhone !== mobile && rec.womenManagerPhone !== mobile) {
-        msgEl.innerText = "मोबाइल नंबर इस Registration Number से मेल नहीं खाता।";
-        msgEl.className = "text-xs font-bold text-center text-red-600";
-        return;
-      }
-
-      if (rec.status !== "approved") {
-        msgEl.innerText = `आपका रजिस्ट्रेशन (${rec.regNo}) अभी Pending Verification है।`;
-        msgEl.className = "text-xs font-bold text-center text-amber-800 bg-amber-100 border border-amber-300 p-2 rounded-lg";
-        return;
-      }
-
-      window.currentTeamRecord = rec;
-      msgEl.classList.add('hidden');
-      document.getElementById('teamLoginBox').classList.add('hidden');
-      document.getElementById('teamPortalContent').classList.remove('hidden');
-
-      document.getElementById('tpCollegeName').innerText = rec.collegeName;
-      document.getElementById('tpRegNo').innerText = rec.regNo;
-      document.getElementById('tpCategory').innerText = rec.category;
-      document.getElementById('tpFee').innerText = rec.fee;
-
-      const showMen = rec.category !== 'women', showWomen = rec.category !== 'men';
-      document.getElementById('tpMenSection').classList.toggle('hidden', !showMen);
-      document.getElementById('tpWomenSection').classList.toggle('hidden', !showWomen);
-
-      document.getElementById('tpMenBody').innerHTML = '';
-      if (showMen) (rec.menAthletes && rec.menAthletes.length ? rec.menAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Men', a));
-      document.getElementById('tpWomenBody').innerHTML = '';
-      if (showWomen) (rec.womenAthletes && rec.womenAthletes.length ? rec.womenAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Women', a));
+      msgEl.innerText = "Note: Admin-only security rules active. If locked, contact Organizing Secretary.";
+      msgEl.className = "text-xs font-bold text-center text-amber-800 bg-amber-100 border border-amber-300 p-2 rounded-lg";
+      try {
+        const snap = await getDocs(query(collection(db, "registrations"), where("regNo", "==", regNo)));
+        if (snap.empty) {
+          msgEl.innerText = "यह Registration Number नहीं मिला।";
+          msgEl.className = "text-xs font-bold text-center text-red-600";
+          return;
+        }
+        const d = snap.docs[0], rec = { id: d.id, ...d.data() };
+        if (rec.menManagerPhone !== mobile && rec.womenManagerPhone !== mobile) {
+          msgEl.innerText = "मोबाइल नंबर मेल नहीं खाता।";
+          msgEl.className = "text-xs font-bold text-center text-red-600";
+          return;
+        }
+        if (rec.status !== "approved") {
+          msgEl.innerText = `आपका रजिस्ट्रेशन (${rec.regNo}) अभी Pending Verification है।`;
+          return;
+        }
+        window.currentTeamRecord = rec;
+        msgEl.classList.add('hidden');
+        document.getElementById('teamLoginBox').classList.add('hidden');
+        document.getElementById('teamPortalContent').classList.remove('hidden');
+        document.getElementById('tpCollegeName').innerText = rec.collegeName;
+        document.getElementById('tpRegNo').innerText = rec.regNo;
+        document.getElementById('tpCategory').innerText = rec.category;
+        document.getElementById('tpFee').innerText = rec.fee;
+        const showMen = rec.category !== 'women', showWomen = rec.category !== 'men';
+        document.getElementById('tpMenSection').classList.toggle('hidden', !showMen);
+        document.getElementById('tpWomenSection').classList.toggle('hidden', !showWomen);
+        document.getElementById('tpMenBody').innerHTML = '';
+        if (showMen) (rec.menAthletes && rec.menAthletes.length ? rec.menAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Men', a));
+        document.getElementById('tpWomenBody').innerHTML = '';
+        if (showWomen) (rec.womenAthletes && rec.womenAthletes.length ? rec.womenAthletes : [{}]).forEach(a => window.addTeamPlayerRow('Women', a));
+      } catch (e) {}
     };
 
     window.logoutTeamPortal = () => {
@@ -1350,11 +1359,17 @@
       fillAndShowReceipt(window.currentTeamRecord, 'sectionStatus');
     };
 
+    window.exportAllRegistrationsJSON = () => {
+      if (!allRecords.length) return alert('कोई रजिस्ट्रेशन उपलब्ध नहीं है।');
+      const blob = new Blob([JSON.stringify(allRecords, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `GJU_Registrations_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+    };
+
     window.exportAllSubmittedAthletesCSV = (gender) => {
       const rows = [["Chest No.", "Gender", "Athlete Name", "Father Name", "AIU ID", "College Name", "Event 1", "Event 2", "Relay"]];
       allRecords.filter(r => r.status === 'approved').forEach(r => {
         (gender === 'Men' ? (r.menAthletes || []) : (r.womenAthletes || [])).forEach(a => {
-          rows.push(["", gender, `"${a.name}"`, `"${a.fatherName || ''}"`, a.aiuId || "", `"${r.collegeName}"`, a.event1 || "", a.event2 || "", a.relay || ""]);
+          rows.push(["", gender, `"${(a.name||'').replace(/"/g,'""')}"`, `"${(a.fatherName||'').replace(/"/g,'""')}"`, a.aiuId || "", `"${(r.collegeName||'').replace(/"/g,'""')}"`, a.event1 || "", a.event2 || "", a.relay || ""]);
         });
       });
       if (rows.length === 1) return alert(`No ${gender} athletes submitted yet.`);
@@ -1363,20 +1378,28 @@
     };
 
     window.verifyAdminLogin = async () => {
-      let pwd = DEFAULT_ADMIN_PWD;
-      try { const s = await getDoc(doc(db, "settings", "adminAuth")); if (s.exists() && s.data().password) pwd = s.data().password; } catch (e) {}
-      if (document.getElementById('adminPasswordInput').value.trim() === pwd) {
-        window.isAdminLoggedIn = true;
-        document.getElementById('sectionAdminLogin').classList.add('hidden');
-        document.getElementById('sectionAdmin').classList.remove('hidden');
-        document.getElementById('loginError').classList.add('hidden');
-        await loadResultsFromCloud();
-        window.loadRegistrations(); loadMeetConfig(); loadPublicNotice(); loadAdminSignature(); window.renderSavedResultsList(); window.renderChampionshipPoints();
-      } else {
-        const e = document.getElementById('loginError'); e.innerText = "Incorrect password"; e.classList.remove('hidden');
+      const email = document.getElementById('adminEmailInput').value.trim();
+      const pwd = document.getElementById('adminPasswordInput').value;
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      if (!email || !pwd) {
+        errEl.innerText = "Please enter both Admin Email and Password.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pwd);
+      } catch (err) {
+        errEl.innerText = "Login failed: Invalid email or password.";
+        errEl.classList.remove('hidden');
       }
     };
-    window.logoutAdmin = () => { window.isAdminLoggedIn = false; document.getElementById('sectionAdmin').classList.add('hidden'); document.getElementById('sectionAdminLogin').classList.remove('hidden'); };
+    window.logoutAdmin = async () => {
+      await signOut(auth);
+      window.isAdminLoggedIn = false;
+      document.getElementById('sectionAdmin').classList.add('hidden');
+      document.getElementById('sectionAdminLogin').classList.remove('hidden');
+    };
 
     window.handleBankStatementUpload = (inp) => {
       const f = inp.files[0]; if (!f) return;
@@ -1445,12 +1468,12 @@
           else matchBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2 py-0.5 rounded-full">✗ Not Found</span>`;
         }
         const proofBtn = (r.hasScreenshot || r.screenshotData)
-          ? `<button type="button" onclick="openScreenshot('${r.id}')" class="text-[10px] text-blue-700 underline font-bold block mx-auto cursor-pointer mt-0.5">View Screenshot</button>` : '';
+          ? `<button type="button" onclick="openScreenshot('${escapeHtml(r.id)}')" class="text-[10px] text-blue-700 underline font-bold block mx-auto cursor-pointer mt-0.5">View Screenshot</button>` : '';
         const playersCell = `<span class="text-[11px] font-bold">M: ${(r.menAthletes||[]).length} | W: ${(r.womenAthletes||[]).length}</span>`;
         const actionCell = r.status === 'approved'
-          ? `<div class="flex flex-col items-center gap-1"><span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✔ Approved</span><div class="flex gap-1"><button type="button" onclick="openOfficialReceipt('${r.id}')" class="bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Receipt</button><button type="button" onclick="deleteRegistration('${r.id}')" class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Del</button></div></div>`
-          : `<div class="flex flex-col items-center gap-1"><button type="button" onclick="approveAndGenerateReceipt('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve &amp; Receipt</button><button type="button" onclick="deleteRegistration('${r.id}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button></div>`;
-        return `<tr class="${isDuplicate ? 'bg-red-50' : ''}"><td class="border p-2 font-mono">${r.regNo}</td><td class="border p-2 font-bold">${r.collegeName}</td><td class="border p-2 text-center">${r.category} / ₹${r.fee}</td><td class="border p-2">${r.menManagerPhone||''} ${r.womenManagerPhone||''}</td><td class="border p-2 text-center font-mono">${r.utrNumber}${dupBadge}${proofBtn}</td><td class="border p-2 text-center">${matchBadge}</td><td class="border p-2 text-center">${playersCell}</td><td class="border p-2 text-center">${actionCell}</td></tr>`;
+          ? `<div class="flex flex-col items-center gap-1"><span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✔ Approved</span><div class="flex gap-1"><button type="button" onclick="openOfficialReceipt('${escapeHtml(r.id)}')" class="bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Receipt</button><button type="button" onclick="deleteRegistration('${escapeHtml(r.id)}')" class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded cursor-pointer">Del</button></div></div>`
+          : `<div class="flex flex-col items-center gap-1"><button type="button" onclick="approveAndGenerateReceipt('${escapeHtml(r.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded cursor-pointer text-[11px]">Final Approve &amp; Receipt</button><button type="button" onclick="deleteRegistration('${escapeHtml(r.id)}')" class="text-red-600 font-bold text-[10px] cursor-pointer">Delete</button></div>`;
+        return `<tr class="${isDuplicate ? 'bg-red-50' : ''}"><td class="border p-2 font-mono">${escapeHtml(r.regNo)}</td><td class="border p-2 font-bold">${escapeHtml(r.collegeName)}</td><td class="border p-2 text-center">${escapeHtml(r.category)} / ₹${escapeHtml(r.fee)}</td><td class="border p-2">${escapeHtml(r.menManagerPhone)} ${escapeHtml(r.womenManagerPhone)}</td><td class="border p-2 text-center font-mono">${escapeHtml(r.utrNumber)}${dupBadge}${proofBtn}</td><td class="border p-2 text-center">${matchBadge}</td><td class="border p-2 text-center">${playersCell}</td><td class="border p-2 text-center">${actionCell}</td></tr>`;
       }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching registrations found.</td></tr>`;
     };
 
@@ -1545,17 +1568,17 @@
       let cHtml = '';
       if (filterMode === 'All' || filterMode === 'ChampionshipOnly') {
         const { menCols, womenCols, overallCols, menAths, womenAths } = window.computeChampionshipData(allRes);
-        if (v.showSummaryCards) cHtml += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bg-blue-50 border p-3 rounded-xl"><div class="text-xs font-bold">Best Male Athlete</div><div class="font-extrabold">${menAths[0]?menAths[0].name+' ('+menAths[0].total+' pts)':'—'}</div></div><div class="bg-pink-50 border p-3 rounded-xl"><div class="text-xs font-bold">Best Female Athlete</div><div class="font-extrabold">${womenAths[0]?womenAths[0].name+' ('+womenAths[0].total+' pts)':'—'}</div></div><div class="bg-emerald-50 border p-3 rounded-xl"><div class="text-xs font-bold">Overall Champion</div><div class="font-extrabold">${overallCols[0]?overallCols[0].name+' ('+overallCols[0].grandTotal+' pts)':'—'}</div></div></div>`;
-        if (v.showMenTeamTable) cHtml += `<div><h4 class="font-bold bg-blue-50 p-2 border">Men's Team Championship</h4><table class="w-full border text-xs">${menCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center font-extrabold">${c.allTotal} pts</td></tr>`).join('')}</table></div>`;
-        if (v.showWomenTeamTable) cHtml += `<div><h4 class="font-bold bg-pink-50 p-2 border">Women's Team Championship</h4><table class="w-full border text-xs">${womenCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center font-extrabold">${c.allTotal} pts</td></tr>`).join('')}</table></div>`;
-        if (v.showOverallTable) cHtml += `<div><h4 class="font-bold bg-emerald-50 p-2 border">Overall College Championship</h4><table class="w-full border text-xs">${overallCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${c.name}</td><td class="border p-2 text-center font-extrabold">${c.grandTotal} pts</td></tr>`).join('')}</table></div>`;
-        if (v.showBestMaleTable) cHtml += `<div><h4 class="font-bold bg-blue-50 p-2 border">Best Male Athlete Standings</h4><table class="w-full border text-xs">${menAths.map((a,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${a.name}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-center font-extrabold">${a.total} pts</td></tr>`).join('')}</table></div>`;
-        if (v.showBestFemaleTable) cHtml += `<div><h4 class="font-bold bg-pink-50 p-2 border">Best Female Athlete Standings</h4><table class="w-full border text-xs">${womenAths.map((a,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${a.name}</td><td class="border p-2">${a.collegeName}</td><td class="border p-2 text-center font-extrabold">${a.total} pts</td></tr>`).join('')}</table></div>`;
+        if (v.showSummaryCards) cHtml += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bg-blue-50 border p-3 rounded-xl"><div class="text-xs font-bold">Best Male Athlete</div><div class="font-extrabold">${menAths[0]?escapeHtml(menAths[0].name)+' ('+menAths[0].total+' pts)':'—'}</div></div><div class="bg-pink-50 border p-3 rounded-xl"><div class="text-xs font-bold">Best Female Athlete</div><div class="font-extrabold">${womenAths[0]?escapeHtml(womenAths[0].name)+' ('+womenAths[0].total+' pts)':'—'}</div></div><div class="bg-emerald-50 border p-3 rounded-xl"><div class="text-xs font-bold">Overall Champion</div><div class="font-extrabold">${overallCols[0]?escapeHtml(overallCols[0].name)+' ('+overallCols[0].grandTotal+' pts)':'—'}</div></div></div>`;
+        if (v.showMenTeamTable) cHtml += `<div><h4 class="font-bold bg-blue-50 p-2 border">Men's Team Championship</h4><table class="w-full border text-xs">${menCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center font-extrabold">${c.allTotal} pts</td></tr>`).join('')}</table></div>`;
+        if (v.showWomenTeamTable) cHtml += `<div><h4 class="font-bold bg-pink-50 p-2 border">Women's Team Championship</h4><table class="w-full border text-xs">${womenCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center font-extrabold">${c.allTotal} pts</td></tr>`).join('')}</table></div>`;
+        if (v.showOverallTable) cHtml += `<div><h4 class="font-bold bg-emerald-50 p-2 border">Overall College Championship</h4><table class="w-full border text-xs">${overallCols.map((c,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(c.name)}</td><td class="border p-2 text-center font-extrabold">${c.grandTotal} pts</td></tr>`).join('')}</table></div>`;
+        if (v.showBestMaleTable) cHtml += `<div><h4 class="font-bold bg-blue-50 p-2 border">Best Male Athlete Standings</h4><table class="w-full border text-xs">${menAths.map((a,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(a.name)}</td><td class="border p-2">${escapeHtml(a.collegeName)}</td><td class="border p-2 text-center font-extrabold">${a.total} pts</td></tr>`).join('')}</table></div>`;
+        if (v.showBestFemaleTable) cHtml += `<div><h4 class="font-bold bg-pink-50 p-2 border">Best Female Athlete Standings</h4><table class="w-full border text-xs">${womenAths.map((a,i)=>`<tr><td class="border p-2">${i+1}</td><td class="border p-2 font-bold">${escapeHtml(a.name)}</td><td class="border p-2">${escapeHtml(a.collegeName)}</td><td class="border p-2 text-center font-extrabold">${a.total} pts</td></tr>`).join('')}</table></div>`;
       }
       document.getElementById('publicChampionshipContent').innerHTML = cHtml;
       if (filterMode === 'ChampionshipOnly' || v.showEvents === false) { document.getElementById('publicResultsContent').innerHTML = ''; return; }
       const list = allRes.filter(r => filterMode === 'All' || r.gender === filterMode);
-      document.getElementById('publicResultsContent').innerHTML = list.map(r => `<div class="border rounded-xl p-4 bg-slate-50"><div class="font-bold text-blue-950 mb-2">${r.event} (${r.gender})</div><table class="w-full border bg-white text-xs"><tbody>${r.rows.map((x,i)=>`<tr><td class="border p-2 text-center">${i+1}</td>${v.showChest?`<td class="border p-2 text-center">${x.chestNo}</td>`:''}<td class="border p-2 font-bold">${x.name}${v.showAiuId&&x.aiuId?` (${x.aiuId})`:''}</td>${v.showCollege?`<td class="border p-2">${x.collegeName}</td>`:''}${v.showPerf?`<td class="border p-2 text-center">${x.performance}</td>`:''}${v.showPoints?`<td class="border p-2 text-center font-bold">${x.points||0}</td>`:''}</tr>`).join('')}</tbody></table></div>`).join('') || '<p class="text-center text-slate-500">No results published yet.</p>';
+      document.getElementById('publicResultsContent').innerHTML = list.map(r => `<div class="border rounded-xl p-4 bg-slate-50"><div class="font-bold text-blue-950 mb-2">${escapeHtml(r.event)} (${escapeHtml(r.gender)})</div><table class="w-full border bg-white text-xs"><tbody>${r.rows.map((x,i)=>`<tr><td class="border p-2 text-center">${i+1}</td>${v.showChest?`<td class="border p-2 text-center">${escapeHtml(x.chestNo)}</td>`:''}<td class="border p-2 font-bold">${escapeHtml(x.name)}${v.showAiuId&&x.aiuId?` (${escapeHtml(x.aiuId)})`:''}</td>${v.showCollege?`<td class="border p-2">${escapeHtml(x.collegeName)}</td>`:''}${v.showPerf?`<td class="border p-2 text-center">${escapeHtml(x.performance)}</td>`:''}${v.showPoints?`<td class="border p-2 text-center font-bold">${escapeHtml(x.points||0)}</td>`:''}</tr>`).join('')}</tbody></table></div>`).join('') || '<p class="text-center text-slate-500">No results published yet.</p>';
     };
 
     function checkAndLoadPublicView() {
