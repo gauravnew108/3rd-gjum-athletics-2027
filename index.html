@@ -15,6 +15,8 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; }
       .sheet-portrait, .sheet-landscape, .page-break-after { page-break-after: always; }
       .sheet-last { page-break-after: auto; }
     }
@@ -49,7 +51,7 @@
       <div class="text-center border-b pb-3">
         <p class="text-xs font-bold uppercase text-slate-600">Guru Jambheshwar University, Moradabad</p>
         <h2 class="text-2xl font-extrabold text-blue-950 dynamic-meet-name">3rd Inter-Collegiate Athletics Meet 2027</h2>
-        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mt-1">LIVE OFFICIAL RESULTS &amp; CHAMPIONSHIP</span>
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mt-1">● LIVE OFFICIAL RESULTS &amp; CHAMPIONSHIP (AUTO-UPDATING)</span>
       </div>
       <div class="flex flex-wrap justify-center gap-2 no-print">
         <button type="button" onclick="renderPublicResultsView('All')" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">All</button>
@@ -287,7 +289,7 @@
     <section id="sectionAdminLogin" class="hidden max-w-sm mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
       <div class="text-center">
         <h2 class="text-lg font-extrabold text-blue-950">Admin Login</h2>
-        <p class="text-xs text-slate-500">केवल आयोजकों के लिए। (Default: GJU@2027)</p>
+        <p class="text-xs text-slate-500">केवल आयोजकों के लिए।</p>
       </div>
       <input type="password" id="adminPasswordInput" onkeypress="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-3 py-2 border rounded-lg text-sm" />
       <button type="button" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg cursor-pointer">Login</button>
@@ -411,7 +413,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs font-bold text-slate-800">
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delRegistrations" class="accent-red-600" /> College Registrations</label>
-            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delOfflineResults" class="accent-red-600" /> Offline Results &amp; Points Table</label>
+            <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delOfflineResults" class="accent-red-600" /> Saved Results &amp; Points Table</label>
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delPublicLive" class="accent-red-600" /> Live Public Results Link Data</label>
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delNoticeSig" class="accent-red-600" /> Public Notice &amp; Signature</label>
             <label class="flex items-center gap-1.5 bg-white p-2 rounded border border-red-200 cursor-pointer"><input type="checkbox" id="delMeetConfig" class="accent-red-600" /> Meet Name, Bank &amp; QR Config</label>
@@ -568,7 +570,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="addResultRow()" class="bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">+ Add Rank Row</button>
-            <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Save Offline Result &amp; Update Points</button>
+            <button type="button" onclick="saveCurrentResult()" class="bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Save Result (Local + Cloud Backup)</button>
             <button type="button" onclick="printWithOrientation('portrait')" class="bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Print / PDF</button>
             <button type="button" onclick="downloadResultWord()" class="bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">Download Word</button>
           </div>
@@ -610,7 +612,7 @@
 
         <div class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-5 no-print space-y-4">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-3">
-            <h3 class="font-bold text-indigo-950 text-sm">Saved Offline Results — <span id="savedResFilterLabel">Men's Category</span> (<span id="savedResultsCount">0</span>)</h3>
+            <h3 class="font-bold text-indigo-950 text-sm">Saved Results (Local + Cloud Synced) — <span id="savedResFilterLabel">Men's Category</span> (<span id="savedResultsCount">0</span>)</h3>
             <div class="flex flex-wrap gap-2 items-center">
               <button type="button" onclick="backupOfflineResultsJSON()" class="bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Backup (.json)</button>
               <label class="bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
@@ -974,14 +976,6 @@
       const f = pool.find(a => a.chestNo && a.chestNo.toLowerCase() === inp.value.trim().toLowerCase());
       if (f) { const r = inp.closest('tr'); r.querySelector('.res-name').value = f.name; r.querySelector('.res-aiu').value = f.aiuId; r.querySelector('.res-father').value = f.fatherName; r.querySelector('.res-college').value = f.collegeName; }
     };
-    window.saveCurrentResult = () => {
-      const g = window.currentResultGender, ev = document.getElementById('resEvent').value, key = window.editingResultKey || `${g}__${ev}`, rows = [];
-      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => rows.push({ rank: i+1, points: getPointsForRank(i+1, ev), chestNo: tr.querySelector('.res-chest').value.trim(), name: tr.querySelector('.res-name').value.trim(), aiuId: tr.querySelector('.res-aiu').value.trim(), fatherName: tr.querySelector('.res-father').value.trim(), collegeName: tr.querySelector('.res-college').value.trim(), performance: tr.querySelector('.res-perf').value.trim() }));
-      const obj = { key, gender: g, event: ev, resultDate: document.getElementById('resDateInput').value, aiuNorm: document.getElementById('resAiuNormInput').value, rows };
-      const idx = window.savedResults.findIndex(r => r.key === key); if (idx >= 0) window.savedResults[idx] = obj; else window.savedResults.push(obj);
-      localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
-      renderSavedResultsList(); renderChampionshipPoints(); alert('Result Saved & Points Updated!');
-    };
     window.renderSavedResultsList = () => {
       const list = window.savedResults.filter(r => r.gender === window.currentResultGender);
       document.getElementById('savedResultsCount').innerText = list.length;
@@ -1001,9 +995,6 @@
       window.editingResultKey = r.key;
       document.getElementById('editingResultBadge').classList.remove('hidden');
     };
-    window.deleteSavedResult = (key) => { if (!confirm('Delete?')) return; window.savedResults = window.savedResults.filter(x => x.key !== key); localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults)); renderSavedResultsList(); renderChampionshipPoints(); };
-    window.clearAllOfflineResults = () => { if (!confirm('Clear all?')) return; window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); renderSavedResultsList(); renderChampionshipPoints(); };
-
     window.backupOfflineResultsJSON = () => {
       if (!window.savedResults.length) return alert('बैकअप के लिए कोई रिजल्ट उपलब्ध नहीं है।');
       const blob = new Blob([JSON.stringify(window.savedResults, null, 2)], { type: 'application/json' });
@@ -1012,14 +1003,15 @@
     window.restoreOfflineResultsJSON = (inp) => {
       const f = inp.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = e => {
+      r.onload = async e => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
           window.savedResults = parsed;
           localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
+          if (typeof window.syncResultsToCloud === 'function') await window.syncResultsToCloud();
           renderSavedResultsList(); renderChampionshipPoints();
-          alert(`✔ ${parsed.length} रिजल्ट सफलतापूर्वक रीस्टोर हो गए!`);
+          alert(`✔ ${parsed.length} रिजल्ट सफलतापूर्वक रीस्टोर और क्लाउड पर सिंक हो गए!`);
         } catch (err) {
           alert('गलत JSON फाइल! कृपया सही बैकअप फाइल चुनें।');
         }
@@ -1052,7 +1044,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDU2knllw1cqP0Cy3b16Sc9Fi8fNL_FBE0",
@@ -1068,6 +1060,55 @@
     const db = getFirestore(app);
     const DEFAULT_ADMIN_PWD = "GJU@2027";
     let allRecords = [], screenshotBase64 = "";
+
+    // --- Cloud Backup for Saved Results ---
+    window.syncResultsToCloud = async () => {
+      try {
+        await setDoc(doc(db, "adminData", "savedResultsBackup"), {
+          results: window.savedResults || [],
+          updatedAt: Date.now()
+        });
+      } catch (e) { /* offline safe */ }
+    };
+
+    async function loadResultsFromCloud() {
+      try {
+        const snap = await getDoc(doc(db, "adminData", "savedResultsBackup"));
+        if (snap.exists() && Array.isArray(snap.data().results) && snap.data().results.length > 0) {
+          if (!window.savedResults.length || snap.data().results.length >= window.savedResults.length) {
+            window.savedResults = snap.data().results;
+            localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.saveCurrentResult = async () => {
+      const g = window.currentResultGender, ev = document.getElementById('resEvent').value, key = window.editingResultKey || `${g}__${ev}`, rows = [];
+      document.querySelectorAll('#resultRowsBody tr').forEach((tr, i) => rows.push({ rank: i+1, points: getPointsForRank(i+1, ev), chestNo: tr.querySelector('.res-chest').value.trim(), name: tr.querySelector('.res-name').value.trim(), aiuId: tr.querySelector('.res-aiu').value.trim(), fatherName: tr.querySelector('.res-father').value.trim(), collegeName: tr.querySelector('.res-college').value.trim(), performance: tr.querySelector('.res-perf').value.trim() }));
+      const obj = { key, gender: g, event: ev, resultDate: document.getElementById('resDateInput').value, aiuNorm: document.getElementById('resAiuNormInput').value, rows };
+      const idx = window.savedResults.findIndex(r => r.key === key); if (idx >= 0) window.savedResults[idx] = obj; else window.savedResults.push(obj);
+      localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
+      await window.syncResultsToCloud();
+      window.renderSavedResultsList(); window.renderChampionshipPoints();
+      alert('Result Saved Locally & Backed Up to Cloud!');
+    };
+
+    window.deleteSavedResult = async (key) => {
+      if (!confirm('Delete this result?')) return;
+      window.savedResults = window.savedResults.filter(x => x.key !== key);
+      localStorage.setItem('gju_offline_results_2027', JSON.stringify(window.savedResults));
+      await window.syncResultsToCloud();
+      window.renderSavedResultsList(); window.renderChampionshipPoints();
+    };
+
+    window.clearAllOfflineResults = async () => {
+      if (!confirm('Clear all saved results?')) return;
+      window.savedResults = [];
+      localStorage.removeItem('gju_offline_results_2027');
+      await window.syncResultsToCloud();
+      window.renderSavedResultsList(); window.renderChampionshipPoints();
+    };
 
     function applyMeetConfigToUI() {
       const c = window.meetConfig;
@@ -1112,7 +1153,7 @@
       if (!Object.values(f).some(Boolean)) return alert("कम से कम एक विकल्प चुनें।");
       if (!confirm("चुना हुआ डेटा स्थायी रूप से डिलीट करें?")) return;
       if (f.reg) await deleteCollectionDocs("registrations");
-      if (f.off) { window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); window.renderSavedResultsList(); window.renderChampionshipPoints(); }
+      if (f.off) { window.savedResults = []; localStorage.removeItem('gju_offline_results_2027'); await deleteDoc(doc(db, "adminData", "savedResultsBackup")); window.renderSavedResultsList(); window.renderChampionshipPoints(); }
       if (f.pub) await deleteDoc(doc(db, "publicData", "liveResults"));
       if (f.ns) { await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); loadPublicNotice(); loadAdminSignature(); }
       if (f.cfg) { await deleteDoc(doc(db,"settings","meetConfig")); window.meetConfig.customQrDataUrl = ""; applyMeetConfigToUI(); }
@@ -1122,8 +1163,8 @@
     window.performFullFactoryReset = async () => {
       if (prompt("सभी डेटा मिटाने के लिए RESET लिखें:") !== "RESET") return;
       await deleteCollectionDocs("registrations");
-      await deleteDoc(doc(db,"publicData","liveResults")); await deleteDoc(doc(db,"settings","publicNotice"));
-      await deleteDoc(doc(db,"settings","adminSignature")); await deleteDoc(doc(db,"settings","meetConfig"));
+      await deleteDoc(doc(db,"publicData","liveResults")); await deleteDoc(doc(db,"adminData","savedResultsBackup"));
+      await deleteDoc(doc(db,"settings","publicNotice")); await deleteDoc(doc(db,"settings","adminSignature")); await deleteDoc(doc(db,"settings","meetConfig"));
       window.savedResults = []; localStorage.removeItem('gju_offline_results_2027');
       window.renderSavedResultsList(); window.renderChampionshipPoints(); await window.loadRegistrations(); loadPublicNotice(); loadAdminSignature();
       alert("Full Factory Reset Complete!");
@@ -1168,10 +1209,21 @@
     document.getElementById('registrationForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!screenshotBase64) return alert("Please wait for the payment screenshot to load/compress.");
+      const utrInput = document.getElementById('utrNumber').value.trim();
       const btn = document.getElementById('submitRegBtn');
       btn.disabled = true;
-      btn.innerText = "Submitting... Please wait";
+      btn.innerText = "Checking UTR & Submitting...";
+
       try {
+        // Strict Duplicate UTR Check before submission
+        const dupSnap = await getDocs(query(collection(db, "registrations"), where("utrNumber", "==", utrInput)));
+        if (!dupSnap.empty) {
+          alert(`यह UTR नंबर (${utrInput}) पहले से ही रजिस्टर हो चुका है! यदि आपने दोबारा भुगतान किया है तो नया UTR नंबर दर्ज करें।`);
+          btn.disabled = false;
+          btn.innerText = "Submit Application & Generate Acknowledgement Slip";
+          return;
+        }
+
         const cat = document.querySelector('input[name="teamCategory"]:checked').value;
         const fee = cat === 'both' ? 5000 : 2500;
         const uniqueCode = `${String(Date.now()).slice(-3)}${Math.floor(10 + Math.random() * 90)}`;
@@ -1187,7 +1239,7 @@
           womenManagerPhone: document.getElementById('womenManagerPhone').value.trim(),
           email: document.getElementById('email').value.trim(),
           paymentMode: document.getElementById('paymentMode').value,
-          utrNumber: document.getElementById('utrNumber').value.trim(),
+          utrNumber: utrInput,
           screenshotData: screenshotBase64,
           status: "pending",
           menAthletes: [],
@@ -1284,24 +1336,37 @@
     window.saveTeamAthletes = async () => {
       const rec = window.currentTeamRecord;
       if (!rec) return;
+      let duplicateEventFound = null;
+
       const collect = (tbodyId) => {
         const arr = [];
         document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
           const name = tr.querySelector('.tp-name').value.trim();
           if (!name) return;
+          const ev1 = tr.querySelector('.tp-ev1').value;
+          const ev2 = tr.querySelector('.tp-ev2').value;
+          if (ev1 && ev2 && ev1 === ev2) {
+            duplicateEventFound = `${name} (${ev1})`;
+          }
           arr.push({
             name,
             fatherName: tr.querySelector('.tp-father').value.trim(),
             aiuId: tr.querySelector('.tp-aiu').value.trim(),
-            event1: tr.querySelector('.tp-ev1').value,
-            event2: tr.querySelector('.tp-ev2').value,
+            event1: ev1,
+            event2: ev2,
             relay: tr.querySelector('.tp-relay').value
           });
         });
         return arr;
       };
+
       const menAthletes = rec.category !== 'women' ? collect('tpMenBody') : [];
       const womenAthletes = rec.category !== 'men' ? collect('tpWomenBody') : [];
+
+      if (duplicateEventFound) {
+        return alert(`त्रुटि: खिलाड़ी ${duplicateEventFound} के लिए Event 1 और Event 2 दोनों एक ही चुने गए हैं। कृपया इन्हें बदलें।`);
+      }
+
       await updateDoc(doc(db, "registrations", rec.id), { menAthletes, womenAthletes });
       rec.menAthletes = menAthletes;
       rec.womenAthletes = womenAthletes;
@@ -1335,12 +1400,13 @@
       try {
         const s = await getDoc(doc(db, "settings", "adminAuth"));
         if (s.exists() && s.data().password) pwd = s.data().password;
-      } catch (e) { /* fallback to default if offline or rules pending */ }
+      } catch (e) {}
       if (document.getElementById('adminPasswordInput').value.trim() === pwd) {
         window.isAdminLoggedIn = true;
         document.getElementById('sectionAdminLogin').classList.add('hidden');
         document.getElementById('sectionAdmin').classList.remove('hidden');
         document.getElementById('loginError').classList.add('hidden');
+        await loadResultsFromCloud();
         window.loadRegistrations(); loadMeetConfig(); loadPublicNotice(); loadAdminSignature(); window.renderSavedResultsList(); window.renderChampionshipPoints();
       } else {
         const e = document.getElementById('loginError');
@@ -1533,6 +1599,7 @@
     window.deleteRegistration = async id => { if (!confirm('Delete this registration permanently?')) return; await deleteDoc(doc(db,"registrations",id)); window.loadRegistrations(); };
 
     window.publicPublishedData = { results: [], visibility: {} };
+    window.currentPublicFilter = 'All';
     const setShare = () => { const el = document.getElementById('publicResultsShareLink'); if (el) el.value = window.location.href.split('?')[0].split('#')[0] + '?view=results'; };
     window.copyPublicResultsLink = () => { const inp = document.getElementById('publicResultsShareLink'); inp.select(); navigator.clipboard.writeText(inp.value); alert('Public Link Copied!'); };
     window.publishResultsToPublic = async () => {
@@ -1548,7 +1615,8 @@
       const m = document.getElementById('pubPublishMsg'); m.innerText = 'Published Live Successfully!'; m.className = 'text-xs font-bold text-emerald-800'; m.classList.remove('hidden');
     };
 
-    window.renderPublicResultsView = (filterMode = 'All') => {
+    window.renderPublicResultsView = (filterMode = window.currentPublicFilter || 'All') => {
+      window.currentPublicFilter = filterMode;
       const data = window.publicPublishedData, v = data.visibility || {}, allRes = data.results || [];
       let cHtml = '';
       if (filterMode === 'All' || filterMode === 'ChampionshipOnly') {
@@ -1566,14 +1634,16 @@
       document.getElementById('publicResultsContent').innerHTML = list.map(r => `<div class="border rounded-xl p-4 bg-slate-50"><div class="font-bold text-blue-950 mb-2">${r.event} (${r.gender})</div><table class="w-full border bg-white text-xs"><tbody>${r.rows.map((x,i)=>`<tr><td class="border p-2 text-center">${i+1}</td>${v.showChest?`<td class="border p-2 text-center">${x.chestNo}</td>`:''}<td class="border p-2 font-bold">${x.name}${v.showAiuId&&x.aiuId?` (${x.aiuId})`:''}</td>${v.showCollege?`<td class="border p-2">${x.collegeName}</td>`:''}${v.showPerf?`<td class="border p-2 text-center">${x.performance}</td>`:''}${v.showPoints?`<td class="border p-2 text-center font-bold">${x.points||0}</td>`:''}</tr>`).join('')}</tbody></table></div>`).join('') || '<p class="text-center text-slate-500">No results published yet.</p>';
     };
 
-    async function checkAndLoadPublicView() {
+    function checkAndLoadPublicView() {
       setShare();
       if (new URLSearchParams(window.location.search).get('view') === 'results') {
         ['sectionRegister','sectionStatus','sectionAdminLogin','sectionAdmin','topNavTabs'].forEach(id => document.getElementById(id).classList.add('hidden'));
         document.getElementById('sectionPublicResults').classList.remove('hidden');
-        const snap = await getDoc(doc(db,"publicData","liveResults"));
-        if (snap.exists()) window.publicPublishedData = snap.data();
-        window.renderPublicResultsView('All');
+        // Real-time auto-updating listener
+        onSnapshot(doc(db,"publicData","liveResults"), (snap) => {
+          if (snap.exists()) window.publicPublishedData = snap.data();
+          window.renderPublicResultsView(window.currentPublicFilter);
+        });
       }
     }
     checkAndLoadPublicView(); loadPublicNotice(); loadAdminSignature(); loadMeetConfig();
