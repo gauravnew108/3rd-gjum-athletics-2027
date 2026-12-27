@@ -879,8 +879,16 @@
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev1">${getEventOptionsHTML(gender, data.event1)}</select></td>
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-ev2">${getEventOptionsHTML(gender, data.event2)}</select></td>
         <td class="border p-1"><select class="w-full px-1 py-1 border rounded bg-white tp-relay">${getRelayOptionsHTML(data.relay)}</select></td>
-        <td class="border p-1 text-center no-print"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold cursor-pointer">×</button></td>`;
+        <td class="border p-1 text-center no-print"><button type="button" onclick="removeTeamPlayerRow(this)" class="text-red-600 font-bold cursor-pointer">×</button></td>`;
       tbody.appendChild(tr);
+    };
+
+    window.removeTeamPlayerRow = (btn) => {
+      const tbody = btn.closest('tbody');
+      btn.closest('tr').remove();
+      Array.from(tbody.children).forEach((tr, i) => {
+        tr.children[0].innerText = i + 1;
+      });
     };
 
     function parseCSVLine(line) {
